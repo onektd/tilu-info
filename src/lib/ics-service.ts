@@ -53,6 +53,7 @@ export async function getCalendarPayload(): Promise<CalendarPayload> {
       generatedAtIso: new Date().toISOString(),
       fromDateKey: today.dateKey,
       toDateKey: today.dateKey,
+      periods: [],
       events: [],
       usedFallbackCache: true,
     };

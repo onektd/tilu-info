@@ -30,6 +30,24 @@
   gap: 8px;
 }
 
+.headingRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.periodPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ink-primary);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 .heading {
   font-family: var(--font-display), sans-serif;
   font-size: clamp(1.65rem, 3.2vw, 2.55rem);
@@ -222,4 +240,40 @@
 .todayLoc {
   font-size: 0.85rem;
   color: var(--ink-muted);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 4px 4px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.footerBrand {
+  font-weight: 600;
+}
+
+.footerLinks {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footerLink {
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: color 0.15s ease;
+}
+
+.footerLink:hover {
+  color: var(--tilu-red);
+}
+
+.footerSep {
+  color: var(--border-strong);
 }

@@ -1,4 +1,4 @@
-import type { CalendarEvent } from "./calendar-types";
+import type { CalendarEvent, PeriodSpan } from "./calendar-types";
 
 export const HELSINKI_TIMEZONE = "Europe/Helsinki";
 
@@ -244,4 +244,28 @@ export function getEventsForDateKey(events: CalendarEvent[], dateKey: string): C
       if (a.startIso !== b.startIso) return a.startIso.localeCompare(b.startIso);
       return a.title.localeCompare(b.title, "fi");
     });
+}
+
+/**
+ * Returns a concise label of Periodi 1-5 spans overlapping [fromDateKey, toDateKey],
+ * e.g. "Periodi 3" or "Periodi 3 · Periodi 4".
+ */
+export function getPeriodLabelForRange(
+  periods: PeriodSpan[],
+  fromDateKey: string,
+  toDateKey: string
+): string | null {
+  const overlapping = periods
+    .filter((p) => p.startDateKey <= toDateKey && p.endDateKey >= fromDateKey)
+    .sort((a, b) => a.startDateKey.localeCompare(b.startDateKey));
+
+  const seen = new Set<string>();
+  const labels: string[] = [];
+  for (const p of overlapping) {
+    if (!seen.has(p.label)) {
+      seen.add(p.label);
+      labels.push(p.label);
+    }
+  }
+  return labels.length > 0 ? labels.join(" · ") : null;
 }

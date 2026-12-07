@@ -1,23 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Poppins } from "next/font/google";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const poppins = Poppins({
   subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["500", "600", "700", "800"],
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-poppins",
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
   title: "Tikkurilan lukio — Lukuvuosikalenteri",
   description:
     "Tikkurilan lukion lukuvuosikalenteri Anthias-infonäytöille ja opiskelijoille.",
+  icons: {
+    icon: "https://ktd.one/assets/favicon.ico",
+    shortcut: "https://ktd.one/assets/favicon.ico",
+  },
   robots: {
     index: false,
     follow: false,
@@ -36,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fi" className={`${plusJakarta.variable} ${inter.variable}`}>
+    <html lang="fi" className={poppins.variable}>
       <body>{children}</body>
     </html>
   );

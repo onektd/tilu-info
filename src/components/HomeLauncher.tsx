@@ -9,6 +9,7 @@ import {
   getEventsForDateKey,
   getIsoWeekInfo,
   getMonthNameNominative,
+  getPeriodLabelForRange,
   getTargetYearMonth,
   getWeekStartDateKey,
   getWeekdayFullName,
@@ -30,6 +31,11 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
 
   const todayEvents = getEventsForDateKey(payload.events, nowParts.dateKey);
+  const currentPeriod = getPeriodLabelForRange(
+    payload.periods,
+    nowParts.dateKey,
+    nowParts.dateKey
+  );
   const todayWeekday = getWeekdayFullName(
     getWeekdayIndexMondayFirst(nowParts.dateKey)
   );
@@ -53,7 +59,12 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
         <header className={styles.hero}>
           <TiluLogo size="lg" />
           <div className={styles.heroText}>
-            <h1 className={styles.heading}>Lukuvuosi kalenteri. Tervetuloa.</h1>
+            <div className={styles.headingRow}>
+              <h1 className={styles.heading}>Lukuvuosi kalenteri. Tervetuloa.</h1>
+              {currentPeriod ? (
+                <span className={styles.periodPill}>{currentPeriod}</span>
+              ) : null}
+            </div>
             <p className={styles.lead}>
               {payload.calendarDescription} · Tänään on{" "}
               <strong>
@@ -203,6 +214,26 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             </ul>
           )}
         </section>
+
+        <footer className={styles.footer}>
+          <span className={styles.footerBrand}>made by ktd.one</span>
+          <div className={styles.footerLinks}>
+            <a
+              href="https://ktd.one"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.footerLink}
+            >
+              ktd.one
+            </a>
+            <span className={styles.footerSep} aria-hidden="true">
+              ·
+            </span>
+            <a href="mailto:hello@ktd.one" className={styles.footerLink}>
+              hello@ktd.one
+            </a>
+          </div>
+        </footer>
       </div>
     </main>
   );

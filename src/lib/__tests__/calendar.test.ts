@@ -162,3 +162,32 @@ test("parseIcsTextToPayload handles DATE, UTC, DST, milestones, and RRULE overri
     true
   );
 });
+
+test("parseIcsTextToPayload moves Periodi 1-5 banners into periods and keeps regular events", () => {
+  const sampleIcs = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "BEGIN:VEVENT",
+    "UID:period-3",
+    "DTSTART;VALUE=DATE:20261202",
+    "DTEND;VALUE=DATE:20270210",
+    "SUMMARY:Periodi 3",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:lunch-shift",
+    "DTSTART:20261202T091500Z",
+    "DTEND:20261202T101500Z",
+    "SUMMARY:Ruokavuorot periodissa 3",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  const payload = parseIcsTextToPayload(sampleIcs, new Date("2026-12-07T10:00:00Z"));
+  assert.equal(payload.periods.length, 1);
+  assert.equal(payload.periods[0].label, "Periodi 3");
+  assert.equal(payload.events.some((e) => e.title === "Periodi 3"), false);
+  assert.equal(
+    payload.events.some((e) => e.title === "Ruokavuorot periodissa 3"),
+    true
+  );
+});

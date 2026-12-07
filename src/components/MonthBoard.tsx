@@ -4,8 +4,10 @@ import { useSyncExternalStore, type CSSProperties } from "react";
 import type { CalendarEvent, CalendarPayload } from "@/lib/calendar-types";
 import {
   buildMonthGrid,
+  formatDateKey,
   getEventsForDateKey,
   getMonthNameNominative,
+  getPeriodLabelForRange,
   getTargetYearMonth,
   getWeekdayShortName,
 } from "@/lib/date-utils";
@@ -45,6 +47,15 @@ export function MonthBoard({ payload }: MonthBoardProps) {
   const monthName = getMonthNameNominative(target.month);
   const weeks = buildMonthGrid(target.year, target.month);
 
+  const monthFirstKey = formatDateKey(target.year, target.month, 1);
+  const daysInMonth = new Date(Date.UTC(target.year, target.month, 0)).getUTCDate();
+  const monthLastKey = formatDateKey(target.year, target.month, daysInMonth);
+  const periodLabel = getPeriodLabelForRange(
+    payload.periods,
+    monthFirstKey,
+    monthLastKey
+  );
+
   const maxEventsPerCell = isPortrait
     ? weeks.length >= 6
       ? 5
@@ -60,6 +71,7 @@ export function MonthBoard({ payload }: MonthBoardProps) {
       <DisplayHeader
         title={`${monthName} ${target.year}`}
         subtitle={`${payload.calendarName} · ${payload.calendarDescription}`}
+        periodLabel={periodLabel}
         badgeText={formatMonthOffsetBadge(offset)}
         nowParts={nowParts}
         usedFallbackCache={payload.usedFallbackCache}
@@ -151,6 +163,7 @@ export function MonthBoard({ payload }: MonthBoardProps) {
           ))}
         </div>
       </section>
+      <footer className={styles.cornerCredit}>made by ktd.one</footer>
     </main>
   );
 }

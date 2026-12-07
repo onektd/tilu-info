@@ -10,6 +10,7 @@ import styles from "./DisplayHeader.module.css";
 interface DisplayHeaderProps {
   title: string;
   subtitle: string;
+  periodLabel?: string | null;
   badgeText?: string | null;
   nowParts: HelsinkiParts;
   usedFallbackCache?: boolean;
@@ -18,6 +19,7 @@ interface DisplayHeaderProps {
 export function DisplayHeader({
   title,
   subtitle,
+  periodLabel,
   badgeText,
   nowParts,
   usedFallbackCache = false,
@@ -38,6 +40,9 @@ export function DisplayHeader({
         <div className={styles.titleBlock}>
           <div className={styles.titleRow}>
             <h1 className={styles.title}>{title}</h1>
+            {periodLabel ? (
+              <span className={styles.periodBadge}>{periodLabel}</span>
+            ) : null}
             {badgeText ? <span className={styles.offsetBadge}>{badgeText}</span> : null}
           </div>
           <p className={styles.subtitle}>{subtitle}</p>

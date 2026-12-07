@@ -7,6 +7,7 @@ import type {
   CalendarEvent,
   CalendarPayload,
   EventCategory,
+  PeriodSpan,
 } from "./calendar-types";
 import {
   addDaysToDateKey,
@@ -173,6 +174,10 @@ function normalizeInstance(
   };
 }
 
+function isPeriodBannerEvent(ev: CalendarEvent): boolean {
+  return ev.allDay && /^periodi\s+[1-5]$/i.test(ev.title.trim());
+}
+
 export function parseIcsTextToPayload(
   icsText: string,
   now: Date = new Date()
@@ -194,7 +199,24 @@ export function parseIcsTextToPayload(
   const windowStart = new Date(now.getTime() - (LOOKBACK_DAYS + 2) * 86400000);
   const windowEnd = new Date(now.getTime() + (LOOKAHEAD_DAYS + 2) * 86400000);
 
+  const periods: PeriodSpan[] = [];
   const events: CalendarEvent[] = [];
+
+  const pushNormalized = (ev: CalendarEvent | null) => {
+    if (!ev || ev.endDateKey < fromDateKey || ev.startDateKey > toDateKey) {
+      return;
+    }
+    if (isPeriodBannerEvent(ev)) {
+      periods.push({
+        id: ev.id,
+        label: ev.title.trim(),
+        startDateKey: ev.startDateKey,
+        endDateKey: ev.endDateKey,
+      });
+      return;
+    }
+    events.push(ev);
+  };
 
   for (const item of Object.values(parsed)) {
     if (!item || item.type !== "VEVENT") continue;
@@ -231,9 +253,7 @@ export function parseIcsTextToPayload(
             extractParamText(srcEvent.location),
             extractParamText(srcEvent.description)
           );
-          if (ev && ev.endDateKey >= fromDateKey && ev.startDateKey <= toDateKey) {
-            events.push(ev);
-          }
+          pushNormalized(ev);
         }
       } catch {
         const isFullDay =
@@ -247,9 +267,7 @@ export function parseIcsTextToPayload(
           extractParamText(vevent.location),
           extractParamText(vevent.description)
         );
-        if (ev && ev.endDateKey >= fromDateKey && ev.startDateKey <= toDateKey) {
-          events.push(ev);
-        }
+        pushNormalized(ev);
       }
       continue;
     }
@@ -266,10 +284,10 @@ export function parseIcsTextToPayload(
       extractParamText(vevent.description)
     );
 
-    if (ev && ev.endDateKey >= fromDateKey && ev.startDateKey <= toDateKey) {
-      events.push(ev);
-    }
+    pushNormalized(ev);
   }
+
+  periods.sort((a, b) => a.startDateKey.localeCompare(b.startDateKey));
 
   events.sort((a, b) => {
     if (a.startDateKey !== b.startDateKey) {
@@ -286,6 +304,7 @@ export function parseIcsTextToPayload(
     generatedAtIso: now.toISOString(),
     fromDateKey,
     toDateKey,
+    periods,
     events,
     usedFallbackCache: false,
   };

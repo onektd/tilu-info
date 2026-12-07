@@ -25,12 +25,20 @@ export interface CalendarEvent {
   category: EventCategory;
 }
 
+export interface PeriodSpan {
+  id: string;
+  label: string;
+  startDateKey: string;
+  endDateKey: string;
+}
+
 export interface CalendarPayload {
   calendarName: string;
   calendarDescription: string;
   generatedAtIso: string;
   fromDateKey: string;
   toDateKey: string;
+  periods: PeriodSpan[];
   events: CalendarEvent[];
   usedFallbackCache: boolean;
 }
