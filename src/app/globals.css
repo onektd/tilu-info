@@ -97,3 +97,20 @@ button:focus-visible {
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+@keyframes kioskFadeInFallback {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+html[data-fadein="pending"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background-color: #ffffff;
+  pointer-events: none;
+  animation: kioskFadeInFallback 0.4s ease 3.5s forwards;
+}

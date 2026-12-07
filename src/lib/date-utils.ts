@@ -204,10 +204,26 @@ export function parseCycleQueryParam(search: string): number {
 }
 
 /**
- * Builds a /live path with optional ?border=<px>&cycle=<s> query parameters,
- * omitting values that match their defaults (border=0, cycle=30).
+ * Parses URL search string like "?fadein=true" or "?fadein=1" into a boolean.
  */
-export function buildLiveUrl(borderPx: number, cycleSeconds: number): string {
+export function parseFadeInQueryParam(search: string): boolean {
+  if (!search) return false;
+  const params = new URLSearchParams(search);
+  const raw = params.get("fadein");
+  if (!raw) return false;
+  const normalized = raw.trim().toLowerCase();
+  return normalized === "true" || normalized === "1";
+}
+
+/**
+ * Builds a /live path with optional ?border=<px>&cycle=<s>&fadein=true query parameters,
+ * omitting values that match their defaults (border=0, cycle=30, fadein=false).
+ */
+export function buildLiveUrl(
+  borderPx: number,
+  cycleSeconds: number,
+  fadeIn = false
+): string {
   const params = new URLSearchParams();
   const clampedBorder = Number.isFinite(borderPx)
     ? Math.min(Math.max(Math.round(borderPx), 0), 240)
@@ -225,26 +241,54 @@ export function buildLiveUrl(borderPx: number, cycleSeconds: number): string {
   if (clampedCycle !== DEFAULT_LIVE_CYCLE_SECONDS) {
     params.set("cycle", String(clampedCycle));
   }
+  if (fadeIn) {
+    params.set("fadein", "true");
+  }
 
   const query = params.toString();
   return query ? `/live?${query}` : "/live";
 }
 
 /**
- * Builds a hash-offset kiosk path (e.g. /viikko#1 or /viikko?border=24#1).
+ * Builds a hash-offset kiosk path (e.g. /viikko#1 or /viikko?border=24&fadein=true#1).
  */
 export function buildOffsetKioskUrl(
   basePath: "/viikko" | "/kuukausi",
   offset: number,
-  borderPx: number
+  borderPx: number,
+  fadeIn = false
 ): string {
+  const params = new URLSearchParams();
   const clampedBorder = Number.isFinite(borderPx)
     ? Math.min(Math.max(Math.round(borderPx), 0), 240)
     : 0;
+  if (clampedBorder > 0) {
+    params.set("border", String(clampedBorder));
+  }
+  if (fadeIn) {
+    params.set("fadein", "true");
+  }
+  const query = params.toString();
   const hash = `#${offset + 1}`;
-  return clampedBorder > 0
-    ? `${basePath}?border=${clampedBorder}${hash}`
-    : `${basePath}${hash}`;
+  return query ? `${basePath}?${query}${hash}` : `${basePath}${hash}`;
+}
+
+/**
+ * Builds a /kanslia path with optional ?border=<px>&fadein=true query parameters.
+ */
+export function buildKansliaUrl(borderPx: number, fadeIn = false): string {
+  const params = new URLSearchParams();
+  const clampedBorder = Number.isFinite(borderPx)
+    ? Math.min(Math.max(Math.round(borderPx), 0), 240)
+    : 0;
+  if (clampedBorder > 0) {
+    params.set("border", String(clampedBorder));
+  }
+  if (fadeIn) {
+    params.set("fadein", "true");
+  }
+  const query = params.toString();
+  return query ? `/kanslia?${query}` : "/kanslia";
 }
 
 export function getWeekStartDateKey(anchorDateKey: string, weekOffset: number): string {

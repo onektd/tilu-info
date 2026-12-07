@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { CalendarPayload } from "@/lib/calendar-types";
 import {
+  buildKansliaUrl,
   buildLiveUrl,
   buildOffsetKioskUrl,
   DEFAULT_LIVE_CYCLE_SECONDS,
@@ -105,6 +106,48 @@ function BorderControlField({
   );
 }
 
+interface FadeInControlFieldProps {
+  enabled: boolean;
+  onChange: (next: boolean) => void;
+}
+
+function FadeInControlField({ enabled, onChange }: FadeInControlFieldProps) {
+  return (
+    <div className={styles.generatorField}>
+      <div className={styles.generatorLabel}>
+        <span>
+          Fade-in intro (<code>fadein</code>)
+        </span>
+        <span className={styles.generatorRange}>KTD draw reveal</span>
+      </div>
+      <div className={styles.generatorControlRow}>
+        <div className={styles.presetRow} role="group" aria-label="Fade-in intro">
+          <button
+            type="button"
+            className={`${styles.presetBtn} ${
+              !enabled ? styles.presetBtnActive : ""
+            }`}
+            aria-pressed={!enabled}
+            onClick={() => onChange(false)}
+          >
+            Off
+          </button>
+          <button
+            type="button"
+            className={`${styles.presetBtn} ${
+              enabled ? styles.presetBtnActive : ""
+            }`}
+            aria-pressed={enabled}
+            onClick={() => onChange(true)}
+          >
+            On (?fadein=true)
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function HomeLauncher({ payload }: HomeLauncherProps) {
   const { nowParts } = useKioskState(payload.generatedAtIso);
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
@@ -112,20 +155,25 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
   const [cycleInput, setCycleInput] = useState(
     String(DEFAULT_LIVE_CYCLE_SECONDS)
   );
+  const [liveFadeIn, setLiveFadeIn] = useState(false);
   const [weekBorderInput, setWeekBorderInput] = useState("0");
+  const [weekFadeIn, setWeekFadeIn] = useState(false);
   const [monthBorderInput, setMonthBorderInput] = useState("0");
+  const [monthFadeIn, setMonthFadeIn] = useState(false);
   const [kansliaBorderInput, setKansliaBorderInput] = useState("0");
+  const [kansliaFadeIn, setKansliaFadeIn] = useState(false);
 
   const effectiveBorderPx = clampBorder(borderInput);
   const effectiveCycleSeconds = clampCycle(cycleInput);
   const effectiveWeekBorderPx = clampBorder(weekBorderInput);
   const effectiveMonthBorderPx = clampBorder(monthBorderInput);
   const effectiveKansliaBorderPx = clampBorder(kansliaBorderInput);
-  const liveHref = buildLiveUrl(effectiveBorderPx, effectiveCycleSeconds);
-  const kansliaHref =
-    effectiveKansliaBorderPx > 0
-      ? `/kanslia?border=${effectiveKansliaBorderPx}`
-      : "/kanslia";
+  const liveHref = buildLiveUrl(
+    effectiveBorderPx,
+    effectiveCycleSeconds,
+    liveFadeIn
+  );
+  const kansliaHref = buildKansliaUrl(effectiveKansliaBorderPx, kansliaFadeIn);
 
   const todayEvents = getEventsForDateKey(payload.events, nowParts.dateKey);
   const todayWeekday = getEnglishWeekdayFullName(
@@ -174,7 +222,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
 
           <div className={styles.sectionGroup}>
             <div
-              className={styles.liveGenerator}
+              className={`${styles.liveGenerator} ${styles.liveGeneratorTriple}`}
               aria-label="Live view URL generator"
             >
               <BorderControlField
@@ -231,6 +279,11 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   </div>
                 </div>
               </div>
+
+              <FadeInControlField
+                enabled={liveFadeIn}
+                onChange={setLiveFadeIn}
+              />
             </div>
 
             <div className={styles.liveCard}>
@@ -267,23 +320,41 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             </h2>
             <span className={styles.sectionHint}>
               Kiosk route:{" "}
-              <code>{buildOffsetKioskUrl("/viikko", 0, effectiveWeekBorderPx)}</code>
+              <code>
+                {buildOffsetKioskUrl(
+                  "/viikko",
+                  0,
+                  effectiveWeekBorderPx,
+                  weekFadeIn
+                )}
+              </code>
               ,{" "}
-              <code>{buildOffsetKioskUrl("/viikko", 1, effectiveWeekBorderPx)}</code>
+              <code>
+                {buildOffsetKioskUrl(
+                  "/viikko",
+                  1,
+                  effectiveWeekBorderPx,
+                  weekFadeIn
+                )}
+              </code>
               …
             </span>
           </div>
 
           <div className={styles.sectionGroup}>
             <div
-              className={`${styles.liveGenerator} ${styles.liveGeneratorSingle}`}
-              aria-label="Week views border setting"
+              className={styles.liveGenerator}
+              aria-label="Week views URL settings"
             >
               <BorderControlField
                 id="week-border-input"
                 value={weekBorderInput}
                 effectivePx={effectiveWeekBorderPx}
                 onChange={setWeekBorderInput}
+              />
+              <FadeInControlField
+                enabled={weekFadeIn}
+                onChange={setWeekFadeIn}
               />
             </div>
 
@@ -295,7 +366,8 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                 const href = buildOffsetKioskUrl(
                   "/viikko",
                   offset,
-                  effectiveWeekBorderPx
+                  effectiveWeekBorderPx,
+                  weekFadeIn
                 );
                 const label =
                   offset === 0
@@ -344,23 +416,41 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             </h2>
             <span className={styles.sectionHint}>
               Kiosk route:{" "}
-              <code>{buildOffsetKioskUrl("/kuukausi", 0, effectiveMonthBorderPx)}</code>
+              <code>
+                {buildOffsetKioskUrl(
+                  "/kuukausi",
+                  0,
+                  effectiveMonthBorderPx,
+                  monthFadeIn
+                )}
+              </code>
               ,{" "}
-              <code>{buildOffsetKioskUrl("/kuukausi", 1, effectiveMonthBorderPx)}</code>
+              <code>
+                {buildOffsetKioskUrl(
+                  "/kuukausi",
+                  1,
+                  effectiveMonthBorderPx,
+                  monthFadeIn
+                )}
+              </code>
               …
             </span>
           </div>
 
           <div className={styles.sectionGroup}>
             <div
-              className={`${styles.liveGenerator} ${styles.liveGeneratorSingle}`}
-              aria-label="Month views border setting"
+              className={styles.liveGenerator}
+              aria-label="Month views URL settings"
             >
               <BorderControlField
                 id="month-border-input"
                 value={monthBorderInput}
                 effectivePx={effectiveMonthBorderPx}
                 onChange={setMonthBorderInput}
+              />
+              <FadeInControlField
+                enabled={monthFadeIn}
+                onChange={setMonthFadeIn}
               />
             </div>
 
@@ -374,7 +464,8 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                 const href = buildOffsetKioskUrl(
                   "/kuukausi",
                   offset,
-                  effectiveMonthBorderPx
+                  effectiveMonthBorderPx,
+                  monthFadeIn
                 );
                 const label =
                   offset === 0
@@ -428,14 +519,18 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
 
           <div className={styles.sectionGroup}>
             <div
-              className={`${styles.liveGenerator} ${styles.liveGeneratorSingle}`}
-              aria-label="Kanslia border setting"
+              className={styles.liveGenerator}
+              aria-label="Kanslia URL settings"
             >
               <BorderControlField
                 id="kanslia-border-input"
                 value={kansliaBorderInput}
                 effectivePx={effectiveKansliaBorderPx}
                 onChange={setKansliaBorderInput}
+              />
+              <FadeInControlField
+                enabled={kansliaFadeIn}
+                onChange={setKansliaFadeIn}
               />
             </div>
 

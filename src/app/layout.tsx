@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { KioskFadeInOverlay } from "@/components/KioskFadeInOverlay";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -49,8 +51,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fi" className={`${plusJakarta.variable} ${inter.variable}`}>
-      <body>{children}</body>
+    <html
+      lang="fi"
+      className={`${plusJakarta.variable} ${inter.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var p=new URLSearchParams(window.location.search).get("fadein");if(p){var v=p.trim().toLowerCase();if(v==="true"||v==="1"){document.documentElement.setAttribute("data-fadein","pending")}}}catch(e){}})()`,
+          }}
+        />
+      </head>
+      <body>
+        <Suspense fallback={null}>
+          <KioskFadeInOverlay />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }

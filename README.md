@@ -38,6 +38,11 @@ Tämä sovellus (`tilu-info`) esittää Tikkurilan lukion julkisen opiskelijakal
 | `/kuukausi#2` | Seuraava kuukausi (`#3` = kahden kuukauden päästä jne.) |
 | `/kanslia` | Kanslian henkilökunnan yhteystiedot ja aukioloajat (tukee myös `?border=px`-reunusta) |
 
+### Kiosk-kyselyparametrit
+- `?fadein=true` — KTD-viivapiirrosintro valkoisella pohjalla sivun latauksen alussa, joka häivyttää suoraan valmiiseen näkymään ilman välähdystä (toimii kaikilla reiteillä, esim. `/live?fadein=true` tai `/viikko?fadein=true#1`).
+- `?border=<px>` — Lisää näytön reunoille turvareunuksen (`0–240` px) TV-overscania varten.
+- `?cycle=<s>` — Määrittää `/live`-näkymän kiertosyklin pituuden sekunteina (`10–300` s, oletus `30` s).
+
 > **Vinkki Kiosk-ylläpitoon:** Koska `#1`, `#2` jne. käsitellään selaimessa (`window.location.hash`), kaikki näytöt lataavat palvelimelta samat välimuistitetut `/viikko`- ja `/kuukausi`-sivut salamannopeasti suoraan CDN:stä.
 
 ---

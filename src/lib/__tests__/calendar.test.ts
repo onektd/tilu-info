@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  buildKansliaUrl,
   buildLiveUrl,
   buildMonthGrid,
   buildOffsetKioskUrl,
@@ -14,6 +15,7 @@ import {
   getWeekStartDateKey,
   parseBorderQueryParam,
   parseCycleQueryParam,
+  parseFadeInQueryParam,
   parseHashOffset,
 } from "../date-utils";
 import {
@@ -57,19 +59,47 @@ test("parseCycleQueryParam parses ?cycle=<s> and clamps to [10, 300] with defaul
   assert.equal(parseCycleQueryParam("?cycle=999"), 300);
 });
 
+test("parseFadeInQueryParam parses ?fadein=true and ?fadein=1 accurately", () => {
+  assert.equal(parseFadeInQueryParam(""), false);
+  assert.equal(parseFadeInQueryParam("?border=24"), false);
+  assert.equal(parseFadeInQueryParam("?fadein="), false);
+  assert.equal(parseFadeInQueryParam("?fadein=false"), false);
+  assert.equal(parseFadeInQueryParam("?fadein=0"), false);
+  assert.equal(parseFadeInQueryParam("?fadein=no"), false);
+  assert.equal(parseFadeInQueryParam("?fadein=true"), true);
+  assert.equal(parseFadeInQueryParam("?fadein=TRUE"), true);
+  assert.equal(parseFadeInQueryParam("?fadein=1"), true);
+  assert.equal(parseFadeInQueryParam("?border=24&fadein=true"), true);
+});
+
 test("buildLiveUrl omits default values and formats query params cleanly", () => {
   assert.equal(buildLiveUrl(0, 30), "/live");
+  assert.equal(buildLiveUrl(0, 30, false), "/live");
+  assert.equal(buildLiveUrl(0, 30, true), "/live?fadein=true");
   assert.equal(buildLiveUrl(24, 30), "/live?border=24");
   assert.equal(buildLiveUrl(0, 45), "/live?cycle=45");
   assert.equal(buildLiveUrl(24, 45), "/live?border=24&cycle=45");
+  assert.equal(buildLiveUrl(24, 45, true), "/live?border=24&cycle=45&fadein=true");
   assert.equal(buildLiveUrl(500, 5), "/live?border=240&cycle=10");
 });
 
-test("buildOffsetKioskUrl formats /viikko and /kuukausi URLs with optional border", () => {
+test("buildOffsetKioskUrl formats /viikko and /kuukausi URLs with optional border and fadein", () => {
   assert.equal(buildOffsetKioskUrl("/viikko", 0, 0), "/viikko#1");
+  assert.equal(buildOffsetKioskUrl("/viikko", 0, 0, true), "/viikko?fadein=true#1");
   assert.equal(buildOffsetKioskUrl("/viikko", 1, 24), "/viikko?border=24#2");
+  assert.equal(
+    buildOffsetKioskUrl("/viikko", 1, 24, true),
+    "/viikko?border=24&fadein=true#2"
+  );
   assert.equal(buildOffsetKioskUrl("/kuukausi", 2, 48), "/kuukausi?border=48#3");
   assert.equal(buildOffsetKioskUrl("/kuukausi", 0, 500), "/kuukausi?border=240#1");
+});
+
+test("buildKansliaUrl formats /kanslia URLs with optional border and fadein", () => {
+  assert.equal(buildKansliaUrl(0), "/kanslia");
+  assert.equal(buildKansliaUrl(0, true), "/kanslia?fadein=true");
+  assert.equal(buildKansliaUrl(24), "/kanslia?border=24");
+  assert.equal(buildKansliaUrl(24, true), "/kanslia?border=24&fadein=true");
 });
 
 test("getIsoWeekInfo and getWeekStartDateKey calculate Helsinki weeks accurately", () => {

@@ -400,6 +400,10 @@
   box-shadow: var(--shadow-card);
 }
 
+.liveGeneratorTriple {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .liveGeneratorSingle {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -440,6 +444,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+  min-height: 36px;
   gap: var(--space-2);
 }
 
@@ -508,8 +513,15 @@
   color: var(--tilu-red);
 }
 
+@media (max-width: 980px) {
+  .liveGeneratorTriple {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 720px) {
-  .liveGenerator {
+  .liveGenerator,
+  .liveGeneratorTriple {
     grid-template-columns: 1fr;
   }
 }
