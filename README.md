@@ -6,7 +6,7 @@
 
 <p align="center">
   Vaaleateemainen, kevyt ja välimuistisuojattu <strong>Next.js</strong>-kalenterisovellus Tikkurilan lukion <strong>Anthias</strong>-infonäytöille ja opiskelijoille.<br />
-  Tuotanto-osoite: <a href="https://kalenteri.tilu.ktdlab.com"><strong>kalenteri.tilu.ktdlab.com</strong></a>
+  Tuotanto-osoite: <a href="https://tilu-kalenteri.vercel.app"><strong>tilu-kalenteri.vercel.app</strong></a>
 </p>
 
 ---

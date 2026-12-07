@@ -4,7 +4,7 @@
   gap: var(--space-4);
   width: 100vw;
   height: 100dvh;
-  padding: var(--space-4) var(--space-6);
+  padding: var(--space-8) var(--space-10);
   overflow: hidden;
   background: var(--bg-canvas);
 }
@@ -237,7 +237,7 @@
 /* Portrait Anthias layout (9:16, 1080x1920) */
 @media (orientation: portrait) {
   .viewport {
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-8);
     gap: var(--space-4);
   }
 
