@@ -163,7 +163,6 @@ export function MonthBoard({ payload }: MonthBoardProps) {
           ))}
         </div>
       </section>
-      <footer className={styles.cornerCredit}>made by ktd.one</footer>
     </main>
   );
 }

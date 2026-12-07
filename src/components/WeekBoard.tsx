@@ -148,7 +148,6 @@ export function WeekBoard({ payload }: WeekBoardProps) {
           </article>
         ))}
       </section>
-      <footer className={styles.cornerCredit}>made by ktd.one</footer>
     </main>
   );
 }

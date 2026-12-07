@@ -1,7 +1,7 @@
 .page {
   min-height: 100dvh;
   background: var(--bg-canvas);
-  padding: clamp(20px, 4vw, 48px) clamp(16px, 4vw, 32px);
+  padding: var(--space-8) var(--space-6);
 }
 
 .container {
@@ -9,15 +9,15 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: clamp(24px, 3.5vh, 38px);
+  gap: var(--space-8);
 }
 
 .hero {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 18px;
-  padding: clamp(22px, 3vw, 36px);
+  gap: var(--space-4);
+  padding: var(--space-6);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -27,38 +27,40 @@
 .heroText {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .headingRow {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .periodPill {
   display: inline-flex;
   align-items: center;
-  padding: 4px 12px;
+  padding: var(--space-1) var(--space-3);
   border-radius: 999px;
   background: var(--ink-primary);
   color: #ffffff;
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .heading {
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(1.65rem, 3.2vw, 2.55rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
   line-height: 1.15;
   color: var(--ink-primary);
 }
 
 .lead {
-  font-size: clamp(0.95rem, 1.3vw, 1.12rem);
+  font-size: clamp(0.95rem, 1.2vw, 1.08rem);
+  font-weight: 400;
   line-height: 1.5;
   color: var(--ink-secondary);
 }
@@ -66,44 +68,46 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-4);
 }
 
 .sectionHeader {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
 .sectionTitle {
   font-family: var(--font-display), sans-serif;
   font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
   color: var(--ink-primary);
 }
 
 .sectionHint {
   font-size: 0.86rem;
+  font-weight: 400;
   color: var(--ink-muted);
 }
 
 .sectionHint code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.82rem;
-  padding: 2px 6px;
+  padding: var(--space-1) var(--space-2);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--ink-primary);
 }
 
 .cardGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 14px;
+  gap: var(--space-4);
 }
 
 .navCard {
@@ -126,8 +130,8 @@
 .navLink {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 18px 18px 14px;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-5) var(--space-4);
   flex: 1;
 }
 
@@ -135,13 +139,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .cardBadge {
   font-size: 0.76rem;
-  font-weight: 700;
-  padding: 3px 9px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: var(--space-1) var(--space-3);
   border-radius: 999px;
   background: var(--bg-subtle);
   color: var(--ink-secondary);
@@ -155,32 +160,35 @@
 .routeTag {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-muted);
 }
 
 .cardTitle {
   font-family: var(--font-display), sans-serif;
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 1.32rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
   color: var(--ink-primary);
 }
 
 .cardSub {
   font-size: 0.92rem;
-  font-weight: 500;
+  font-weight: 400;
+  line-height: 1.35;
   color: var(--ink-secondary);
 }
 
 .copyBtn {
   width: 100%;
-  padding: 10px 16px;
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
   border: none;
   border-top: 1px solid var(--border-subtle);
   background: #fafbfd;
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: 0.84rem;
+  font-weight: 500;
   color: var(--ink-secondary);
   text-align: left;
   cursor: pointer;
@@ -195,8 +203,8 @@
 .todaySection {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 20px 22px;
+  gap: var(--space-3);
+  padding: var(--space-6);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -212,33 +220,34 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .todayItem {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
-  padding: 8px 12px;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--bg-canvas);
 }
 
 .todayTime {
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 0.86rem;
+  font-weight: 600;
   color: var(--tilu-red);
   min-width: 96px;
 }
 
 .todayTitle {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-primary);
 }
 
 .todayLoc {
   font-size: 0.85rem;
+  font-weight: 400;
   color: var(--ink-muted);
 }
 
@@ -246,26 +255,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
-  padding: 14px 4px 4px;
+  padding: var(--space-4) var(--space-1) var(--space-1);
   border-top: 1px solid var(--border-subtle);
   font-size: 0.86rem;
   color: var(--ink-muted);
 }
 
 .footerBrand {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .footerLinks {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
 }
 
 .footerLink {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-secondary);
   transition: color 0.15s ease;
 }

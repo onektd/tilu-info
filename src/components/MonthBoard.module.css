@@ -1,10 +1,10 @@
 .viewport {
   display: flex;
   flex-direction: column;
-  gap: clamp(10px, 1.3vh, 18px);
+  gap: var(--space-4);
   width: 100vw;
   height: 100dvh;
-  padding: clamp(10px, 1.4vh, 20px) clamp(12px, 1.6vw, 24px);
+  padding: var(--space-4) var(--space-6);
   overflow: hidden;
   background: var(--bg-canvas);
 }
@@ -23,7 +23,7 @@
 
 .weekdayHeaderRow {
   display: grid;
-  grid-template-columns: clamp(36px, 3.2vw, 52px) repeat(7, minmax(0, 1fr));
+  grid-template-columns: clamp(40px, 3.2vw, 52px) repeat(7, minmax(0, 1fr));
   border-bottom: 1px solid var(--border-subtle);
   background: #fafbfd;
   flex-shrink: 0;
@@ -33,21 +33,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(0.68rem, 0.85vw, 0.85rem);
-  font-weight: 700;
+  font-size: clamp(0.7rem, 0.85vw, 0.84rem);
+  font-weight: 600;
+  line-height: 1.2;
   color: var(--ink-muted);
   border-right: 1px solid var(--border-subtle);
-  padding: clamp(6px, 0.8vh, 10px) 4px;
+  padding: var(--space-2) var(--space-1);
 }
 
 .weekdayHeaderCell {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  padding: clamp(6px, 0.8vh, 10px) clamp(8px, 0.9vw, 14px);
+  padding: var(--space-2) var(--space-3);
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(0.8rem, 1.05vw, 1.05rem);
-  font-weight: 700;
+  font-size: clamp(0.82rem, 1.02vw, 1.02rem);
+  font-weight: 600;
+  line-height: 1.2;
   color: var(--ink-secondary);
   border-right: 1px solid var(--border-subtle);
 }
@@ -69,7 +71,7 @@
 
 .weekRow {
   display: grid;
-  grid-template-columns: clamp(36px, 3.2vw, 52px) repeat(7, minmax(0, 1fr));
+  grid-template-columns: clamp(40px, 3.2vw, 52px) repeat(7, minmax(0, 1fr));
   min-height: 0;
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -82,9 +84,10 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: clamp(8px, 0.9vh, 12px);
-  font-size: clamp(0.72rem, 0.9vw, 0.92rem);
-  font-weight: 700;
+  padding-top: var(--space-2);
+  font-size: clamp(0.72rem, 0.88vw, 0.88rem);
+  font-weight: 600;
+  line-height: 1.2;
   color: var(--ink-muted);
   background: #fafbfd;
   border-right: 1px solid var(--border-subtle);
@@ -93,10 +96,10 @@
 .dayCell {
   display: flex;
   flex-direction: column;
-  gap: clamp(3px, 0.45vh, 6px);
+  gap: var(--space-1);
   min-width: 0;
   min-height: 0;
-  padding: clamp(5px, 0.65vh, 9px) clamp(6px, 0.7vw, 10px);
+  padding: var(--space-2);
   border-right: 1px solid var(--border-subtle);
   overflow: hidden;
   background: var(--bg-surface);
@@ -121,14 +124,14 @@
 
 .dayToday {
   background: var(--bg-today);
-  box-shadow: inset 0 0 0 2px var(--tilu-red);
+  box-shadow: inset 0 0 0 1px var(--tilu-red);
 }
 
 .dayCellTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: var(--space-2);
   flex-shrink: 0;
 }
 
@@ -136,11 +139,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: clamp(22px, 1.8vw, 28px);
-  height: clamp(22px, 1.8vw, 28px);
+  min-width: clamp(24px, 1.8vw, 28px);
+  height: clamp(24px, 1.8vw, 28px);
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(0.8rem, 1.05vw, 1.08rem);
-  font-weight: 700;
+  font-size: clamp(0.82rem, 1vw, 1.04rem);
+  font-weight: 600;
+  line-height: 1;
   color: var(--ink-primary);
   border-radius: 999px;
 }
@@ -148,12 +152,13 @@
 .dayNumToday {
   background: var(--tilu-red);
   color: #ffffff;
-  padding: 0 6px;
+  padding: 0 var(--space-2);
 }
 
 .todayTag {
-  font-size: clamp(0.62rem, 0.78vw, 0.78rem);
-  font-weight: 700;
+  font-size: clamp(0.66rem, 0.76vw, 0.78rem);
+  font-weight: 600;
+  line-height: 1.15;
   color: var(--tilu-red);
 }
 
@@ -162,20 +167,20 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: clamp(2px, 0.35vh, 5px);
+  gap: var(--space-1);
   overflow: hidden;
 }
 
 .eventPill {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-2);
   min-width: 0;
-  padding: clamp(2px, 0.35vh, 4px) clamp(5px, 0.5vw, 8px);
-  border-radius: 6px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
   border-left: 3px solid var(--cat-general-accent);
   background: var(--cat-general-bg);
-  font-size: clamp(0.68rem, 0.84vw, 0.88rem);
+  font-size: clamp(0.7rem, 0.84vw, 0.86rem);
   line-height: 1.25;
 }
 
@@ -200,13 +205,13 @@
 }
 
 .pillTime {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-secondary);
   flex-shrink: 0;
 }
 
 .pillTitle {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -214,34 +219,39 @@
 }
 
 .moreCount {
-  font-size: clamp(0.66rem, 0.8vw, 0.82rem);
-  font-weight: 700;
+  font-size: clamp(0.68rem, 0.78vw, 0.8rem);
+  font-weight: 600;
+  line-height: 1.2;
   color: var(--ink-muted);
-  padding-left: 4px;
+  padding-left: var(--space-1);
 }
 
 /* Portrait Anthias layout (9:16, 1080x1920) */
 @media (orientation: portrait) {
+  .viewport {
+    padding: var(--space-4) var(--space-5);
+  }
+
   .weekdayHeaderRow,
   .weekRow {
     grid-template-columns: clamp(32px, 4.5vw, 48px) repeat(7, minmax(0, 1fr));
   }
 
   .weekdayHeaderCell {
-    font-size: clamp(0.85rem, 1.7vw, 1.15rem);
+    font-size: clamp(0.85rem, 1.65vw, 1.1rem);
     justify-content: center;
-    padding: 10px 4px;
+    padding: var(--space-2) var(--space-1);
   }
 
   .dayCell {
-    padding: clamp(6px, 0.6vh, 10px) clamp(5px, 0.8vw, 9px);
-    gap: 4px;
+    padding: var(--space-2);
+    gap: var(--space-1);
   }
 
   .dayNum {
-    min-width: clamp(24px, 3vw, 34px);
-    height: clamp(24px, 3vw, 34px);
-    font-size: clamp(0.88rem, 1.8vw, 1.2rem);
+    min-width: clamp(24px, 3vw, 32px);
+    height: clamp(24px, 3vw, 32px);
+    font-size: clamp(0.88rem, 1.7vw, 1.15rem);
   }
 
   .todayTag {
@@ -251,9 +261,9 @@
   .eventPill {
     flex-direction: column;
     align-items: flex-start;
-    gap: 1px;
-    padding: 4px 6px;
-    font-size: clamp(0.72rem, 1.35vw, 0.96rem);
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    font-size: clamp(0.72rem, 1.3vw, 0.92rem);
     max-width: 100%;
   }
 
@@ -268,17 +278,6 @@
   }
 
   .moreCount {
-    font-size: clamp(0.7rem, 1.3vw, 0.9rem);
+    font-size: clamp(0.7rem, 1.25vw, 0.88rem);
   }
-}
-
-.cornerCredit {
-  align-self: flex-end;
-  flex-shrink: 0;
-  font-size: 0.72rem;
-  font-weight: 500;
-  line-height: 1;
-  color: var(--ink-muted);
-  opacity: 0.7;
-  padding: 0 2px;
 }

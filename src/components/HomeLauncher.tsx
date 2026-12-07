@@ -216,7 +216,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
         </section>
 
         <footer className={styles.footer}>
-          <span className={styles.footerBrand}>made by ktd.one</span>
+          <span className={styles.footerBrand}>Kalenteripalvelu: ktd.one</span>
           <div className={styles.footerLinks}>
             <a
               href="https://ktd.one"

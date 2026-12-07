@@ -45,7 +45,20 @@ export function DisplayHeader({
             ) : null}
             {badgeText ? <span className={styles.offsetBadge}>{badgeText}</span> : null}
           </div>
-          <p className={styles.subtitle}>{subtitle}</p>
+          <p className={styles.subtitle}>
+            <span>{subtitle}</span>
+            <span className={styles.subtitleCredit}>
+              {" · "}Kalenteripalvelu:{" "}
+              <a
+                href="https://ktd.one"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.creditLink}
+              >
+                ktd.one
+              </a>
+            </span>
+          </p>
         </div>
       </div>
 

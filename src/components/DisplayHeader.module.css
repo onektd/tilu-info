@@ -2,8 +2,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: clamp(12px, 2vw, 28px);
-  padding: clamp(10px, 1.4vh, 18px) clamp(16px, 2vw, 28px);
+  gap: var(--space-6);
+  padding: var(--space-3) var(--space-6);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -14,7 +14,7 @@
 .leftGroup {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1.6vw, 22px);
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -28,64 +28,77 @@
 .titleBlock {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .titleRow {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
 .title {
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(1.25rem, 2.2vw, 2.15rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  font-size: clamp(1.25rem, 2.1vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   color: var(--ink-primary);
 }
 
-.periodBadge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 11px;
-  border-radius: 999px;
-  background: var(--ink-primary);
-  color: #ffffff;
-  font-size: clamp(0.76rem, 1.05vw, 0.98rem);
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-
+.periodBadge,
 .offsetBadge {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  padding: var(--space-1) var(--space-3);
   border-radius: 999px;
-  background: var(--tilu-red-soft);
-  color: var(--tilu-red);
-  border: 1px solid var(--tilu-red-border);
-  font-size: clamp(0.72rem, 1vw, 0.9rem);
-  font-weight: 700;
+  font-size: clamp(0.75rem, 0.95vw, 0.92rem);
+  font-weight: 600;
+  line-height: 1.2;
   letter-spacing: 0.01em;
 }
 
+.periodBadge {
+  background: var(--ink-primary);
+  color: #ffffff;
+}
+
+.offsetBadge {
+  background: var(--tilu-red-soft);
+  color: var(--tilu-red);
+  border: 1px solid var(--tilu-red-border);
+}
+
 .subtitle {
-  font-size: clamp(0.8rem, 1.15vw, 1.05rem);
-  font-weight: 500;
+  font-size: clamp(0.8rem, 1.05vw, 0.98rem);
+  font-weight: 400;
+  line-height: 1.35;
   color: var(--ink-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.subtitleCredit {
+  color: var(--ink-muted);
+}
+
+.creditLink {
+  font-weight: 500;
+  color: var(--ink-secondary);
+  transition: color 0.15s ease;
+}
+
+.creditLink:hover {
+  color: var(--tilu-red);
+}
+
 .rightGroup {
   display: flex;
   align-items: center;
-  gap: clamp(10px, 1.4vw, 18px);
+  gap: var(--space-4);
   flex-shrink: 0;
 }
 
@@ -93,32 +106,34 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .todayText {
-  font-size: clamp(0.82rem, 1.15vw, 1.05rem);
-  font-weight: 600;
+  font-size: clamp(0.82rem, 1.08vw, 1rem);
+  font-weight: 500;
+  line-height: 1.25;
   color: var(--ink-secondary);
 }
 
 .cacheNote {
   font-size: 0.72rem;
   font-weight: 600;
+  line-height: 1.2;
   color: var(--ink-muted);
   background: var(--bg-subtle);
-  padding: 1px 7px;
+  padding: var(--space-1) var(--space-2);
   border-radius: 999px;
 }
 
 .clockTime {
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(1.45rem, 2.5vw, 2.4rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: clamp(1.4rem, 2.3vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
   line-height: 1;
   color: var(--ink-primary);
-  padding: clamp(6px, 0.8vh, 10px) clamp(12px, 1.2vw, 18px);
+  padding: var(--space-2) var(--space-4);
   background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -126,30 +141,32 @@
 
 @media (orientation: portrait) {
   .header {
-    padding: clamp(12px, 1.4vh, 20px) clamp(14px, 2.4vw, 24px);
-    gap: 12px;
+    padding: var(--space-4) var(--space-5);
+    gap: var(--space-3);
   }
 
   .title {
-    font-size: clamp(1.3rem, 3.2vw, 2.1rem);
+    font-size: clamp(1.3rem, 3vw, 2rem);
   }
 
   .subtitle {
-    font-size: clamp(0.82rem, 1.8vw, 1.1rem);
+    font-size: clamp(0.82rem, 1.7vw, 1.05rem);
+    white-space: normal;
   }
 
   .todayText {
-    font-size: clamp(0.85rem, 1.7vw, 1.1rem);
+    font-size: clamp(0.85rem, 1.65vw, 1.05rem);
   }
 
   .clockTime {
-    font-size: clamp(1.5rem, 3.6vw, 2.3rem);
+    font-size: clamp(1.45rem, 3.4vw, 2.15rem);
   }
 }
 
 @media (max-width: 640px) {
   .header {
     flex-wrap: wrap;
+    padding: var(--space-3) var(--space-4);
   }
 
   .divider {
