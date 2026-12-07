@@ -47,7 +47,7 @@ function clampCycle(raw: string): number {
   }
   return Math.min(
     Math.max(parsed, MIN_LIVE_CYCLE_SECONDS),
-    MAX_LIVE_CYCLE_SECONDS
+    MAX_LIVE_CYCLE_SECONDS,
   );
 }
 
@@ -121,7 +121,11 @@ function FadeInControlField({ enabled, onChange }: FadeInControlFieldProps) {
         <span className={styles.generatorRange}>KTD draw reveal</span>
       </div>
       <div className={styles.generatorControlRow}>
-        <div className={styles.presetRow} role="group" aria-label="Fade-in intro">
+        <div
+          className={styles.presetRow}
+          role="group"
+          aria-label="Fade-in intro"
+        >
           <button
             type="button"
             className={`${styles.presetBtn} ${
@@ -153,7 +157,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
   const [borderInput, setBorderInput] = useState("0");
   const [cycleInput, setCycleInput] = useState(
-    String(DEFAULT_LIVE_CYCLE_SECONDS)
+    String(DEFAULT_LIVE_CYCLE_SECONDS),
   );
   const [liveFadeIn, setLiveFadeIn] = useState(false);
   const [weekBorderInput, setWeekBorderInput] = useState("0");
@@ -171,7 +175,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
   const liveHref = buildLiveUrl(
     effectiveBorderPx,
     effectiveCycleSeconds,
-    liveFadeIn
+    liveFadeIn,
   );
   const kansliaHref = buildKansliaUrl(effectiveKansliaBorderPx, kansliaFadeIn);
 
@@ -199,13 +203,14 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
         <header className={styles.hero}>
           <TiluLogo size="lg" />
           <div className={styles.heroText}>
-            <h1 className={styles.heading}>Tikkurilan lukio — Info Displays</h1>
+            <h1 className={styles.heading}>Adaptive Info Display System</h1>
             <p className={styles.lead}>
               <strong>
                 {todayWeekday} {formatFinnishFullDate(nowParts.dateKey)}
               </strong>
               {" · "}
-              Academic Year Calendar &amp; Kiosk Views
+              Adaptive Kiosk Display System developed by{" "}
+              <a href="https://ktd.one">ktd.one</a> for Tikkurilan lukio.
             </p>
           </div>
         </header>
@@ -216,7 +221,8 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               Live View
             </h2>
             <span className={styles.sectionHint}>
-              Kiosk route: <code>{liveHref}</code> · {effectiveCycleSeconds} s cycle
+              Kiosk route: <code>{liveHref}</code> · {effectiveCycleSeconds} s
+              cycle
             </span>
           </div>
 
@@ -325,7 +331,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   "/viikko",
                   0,
                   effectiveWeekBorderPx,
-                  weekFadeIn
+                  weekFadeIn,
                 )}
               </code>
               ,{" "}
@@ -334,7 +340,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   "/viikko",
                   1,
                   effectiveWeekBorderPx,
-                  weekFadeIn
+                  weekFadeIn,
                 )}
               </code>
               …
@@ -367,7 +373,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   "/viikko",
                   offset,
                   effectiveWeekBorderPx,
-                  weekFadeIn
+                  weekFadeIn,
                 );
                 const label =
                   offset === 0
@@ -421,7 +427,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   "/kuukausi",
                   0,
                   effectiveMonthBorderPx,
-                  monthFadeIn
+                  monthFadeIn,
                 )}
               </code>
               ,{" "}
@@ -430,7 +436,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   "/kuukausi",
                   1,
                   effectiveMonthBorderPx,
-                  monthFadeIn
+                  monthFadeIn,
                 )}
               </code>
               …
@@ -458,14 +464,14 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               {MONTH_OFFSETS.map((offset) => {
                 const { year, month } = getTargetYearMonth(
                   nowParts.dateKey,
-                  offset
+                  offset,
                 );
                 const monthName = getEnglishMonthName(month);
                 const href = buildOffsetKioskUrl(
                   "/kuukausi",
                   offset,
                   effectiveMonthBorderPx,
-                  monthFadeIn
+                  monthFadeIn,
                 );
                 const label =
                   offset === 0
@@ -610,9 +616,6 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             >
               <KtdLogo size="md" />
             </a>
-            <span className={styles.footerCredit}>
-              <strong>Kasatkin</strong>
-            </span>
           </div>
           <div className={styles.footerLinks}>
             <span className={styles.footerContactLabel}>

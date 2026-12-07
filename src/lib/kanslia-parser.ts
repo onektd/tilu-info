@@ -20,10 +20,7 @@ export const DEFAULT_KANSLIA_SOURCE_URL =
  * Tehtävänimikkeet (case-insensitive), jotka poimitaan /kanslia-sivulle.
  * Lisää listaan esim. /apulaisrehtori/i tai /rehtori/i näyttääksesi muita rooleja.
  */
-export const INCLUDED_ROLE_PATTERNS: RegExp[] = [
-  /sihteeri/i,
-  /apulaisrehtori/i,
-];
+export const INCLUDED_ROLE_PATTERNS: RegExp[] = [/sihteeri/i];
 
 /**
  * Henkilöt tai rooli + nimi -yhdistelmät, jotka piilotetaan listalta.
