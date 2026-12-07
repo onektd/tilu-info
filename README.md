@@ -19,6 +19,7 @@ Tämä sovellus (`tilu-info`) esittää Tikkurilan lukion julkisen opiskelijakal
 - **Live-näkymä (`/live`)**: Kuluva viikko, korostettu päivän nosto ja automaattinen siirtymä seuraavaan viikkoon 30 sekunnin syklissä.
 - **Viikkonäkymä (`/viikko#1`, `/viikko#2`, …)**: Näyttää arkipäivät (Ma–Pe) ja ottaa viikonlopun (La–Su) mukaan automaattisesti vain silloin, kun viikonlopulle on merkitty tapahtumia.
 - **Kuukausinäkymä (`/kuukausi#1`, `/kuukausi#2`, …)**: Koko ruudun kuukausiruudukko ISO-viikkonumeroilla (`Vko`) ja värikoodatuilla tapahtumilla.
+- **Kanslianäkymä (`/kanslia`)**: Näyttää kanslian henkilökunnan yhteystiedot (puhelin, sähköposti, Wilma) sekä ajantasaisen aukiolotilan (`Avoinna nyt` / `Suljettu`). Päivittyy automaattisesti Vantaan sivuilta ja tunnistaa päättöviikon (`Palkki 1–7`) kalenterista.
 - **Perioditunnistus (`Periodi 1–5`)**: Poimii meneillään olevan jakson suoraan yläpalkin otsikon viereen, jotta päiväsarakkeet pysyvät siisteinä.
 - **15 sekunnin automaattivieritys**: Jos yksittäisellä päivällä on enemmän tapahtumia kuin ruudulle mahtuu, sarake vierittyy pehmeästi alaspäin 15 sekunnin Kiosk-syklin sisällä ilman näkyvää vierityspalkkia.
 - **Vaaka- ja pystynäyttöjen tuki**: Optimoitu erikseen sekä `16:9` Full HD (`1920×1080`) vaakanäytöille että `9:16` (`1080×1920`) pystynäytöille.
@@ -35,6 +36,7 @@ Tämä sovellus (`tilu-info`) esittää Tikkurilan lukion julkisen opiskelijakal
 | `/viikko#2` | Seuraava viikko (`#3` = kahden viikon päästä jne.) |
 | `/kuukausi#1` | Kuluva kuukausi (`/kuukausi` ilman `#`-osaa ohjaa samaan näkymään) |
 | `/kuukausi#2` | Seuraava kuukausi (`#3` = kahden kuukauden päästä jne.) |
+| `/kanslia` | Kanslian henkilökunnan yhteystiedot ja aukioloajat (tukee myös `?border=px`-reunusta) |
 
 > **Vinkki Kiosk-ylläpitoon:** Koska `#1`, `#2` jne. käsitellään selaimessa (`window.location.hash`), kaikki näytöt lataavat palvelimelta samat välimuistitetut `/viikko`- ja `/kuukausi`-sivut salamannopeasti suoraan CDN:stä.
 
@@ -48,6 +50,35 @@ Kalenterin kaikki tapahtumatiedot ovat peräisin **Tikkurilan lukion julkisesta 
 - **Julkinen iCal-syöte (`.ics`):** `https://calendar.google.com/calendar/ical/oppivantaa.fi_7f3lhu30ajgshfiss02pb6cqkk%40group.calendar.google.com/public/basic.ics`
 
 Aikavyöhykkeenä käytetään aina **`Europe/Helsinki`**. Voit tarvittaessa korvata `.ics`-osoitteen ympäristömuuttujalla `TILU_ICS_URL`.
+
+### Kanslian tietolähde ja toimintaperiaate (`/kanslia`)
+
+`/kanslia`-sivu hakee tiedot automaattisesti kahdesta paikasta:
+
+1. **Henkilökunta ja aukioloajat (`vantaa.fi`)**: Palvelin hakee sivun `https://tikkurilanlukio.vantaa.fi/fi/tikkurilan-lukion-yhteystiedot` (`TILU_KANSLIA_URL` korvaa haluttaessa), välimuistittaa sen Next.js:llä (`1 h` uudelleenhaku + varavälimuisti) ja poimii taulukoista kaikki sallitut tehtävänimikkeet sekä normaali- ja päättöviikon aukioloajat.
+2. **Päättöviikon automaattinen tunnistus**: Sivu tarkistaa lukuvuosikalenterista kuluvan viikon (Ma–Pe) tapahtumat. Jos viikolla on yksikin `Palkki 1–7` -tapahtuma, näkymä aktivoi automaattisesti **Päättöviikot**-aukioloajat (`Voimassa / Active`) ja laskee niistä reaaliaikaisen `Avoinna nyt` / `Kanslia on kiinni` -tilan Helsingin ajan mukaan.
+
+### Henkilökunnan lisääminen tai piilottaminen (`/kanslia`)
+
+Henkilökunnan suodatusta hallitaan tiedostossa `src/lib/kanslia-parser.ts`:
+
+1. **Uuden tehtävänimikkeen lisääminen** (esim. `Apulaisrehtori`):
+   Lisää nimikettä vastaava säännöllinen lauseke `INCLUDED_ROLE_PATTERNS`-listaan:
+   ```ts
+   export const INCLUDED_ROLE_PATTERNS: RegExp[] = [
+     /sihteeri/i,
+     /apulaisrehtori/i,
+   ];
+   ```
+   *(Valinnainen)* Jos haluat lisätä myös englanninkielisen käännöksen uudelle nimikkeelle, tarkista `translateRoleToEn()`-funktio tiedostossa `src/components/KansliaBoard.tsx`.
+
+2. **Yksittäisen henkilön piilottaminen** (esim. `Apulaisrehtori Marianne`):
+   Lisää henkilön nimi tai rooli + nimi -yhdistelmä `EXCLUDED_PEOPLE`-listaan (kirjainkoolla ei ole väliä):
+   ```ts
+   export const EXCLUDED_PEOPLE: string[] = [
+     "Apulaisrehtori Marianne",
+   ];
+   ```
 
 ---
 

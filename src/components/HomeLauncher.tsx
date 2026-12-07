@@ -114,12 +114,18 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
   );
   const [weekBorderInput, setWeekBorderInput] = useState("0");
   const [monthBorderInput, setMonthBorderInput] = useState("0");
+  const [kansliaBorderInput, setKansliaBorderInput] = useState("0");
 
   const effectiveBorderPx = clampBorder(borderInput);
   const effectiveCycleSeconds = clampCycle(cycleInput);
   const effectiveWeekBorderPx = clampBorder(weekBorderInput);
   const effectiveMonthBorderPx = clampBorder(monthBorderInput);
+  const effectiveKansliaBorderPx = clampBorder(kansliaBorderInput);
   const liveHref = buildLiveUrl(effectiveBorderPx, effectiveCycleSeconds);
+  const kansliaHref =
+    effectiveKansliaBorderPx > 0
+      ? `/kanslia?border=${effectiveKansliaBorderPx}`
+      : "/kanslia";
 
   const todayEvents = getEventsForDateKey(payload.events, nowParts.dateKey);
   const todayWeekday = getEnglishWeekdayFullName(
@@ -406,6 +412,56 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.section} aria-labelledby="kanslia-heading">
+          <div className={styles.sectionHeader}>
+            <h2 id="kanslia-heading" className={styles.sectionTitle}>
+              Kanslia / School Office
+            </h2>
+            <span className={styles.sectionHint}>
+              Kiosk route: <code>{kansliaHref}</code>
+            </span>
+          </div>
+
+          <div className={styles.sectionGroup}>
+            <div
+              className={`${styles.liveGenerator} ${styles.liveGeneratorSingle}`}
+              aria-label="Kanslia border setting"
+            >
+              <BorderControlField
+                id="kanslia-border-input"
+                value={kansliaBorderInput}
+                effectivePx={effectiveKansliaBorderPx}
+                onChange={setKansliaBorderInput}
+              />
+            </div>
+
+            <div className={styles.liveCard}>
+              <Link href={kansliaHref} className={styles.liveLink}>
+                <div className={styles.liveMeta}>
+                  <span className={styles.liveBadge}>Auto-Updated Info</span>
+                  <span className={styles.routeTag}>{kansliaHref}</span>
+                </div>
+                <div className={styles.liveTitle}>
+                  Secretaries&apos; contacts &amp; opening hours
+                </div>
+                <p className={styles.liveDesc}>
+                  Fetches secretaries automatically from vantaa.fi and detects
+                  normal vs. exam week (päättöviikko) hours from the school
+                  calendar.
+                </p>
+              </Link>
+              <button
+                type="button"
+                className={styles.liveCopyBtn}
+                onClick={() => handleCopy(kansliaHref)}
+                aria-label={`Copy URL ${kansliaHref}`}
+              >
+                {copiedPath === kansliaHref ? "Copied!" : "Copy Kiosk URL"}
+              </button>
             </div>
           </div>
         </section>
