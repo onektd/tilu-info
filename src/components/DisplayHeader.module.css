@@ -145,8 +145,8 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
-  color: var(--ink-secondary);
-  opacity: 0.72;
+  color: var(--ink-primary);
+  opacity: 1;
   transition: opacity 0.15s ease, color 0.15s ease;
 }
 

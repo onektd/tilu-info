@@ -9,7 +9,6 @@ import {
   getEventsForDateKey,
   getIsoWeekInfo,
   getMonthNameNominative,
-  getPeriodLabelForRange,
   getTargetYearMonth,
   getWeekStartDateKey,
   getWeekdayFullName,
@@ -32,13 +31,8 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
 
   const todayEvents = getEventsForDateKey(payload.events, nowParts.dateKey);
-  const currentPeriod = getPeriodLabelForRange(
-    payload.periods,
-    nowParts.dateKey,
-    nowParts.dateKey
-  );
   const todayWeekday = getWeekdayFullName(
-    getWeekdayIndexMondayFirst(nowParts.dateKey)
+    getWeekdayIndexMondayFirst(nowParts.dateKey),
   );
 
   const handleCopy = async (path: string) => {
@@ -60,12 +54,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
         <header className={styles.hero}>
           <TiluLogo size="lg" />
           <div className={styles.heroText}>
-            <div className={styles.headingRow}>
-              <h1 className={styles.heading}>Tikkurilan lukion infonäytöt</h1>
-              {currentPeriod ? (
-                <span className={styles.periodPill}>{currentPeriod}</span>
-              ) : null}
-            </div>
+            <h1 className={styles.heading}>Tikkurilan lukion infonäytöt</h1>
             <p className={styles.lead}>
               <strong>
                 {todayWeekday} {formatFinnishFullDate(nowParts.dateKey)}
@@ -97,7 +86,8 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               </div>
               <p className={styles.liveDesc}>
                 Korostaa kuluvan päivän, kierrättää viikon muut päivät
-                lisätietoineen ja siirtyy seuraavaan viikkoon 30 sekunnin välein.
+                lisätietoineen ja siirtyy seuraavaan viikkoon 30 sekunnin
+                välein.
               </p>
             </Link>
             <button
@@ -131,8 +121,8 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                 offset === 0
                   ? "Kuluva viikko"
                   : offset === 1
-                  ? "Seuraava viikko"
-                  : `+${offset} viikkoa`;
+                    ? "Seuraava viikko"
+                    : `+${offset} viikkoa`;
 
               return (
                 <div key={href} className={styles.navCard}>
@@ -148,7 +138,9 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                       <span className={styles.routeTag}>{href}</span>
                     </div>
                     <div className={styles.cardTitle}>Viikko {week}</div>
-                    <div className={`${styles.cardSub} tabular-nums`}>{range}</div>
+                    <div className={`${styles.cardSub} tabular-nums`}>
+                      {range}
+                    </div>
                   </Link>
                   <button
                     type="button"
@@ -170,21 +162,25 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               Kuukausinäkymät
             </h2>
             <span className={styles.sectionHint}>
-              Kiosk-reititys: <code>/kuukausi#1</code>, <code>/kuukausi#2</code>…
+              Kiosk-reititys: <code>/kuukausi#1</code>, <code>/kuukausi#2</code>
+              …
             </span>
           </div>
 
           <div className={styles.cardGrid}>
             {MONTH_OFFSETS.map((offset) => {
-              const { year, month } = getTargetYearMonth(nowParts.dateKey, offset);
+              const { year, month } = getTargetYearMonth(
+                nowParts.dateKey,
+                offset,
+              );
               const monthName = getMonthNameNominative(month);
               const href = `/kuukausi#${offset + 1}`;
               const label =
                 offset === 0
                   ? "Kuluva kuukausi"
                   : offset === 1
-                  ? "Seuraava kuukausi"
-                  : `+${offset} kuukautta`;
+                    ? "Seuraava kuukausi"
+                    : `+${offset} kuukautta`;
 
               return (
                 <div key={href} className={styles.navCard}>
@@ -200,7 +196,9 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                       <span className={styles.routeTag}>{href}</span>
                     </div>
                     <div className={styles.cardTitle}>{monthName}</div>
-                    <div className={`${styles.cardSub} tabular-nums`}>{year}</div>
+                    <div className={`${styles.cardSub} tabular-nums`}>
+                      {year}
+                    </div>
                   </Link>
                   <button
                     type="button"
@@ -216,7 +214,10 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
           </div>
         </section>
 
-        <section className={styles.todaySection} aria-labelledby="today-heading">
+        <section
+          className={styles.todaySection}
+          aria-labelledby="today-heading"
+        >
           <div className={styles.sectionHeader}>
             <h2 id="today-heading" className={styles.sectionTitle}>
               Tänään kalenterissa
@@ -238,8 +239,8 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                     {ev.allDay
                       ? "Koko päivä"
                       : ev.endTimeLabel
-                      ? `${ev.startTimeLabel}–${ev.endTimeLabel}`
-                      : ev.startTimeLabel}
+                        ? `${ev.startTimeLabel}–${ev.endTimeLabel}`
+                        : ev.startTimeLabel}
                   </span>
                   <span className={styles.todayTitle}>{ev.title}</span>
                   {ev.location ? (
@@ -252,16 +253,24 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
         </section>
 
         <footer className={styles.footer}>
-          <a
-            href="https://ktd.one"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.footerBrandLink}
-            aria-label="ktd.one"
-          >
-            <KtdLogo size="md" />
-          </a>
+          <div className={styles.footerBrand}>
+            <a
+              href="https://ktd.one"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.footerBrandLink}
+              aria-label="ktd.one"
+            >
+              <KtdLogo size="md" />
+            </a>
+            <span className={styles.footerCredit}>
+              <strong>Kasatkin</strong>
+            </span>
+          </div>
           <div className={styles.footerLinks}>
+            <span className={styles.footerContactLabel}>
+              Vian sattuessa yhteystiedot:
+            </span>
             <a href="mailto:hello@ktd.one" className={styles.footerLink}>
               hello@ktd.one
             </a>

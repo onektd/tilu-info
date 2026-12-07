@@ -32,27 +32,6 @@
   gap: var(--space-2);
 }
 
-.headingRow {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.periodPill {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 8px;
-  corner-shape: squircle;
-  background: var(--ink-primary);
-  color: #ffffff;
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
 .heading {
   font-family: var(--font-display), sans-serif;
   font-size: clamp(1.65rem, 3vw, 2.35rem);
@@ -276,6 +255,13 @@
   color: var(--ink-muted);
 }
 
+.footerBrand {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 .footerBrandLink {
   display: inline-flex;
   align-items: center;
@@ -285,6 +271,19 @@
 
 .footerBrandLink:hover {
   color: var(--ink-primary);
+}
+
+.footerCredit {
+  color: var(--ink-muted);
+}
+
+.footerCredit strong {
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.footerContactLabel {
+  color: var(--ink-muted);
 }
 
 .liveCard {
@@ -380,7 +379,8 @@
 .footerLinks {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .footerLink {

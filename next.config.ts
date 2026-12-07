@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "X-Robots-Tag",
-            value: "noindex, nofollow",
+            value: "noindex, nofollow, noarchive, nosnippet, noimageindex",
           },
         ],
       },
