@@ -2,10 +2,10 @@
   <img src="./public/tilu-logo.png" alt="Tikkurilan lukio" width="320" />
 </p>
 
-<h1 align="center">Tikkurilan lukion lukuvuosikalenteri</h1>
+<h1 align="center">Tilu Info — Tikkurilan lukion infonäytöt ja kalenteri</h1>
 
 <p align="center">
-  Vaaleateemainen, kevyt ja välimuistisuojattu <strong>Next.js</strong>-kalenterisovellus Tikkurilan lukion <strong>Anthias</strong>-infonäytöille ja opiskelijoille.<br />
+  Vaaleateemainen, kevyt ja välimuistisuojattu <strong>Next.js</strong>-infonäyttö- ja kalenterisovellus Tikkurilan lukion <strong>Kiosk</strong>-näytöille ja opiskelijoille.<br />
   Tuotanto-osoite: <a href="https://tilu-kalenteri.vercel.app"><strong>tilu-kalenteri.vercel.app</strong></a>
 </p>
 
@@ -13,28 +13,30 @@
 
 ## Yleiskuva
 
-Tämä sovellus esittää Tikkurilan lukion julkisen opiskelijakalenterin (*Tilu Lukuvuosi*) selkeässä vaaleassa näkymässä ilman Google Developer API -avaimia. Koska koulun Anthias-näytöt vaihtavat näkymiä 15 sekunnin syklillä, sovellus hyödyntää Next.js:n palvelinvälimuistia (`15 min`) sekä Vercelin Edge CDN -välimuistia, jolloin näyttöjen lataukset eivät kuormita Google-kalenteria eivätkä Vercelin rajapintoja.
+Tämä sovellus (`tilu-info`) esittää Tikkurilan lukion julkisen opiskelijakalenterin (*Tilu Lukuvuosi*) selkeässä vaaleassa näkymässä ilman Google Developer API -avaimia. Koska koulun Kiosk-näytöt vaihtavat näkymiä 15–30 sekunnin syklillä, sovellus hyödyntää Next.js:n palvelinvälimuistia (`15 min`) sekä Vercelin Edge CDN -välimuistia, jolloin näyttöjen lataukset eivät kuormita Google-kalenteria eivätkä Vercelin rajapintoja.
 
 ### Ominaisuudet
+- **Live-näkymä (`/live`)**: Kuluva viikko, korostettu päivän nosto ja automaattinen siirtymä seuraavaan viikkoon 30 sekunnin syklissä.
 - **Viikkonäkymä (`/viikko#1`, `/viikko#2`, …)**: Näyttää arkipäivät (Ma–Pe) ja ottaa viikonlopun (La–Su) mukaan automaattisesti vain silloin, kun viikonlopulle on merkitty tapahtumia.
 - **Kuukausinäkymä (`/kuukausi#1`, `/kuukausi#2`, …)**: Koko ruudun kuukausiruudukko ISO-viikkonumeroilla (`Vko`) ja värikoodatuilla tapahtumilla.
 - **Perioditunnistus (`Periodi 1–5`)**: Poimii meneillään olevan jakson suoraan yläpalkin otsikon viereen, jotta päiväsarakkeet pysyvät siisteinä.
-- **15 sekunnin automaattivieritys**: Jos yksittäisellä päivällä on enemmän tapahtumia kuin ruudulle mahtuu, sarake vierittyy pehmeästi alaspäin 15 sekunnin Anthias-syklin sisällä ilman näkyvää vierityspalkkia.
+- **15 sekunnin automaattivieritys**: Jos yksittäisellä päivällä on enemmän tapahtumia kuin ruudulle mahtuu, sarake vierittyy pehmeästi alaspäin 15 sekunnin Kiosk-syklin sisällä ilman näkyvää vierityspalkkia.
 - **Vaaka- ja pystynäyttöjen tuki**: Optimoitu erikseen sekä `16:9` Full HD (`1920×1080`) vaakanäytöille että `9:16` (`1080×1920`) pystynäytöille.
 
 ---
 
-## Reitit ja Anthias-käyttö
+## Reitit ja Kiosk-käyttö
 
 | Reitti | Kuvaus |
 | :--- | :--- |
-| `/` | Etusivu, pikavalinnat viikkoihin ja kuukausiin, URL-kopiointi sekä kuluvan päivän tapahtumat |
+| `/` | Etusivu, pikavalinnat viikkoihin ja kuukausiin, Kiosk-URL-kopiointi sekä kuluvan päivän tapahtumat |
+| `/live` | Animoitu live-viikkonäkymä Kiosk-näytöille |
 | `/viikko#1` | Kuluva viikko (`/viikko` ilman `#`-osaa ohjaa samaan näkymään) |
 | `/viikko#2` | Seuraava viikko (`#3` = kahden viikon päästä jne.) |
 | `/kuukausi#1` | Kuluva kuukausi (`/kuukausi` ilman `#`-osaa ohjaa samaan näkymään) |
 | `/kuukausi#2` | Seuraava kuukausi (`#3` = kahden kuukauden päästä jne.) |
 
-> **Vinkki Anthias-ylläpitoon:** Koska `#1`, `#2` jne. käsitellään selaimessa (`window.location.hash`), kaikki näytöt lataavat palvelimelta samat välimuistitetut `/viikko`- ja `/kuukausi`-sivut salamannopeasti suoraan CDN:stä.
+> **Vinkki Kiosk-ylläpitoon:** Koska `#1`, `#2` jne. käsitellään selaimessa (`window.location.hash`), kaikki näytöt lataavat palvelimelta samat välimuistitetut `/viikko`- ja `/kuukausi`-sivut salamannopeasti suoraan CDN:stä.
 
 ---
 

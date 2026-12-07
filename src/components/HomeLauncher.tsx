@@ -15,7 +15,7 @@ import {
   getWeekdayFullName,
   getWeekdayIndexMondayFirst,
 } from "@/lib/date-utils";
-import { useAnthiasState } from "@/lib/use-anthias-clock";
+import { useKioskState } from "@/lib/use-kiosk-clock";
 import { KtdLogo } from "./KtdLogo";
 import { TiluLogo } from "./TiluLogo";
 import styles from "./HomeLauncher.module.css";
@@ -28,7 +28,7 @@ const WEEK_OFFSETS = [0, 1, 2, 3];
 const MONTH_OFFSETS = [0, 1, 2, 3];
 
 export function HomeLauncher({ payload }: HomeLauncherProps) {
-  const { nowParts } = useAnthiasState(payload.generatedAtIso);
+  const { nowParts } = useKioskState(payload.generatedAtIso);
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
 
   const todayEvents = getEventsForDateKey(payload.events, nowParts.dateKey);
@@ -61,17 +61,17 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
           <TiluLogo size="lg" />
           <div className={styles.heroText}>
             <div className={styles.headingRow}>
-              <h1 className={styles.heading}>Lukuvuosi kalenteri. Tervetuloa.</h1>
+              <h1 className={styles.heading}>Tikkurilan lukion infonäytöt</h1>
               {currentPeriod ? (
                 <span className={styles.periodPill}>{currentPeriod}</span>
               ) : null}
             </div>
             <p className={styles.lead}>
-              {payload.calendarDescription} · Tänään on{" "}
               <strong>
-                {todayWeekday.toLowerCase()} {formatFinnishFullDate(nowParts.dateKey)}
+                {todayWeekday} {formatFinnishFullDate(nowParts.dateKey)}
               </strong>
-              . Valitse alta viikko- tai kuukausinäkymä.
+              {" · "}
+              Lukuvuosikalenteri ja Kiosk-näkymät
             </p>
           </div>
         </header>
@@ -82,23 +82,22 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               Live-näkymä
             </h2>
             <span className={styles.sectionHint}>
-              Anthias-reititys: <code>/live</code> · 30s automaattinen kierto
+              Kiosk-reititys: <code>/live</code> · 30 s sykli
             </span>
           </div>
 
           <div className={styles.liveCard}>
             <Link href="/live" className={styles.liveLink}>
               <div className={styles.liveMeta}>
-                <span className={styles.liveBadge}>Animoitu Anthias-näkymä</span>
+                <span className={styles.liveBadge}>Animoitu Kiosk-näkymä</span>
                 <span className={styles.routeTag}>/live</span>
               </div>
               <div className={styles.liveTitle}>
                 Kuluva viikko, päivän nosto ja seuraava viikko
               </div>
               <p className={styles.liveDesc}>
-                Pitää kuluvan päivän laajennettuna, nostaa viikon muut päivät
-                vuorollaan esiin lisätietoineen ja siirtyy lopuksi seuraavaan
-                viikkoon 30 sekunnin syklissä.
+                Korostaa kuluvan päivän, kierrättää viikon muut päivät
+                lisätietoineen ja siirtyy seuraavaan viikkoon 30 sekunnin välein.
               </p>
             </Link>
             <button
@@ -107,7 +106,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               onClick={() => handleCopy("/live")}
               aria-label="Kopioi osoite /live"
             >
-              {copiedPath === "/live" ? "Kopioitu!" : "Kopioi Anthias-URL"}
+              {copiedPath === "/live" ? "Kopioitu!" : "Kopioi Kiosk-URL"}
             </button>
           </div>
         </section>
@@ -118,7 +117,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               Viikkonäkymät
             </h2>
             <span className={styles.sectionHint}>
-              Anthias-reititys: <code>/viikko#1</code>, <code>/viikko#2</code>…
+              Kiosk-reititys: <code>/viikko#1</code>, <code>/viikko#2</code>…
             </span>
           </div>
 
@@ -157,7 +156,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                     onClick={() => handleCopy(href)}
                     aria-label={`Kopioi osoite ${href}`}
                   >
-                    {copiedPath === href ? "Kopioitu!" : "Kopioi Anthias-URL"}
+                    {copiedPath === href ? "Kopioitu!" : "Kopioi Kiosk-URL"}
                   </button>
                 </div>
               );
@@ -171,7 +170,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               Kuukausinäkymät
             </h2>
             <span className={styles.sectionHint}>
-              Anthias-reititys: <code>/kuukausi#1</code>, <code>/kuukausi#2</code>…
+              Kiosk-reititys: <code>/kuukausi#1</code>, <code>/kuukausi#2</code>…
             </span>
           </div>
 
@@ -209,7 +208,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                     onClick={() => handleCopy(href)}
                     aria-label={`Kopioi osoite ${href}`}
                   >
-                    {copiedPath === href ? "Kopioitu!" : "Kopioi Anthias-URL"}
+                    {copiedPath === href ? "Kopioitu!" : "Kopioi Kiosk-URL"}
                   </button>
                 </div>
               );
@@ -223,7 +222,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               Tänään kalenterissa
             </h2>
             <span className={styles.sectionHint}>
-              Päivitetty 15 min välimuistista · {payload.events.length} tulevaa merkintää ladattu
+              Välimuisti (15 min) · {payload.events.length} tulevaa tapahtumaa
             </span>
           </div>
 

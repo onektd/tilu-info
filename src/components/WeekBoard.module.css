@@ -1,10 +1,13 @@
 .viewport {
+  --viewport-pad-y: var(--space-8);
+  --viewport-pad-x: var(--space-10);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   width: 100vw;
   height: 100dvh;
-  padding: var(--space-8) var(--space-10);
+  padding: calc(var(--viewport-pad-y) + var(--safe-border, 0px))
+    calc(var(--viewport-pad-x) + var(--safe-border, 0px));
   overflow: hidden;
   background: var(--bg-canvas);
 }
@@ -24,6 +27,7 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
+  corner-shape: squircle;
   box-shadow: var(--shadow-card);
   overflow: hidden;
 }
@@ -90,14 +94,16 @@
 }
 
 .todayPill {
-  padding: var(--space-1) var(--space-2);
-  border-radius: 999px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  corner-shape: squircle;
   background: var(--tilu-red);
   color: #ffffff;
   font-size: clamp(0.68rem, 0.78vw, 0.8rem);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: 0.01em;
+  white-space: nowrap;
   flex-shrink: 0;
 }
 
@@ -234,10 +240,11 @@
   overflow: hidden;
 }
 
-/* Portrait Anthias layout (9:16, 1080x1920) */
+/* Portrait Kiosk layout (9:16, 1080x1920) */
 @media (orientation: portrait) {
   .viewport {
-    padding: var(--space-8);
+    --viewport-pad-y: var(--space-8);
+    --viewport-pad-x: var(--space-8);
     gap: var(--space-4);
   }
 

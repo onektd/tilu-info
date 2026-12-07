@@ -6,6 +6,7 @@ import {
   getIsoWeekInfo,
   getTargetYearMonth,
   getWeekStartDateKey,
+  parseBorderQueryParam,
   parseHashOffset,
 } from "../date-utils";
 import {
@@ -24,6 +25,17 @@ test("parseHashOffset maps #1 to 0, #2 to 1, and handles invalid inputs", () => 
   assert.equal(parseHashOffset("#-2"), 0);
   assert.equal(parseHashOffset("#foobar"), 0);
   assert.equal(parseHashOffset("#200"), 52);
+});
+
+test("parseBorderQueryParam parses ?border=<px> and clamps to [0, 240]", () => {
+  assert.equal(parseBorderQueryParam(""), 0);
+  assert.equal(parseBorderQueryParam("?foo=bar"), 0);
+  assert.equal(parseBorderQueryParam("?border=0"), 0);
+  assert.equal(parseBorderQueryParam("?border=-12"), 0);
+  assert.equal(parseBorderQueryParam("?border=abc"), 0);
+  assert.equal(parseBorderQueryParam("?border=24"), 24);
+  assert.equal(parseBorderQueryParam("?foo=1&border=48"), 48);
+  assert.equal(parseBorderQueryParam("?border=500"), 240);
 });
 
 test("getIsoWeekInfo and getWeekStartDateKey calculate Helsinki weeks accurately", () => {

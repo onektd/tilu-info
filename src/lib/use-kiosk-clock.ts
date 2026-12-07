@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { getHelsinkiParts, parseHashOffset, type HelsinkiParts } from "./date-utils";
+import {
+  getHelsinkiParts,
+  parseBorderQueryParam,
+  parseHashOffset,
+  type HelsinkiParts,
+} from "./date-utils";
 
 const SOFT_RELOAD_INTERVAL_MS = 15 * 60 * 1000;
 const CLOCK_TICK_INTERVAL_MS = 10 * 1000;
@@ -20,6 +25,19 @@ function getHashSnapshot(): number {
 }
 
 function getHashServerSnapshot(): number {
+  return 0;
+}
+
+function subscribeSearch(callback: () => void): () => void {
+  window.addEventListener("popstate", callback);
+  return () => window.removeEventListener("popstate", callback);
+}
+
+function getBorderSnapshot(): number {
+  return parseBorderQueryParam(window.location.search);
+}
+
+function getBorderServerSnapshot(): number {
   return 0;
 }
 
@@ -53,14 +71,21 @@ function getClockSnapshot(): string {
   return clockSnapshot;
 }
 
-export function useAnthiasState(initialIso: string): {
+export function useKioskState(initialIso: string): {
   offset: number;
+  safeBorderPx: number;
   nowParts: HelsinkiParts;
 } {
   const offset = useSyncExternalStore(
     subscribeHash,
     getHashSnapshot,
     getHashServerSnapshot
+  );
+
+  const safeBorderPx = useSyncExternalStore(
+    subscribeSearch,
+    getBorderSnapshot,
+    getBorderServerSnapshot
   );
 
   const nowIso = useSyncExternalStore(
@@ -78,5 +103,5 @@ export function useAnthiasState(initialIso: string): {
 
   const nowParts = useMemo(() => getHelsinkiParts(new Date(nowIso)), [nowIso]);
 
-  return { offset, nowParts };
+  return { offset, safeBorderPx, nowParts };
 }

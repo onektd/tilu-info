@@ -16,7 +16,7 @@
 }
 
 .md {
-  height: clamp(36px, 4.4vh, 52px);
+  height: clamp(44px, 5.2vh, 62px);
 }
 
 .lg {
@@ -25,6 +25,6 @@
 
 @media (orientation: portrait) {
   .md {
-    height: clamp(36px, 3.4vh, 48px);
+    height: clamp(42px, 4vh, 56px);
   }
 }

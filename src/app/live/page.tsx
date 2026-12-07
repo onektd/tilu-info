@@ -5,7 +5,7 @@ import { getCalendarPayload } from "@/lib/ics-service";
 export const metadata: Metadata = {
   title: "Live-näkymä — Tikkurilan lukio",
   description:
-    "Tikkurilan lukion animoitu live-viikkokalenteri Anthias-infonäytöille.",
+    "Tikkurilan lukion animoitu live-viikkokalenteri Kiosk-infonäytöille.",
 };
 
 export default async function LivePage() {

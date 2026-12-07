@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 import type {
   CalendarEvent,
   CalendarPayload,
@@ -17,7 +24,7 @@ import {
   getWeekdayFullName,
   type HelsinkiParts,
 } from "@/lib/date-utils";
-import { useAnthiasState } from "@/lib/use-anthias-clock";
+import { useKioskState } from "@/lib/use-kiosk-clock";
 import { AutoScrollList } from "./AutoScrollList";
 import { DisplayHeader } from "./DisplayHeader";
 import styles from "./LiveWeekBoard.module.css";
@@ -423,7 +430,7 @@ function buildDemoPayload(
 }
 
 export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
-  const { nowParts } = useAnthiasState(payload.generatedAtIso);
+  const { safeBorderPx, nowParts } = useKioskState(payload.generatedAtIso);
   const isDemo = useSyncExternalStore(
     subscribeDemoHash,
     getDemoHashSnapshot,
@@ -671,11 +678,13 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
     );
   };
 
+  const viewportStyle = { "--safe-border": `${safeBorderPx}px` } as CSSProperties;
+
   return (
-    <main className={styles.viewport}>
+    <main className={styles.viewport} style={viewportStyle}>
       <DisplayHeader
         title={`Viikko ${activeWeek.week}`}
-        subtitle={`${activeWeek.rangeLabel} · ${effectivePayload.calendarName} (${activeWeek.isoYear})`}
+        subtitle={activeWeek.rangeLabel}
         periodLabel={activeWeek.periodLabel}
         badgeText={headerBadge}
         nowParts={nowParts}

@@ -4,7 +4,7 @@ import { getCalendarPayload } from "@/lib/ics-service";
 
 export const metadata: Metadata = {
   title: "Viikkonäkymä — Tikkurilan lukio",
-  description: "Tikkurilan lukion viikkokalenteri Anthias-infonäytöille.",
+  description: "Tikkurilan lukion viikkokalenteri Kiosk-infonäytöille.",
 };
 
 export default async function WeekPage() {

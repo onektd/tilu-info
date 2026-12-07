@@ -25,7 +25,7 @@ export async function getCalendarPayload(): Promise<CalendarPayload> {
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       headers: {
         Accept: "text/calendar, text/plain;q=0.9",
-        "User-Agent": "TiluKalenteri-Anthias/1.0",
+        "User-Agent": "TiluInfo-Kiosk/1.0",
       },
     });
 

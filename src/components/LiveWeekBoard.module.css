@@ -1,11 +1,14 @@
 .viewport {
+  --viewport-pad-y: var(--space-5);
+  --viewport-pad-x: var(--space-6);
   position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   width: 100vw;
   height: 100dvh;
-  padding: var(--space-5) var(--space-6);
+  padding: calc(var(--viewport-pad-y) + var(--safe-border, 0px))
+    calc(var(--viewport-pad-x) + var(--safe-border, 0px));
   overflow: hidden;
   background: var(--bg-canvas);
 }
@@ -148,14 +151,16 @@
 
 .todayPill,
 .focusPill {
-  padding: var(--space-1) var(--space-2);
-  border-radius: 999px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  corner-shape: squircle;
   background: var(--tilu-red);
   color: #ffffff;
   font-size: clamp(0.68rem, 0.78vw, 0.8rem);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: 0.01em;
+  white-space: nowrap;
   flex-shrink: 0;
 }
 
@@ -340,11 +345,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 10px;
-  border-radius: 999px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  corner-shape: squircle;
   font-size: clamp(0.7rem, 0.82vw, 0.84rem);
   font-weight: 600;
   line-height: 1.35;
+  white-space: nowrap;
 }
 
 .categoryBadge {
@@ -440,10 +447,11 @@
   will-change: transform;
 }
 
-/* Portrait Anthias layout (9:16, 1080x1920) */
+/* Portrait Kiosk layout (9:16, 1080x1920) */
 @media (orientation: portrait) {
   .viewport {
-    padding: var(--space-8);
+    --viewport-pad-y: var(--space-8);
+    --viewport-pad-x: var(--space-8);
     gap: var(--space-4);
   }
 

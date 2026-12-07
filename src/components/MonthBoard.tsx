@@ -11,7 +11,7 @@ import {
   getTargetYearMonth,
   getWeekdayShortName,
 } from "@/lib/date-utils";
-import { useAnthiasState } from "@/lib/use-anthias-clock";
+import { useKioskState } from "@/lib/use-kiosk-clock";
 import { DisplayHeader } from "./DisplayHeader";
 import styles from "./MonthBoard.module.css";
 
@@ -36,7 +36,7 @@ function getPortraitSnapshot(): boolean {
 }
 
 export function MonthBoard({ payload }: MonthBoardProps) {
-  const { offset, nowParts } = useAnthiasState(payload.generatedAtIso);
+  const { offset, safeBorderPx, nowParts } = useKioskState(payload.generatedAtIso);
   const isPortrait = useSyncExternalStore(
     subscribePortrait,
     getPortraitSnapshot,
@@ -65,12 +65,13 @@ export function MonthBoard({ payload }: MonthBoardProps) {
     : 4;
 
   const gridStyle = { "--week-rows": weeks.length } as CSSProperties;
+  const viewportStyle = { "--safe-border": `${safeBorderPx}px` } as CSSProperties;
 
   return (
-    <main className={styles.viewport}>
+    <main className={styles.viewport} style={viewportStyle}>
       <DisplayHeader
         title={`${monthName} ${target.year}`}
-        subtitle={`${payload.calendarName} · ${payload.calendarDescription}`}
+        subtitle={payload.calendarDescription || null}
         periodLabel={periodLabel}
         badgeText={formatMonthOffsetBadge(offset)}
         nowParts={nowParts}

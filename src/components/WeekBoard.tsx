@@ -12,7 +12,7 @@ import {
   getWeekStartDateKey,
   getWeekdayFullName,
 } from "@/lib/date-utils";
-import { useAnthiasState } from "@/lib/use-anthias-clock";
+import { useKioskState } from "@/lib/use-kiosk-clock";
 import { AutoScrollList } from "./AutoScrollList";
 import { DisplayHeader } from "./DisplayHeader";
 import styles from "./WeekBoard.module.css";
@@ -36,10 +36,10 @@ function formatEventTimeRange(ev: CalendarEvent): string {
 }
 
 export function WeekBoard({ payload }: WeekBoardProps) {
-  const { offset, nowParts } = useAnthiasState(payload.generatedAtIso);
+  const { offset, safeBorderPx, nowParts } = useKioskState(payload.generatedAtIso);
 
   const mondayKey = getWeekStartDateKey(nowParts.dateKey, offset);
-  const { week, isoYear } = getIsoWeekInfo(mondayKey);
+  const { week } = getIsoWeekInfo(mondayKey);
 
   const saturdayKey = addDaysToDateKey(mondayKey, 5);
   const sundayKey = addDaysToDateKey(mondayKey, 6);
@@ -71,12 +71,13 @@ export function WeekBoard({ payload }: WeekBoardProps) {
 
   const rangeLabel = formatWeekRangeLabel(mondayKey, hasWeekendEvents);
   const gridStyle = { "--day-count": dayCount } as CSSProperties;
+  const viewportStyle = { "--safe-border": `${safeBorderPx}px` } as CSSProperties;
 
   return (
-    <main className={styles.viewport}>
+    <main className={styles.viewport} style={viewportStyle}>
       <DisplayHeader
         title={`Viikko ${week}`}
-        subtitle={`${rangeLabel} · ${payload.calendarName} (${isoYear})`}
+        subtitle={rangeLabel}
         periodLabel={periodLabel}
         badgeText={formatOffsetBadge(offset)}
         nowParts={nowParts}

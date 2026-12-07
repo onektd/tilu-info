@@ -15,9 +15,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Tikkurilan lukio — Lukuvuosikalenteri",
+  title: "Tikkurilan lukio — Tilu Info",
   description:
-    "Tikkurilan lukion lukuvuosikalenteri Anthias-infonäytöille ja opiskelijoille.",
+    "Tikkurilan lukion infonäyttö- ja lukuvuosikalenterisovellus Kiosk-näytöille ja opiskelijoille.",
   icons: {
     icon: "https://ktd.one/assets/favicon.ico",
     shortcut: "https://ktd.one/assets/favicon.ico",

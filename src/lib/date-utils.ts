@@ -134,6 +134,20 @@ export function parseHashOffset(hash: string): number {
   return Math.min(parsed - 1, 52);
 }
 
+/**
+ * Parses URL search string like "?border=24" into extra safe-border pixels.
+ * Clamps to [0, 240] so invalid or extreme values cannot break the layout.
+ */
+export function parseBorderQueryParam(search: string): number {
+  if (!search) return 0;
+  const params = new URLSearchParams(search);
+  const raw = params.get("border");
+  if (!raw) return 0;
+  const parsed = Number.parseInt(raw.trim(), 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) return 0;
+  return Math.min(parsed, 240);
+}
+
 export function getWeekStartDateKey(anchorDateKey: string, weekOffset: number): string {
   const weekdayIdx = getWeekdayIndexMondayFirst(anchorDateKey);
   const mondayKey = addDaysToDateKey(anchorDateKey, -weekdayIdx);

@@ -10,7 +10,7 @@ import styles from "./DisplayHeader.module.css";
 
 interface DisplayHeaderProps {
   title: string;
-  subtitle: string;
+  subtitle?: string | null;
   periodLabel?: string | null;
   badgeText?: string | null;
   nowParts: HelsinkiParts;
@@ -44,38 +44,47 @@ export function DisplayHeader({
             {periodLabel ? (
               <span className={styles.periodBadge}>{periodLabel}</span>
             ) : null}
-            {badgeText ? <span className={styles.offsetBadge}>{badgeText}</span> : null}
+            {badgeText ? (
+              <span className={styles.offsetBadge}>{badgeText}</span>
+            ) : null}
           </div>
-          <p className={styles.subtitle}>
-            <span>{subtitle}</span>
-            <span className={styles.subtitleCredit}>
-              {" · "}
-              <a
-                href="https://ktd.one"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.creditLink}
-                aria-label="ktd.one"
-              >
-                <KtdLogo size="sm" />
-              </a>
-            </span>
-          </p>
+          {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
         </div>
       </div>
 
       <div className={styles.rightGroup}>
-        <div className={styles.clockMeta}>
-          <span className={styles.todayText}>{todayLabel}</span>
-          {usedFallbackCache ? (
-            <span className={styles.cacheNote} title="Näytetään välimuistiversio">
-              Välimuisti
-            </span>
-          ) : null}
+        <div className={styles.timeCluster}>
+          <div className={styles.clockMeta}>
+            <span className={styles.todayText}>{todayLabel}</span>
+            {usedFallbackCache ? (
+              <span
+                className={styles.cacheNote}
+                title="Näytetään välimuistiversio"
+              >
+                Välimuisti
+              </span>
+            ) : null}
+          </div>
+          <div
+            className={`${styles.clockTime} tabular-nums`}
+            aria-label={`Kello ${clockLabel}`}
+          >
+            {clockLabel}
+          </div>
         </div>
-        <div className={`${styles.clockTime} tabular-nums`} aria-label={`Kello ${clockLabel}`}>
-          {clockLabel}
-        </div>
+
+        <span className={styles.brandDivider} aria-hidden="true" />
+
+        <a
+          href="https://www.ktd.one"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.brandBadge}
+          aria-label="www.ktd.one"
+        >
+          <KtdLogo size="sm" />
+          <span className={styles.brandText}>www.ktd.one</span>
+        </a>
       </div>
     </header>
   );
