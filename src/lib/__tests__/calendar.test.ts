@@ -1,0 +1,164 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  buildMonthGrid,
+  getEventsForDateKey,
+  getIsoWeekInfo,
+  getTargetYearMonth,
+  getWeekStartDateKey,
+  parseHashOffset,
+} from "../date-utils";
+import {
+  categorizeEvent,
+  cleanDescriptionToSnippet,
+  parseIcsTextToPayload,
+} from "../ics-parser";
+
+test("parseHashOffset maps #1 to 0, #2 to 1, and handles invalid inputs", () => {
+  assert.equal(parseHashOffset(""), 0);
+  assert.equal(parseHashOffset("#"), 0);
+  assert.equal(parseHashOffset("#1"), 0);
+  assert.equal(parseHashOffset("#2"), 1);
+  assert.equal(parseHashOffset("#4"), 3);
+  assert.equal(parseHashOffset("#0"), 0);
+  assert.equal(parseHashOffset("#-2"), 0);
+  assert.equal(parseHashOffset("#foobar"), 0);
+  assert.equal(parseHashOffset("#200"), 52);
+});
+
+test("getIsoWeekInfo and getWeekStartDateKey calculate Helsinki weeks accurately", () => {
+  assert.deepEqual(getIsoWeekInfo("2026-12-07"), { week: 50, isoYear: 2026 });
+  assert.equal(getWeekStartDateKey("2026-12-09", 0), "2026-12-07");
+  assert.equal(getWeekStartDateKey("2026-12-09", 1), "2026-12-14");
+});
+
+test("buildMonthGrid builds Monday-first weeks for December 2026", () => {
+  const target = getTargetYearMonth("2026-12-07", 0);
+  assert.deepEqual(target, { year: 2026, month: 12 });
+  const grid = buildMonthGrid(2026, 12);
+  assert.equal(grid[0].days[0].dateKey, "2026-11-30");
+  assert.equal(grid[0].days[0].isCurrentMonth, false);
+  assert.equal(grid[0].days[1].dateKey, "2026-12-01");
+  assert.equal(grid[0].days[1].isCurrentMonth, true);
+  assert.equal(grid[grid.length - 1].days[6].dateKey, "2027-01-03");
+});
+
+test("cleanDescriptionToSnippet strips HTML and URLs cleanly", () => {
+  const raw =
+    'Ohjeistus alkaa<br>Ruokailu: 11.15<br><a href="https://example.com/foo">Lisätiedot</a> https://drive.google.com/open?id=123';
+  const cleaned = cleanDescriptionToSnippet(raw);
+  assert.equal(cleaned, "Ohjeistus alkaa · Ruokailu: 11.15 · Lisätiedot");
+});
+
+test("categorizeEvent detects exams, abi events, holidays, and festivities", () => {
+  assert.equal(categorizeEvent("Uusinta 1", null), "exam");
+  assert.equal(categorizeEvent("Abien yhteishakutunti", null), "abi");
+  assert.equal(categorizeEvent("Joululoma", null), "holiday");
+  assert.equal(categorizeEvent("Joulujuhla", null), "event");
+  assert.equal(categorizeEvent("Opopäivystys kirjaston edessä", null), "general");
+});
+
+test("parseIcsTextToPayload handles DATE, UTC, DST, milestones, and RRULE overrides", () => {
+  const sampleIcs = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "X-WR-CALNAME:Tilu Lukuvuosi",
+    "X-WR-CALDESC:Tikkurilan lukion opiskelijakalenteri",
+    "BEGIN:VEVENT",
+    "UID:allday-single",
+    "DTSTART;VALUE=DATE:20261209",
+    "DTEND;VALUE=DATE:20261210",
+    "SUMMARY:Futsal-turnaus",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:allday-multi",
+    "DTSTART;VALUE=DATE:20261221",
+    "DTEND;VALUE=DATE:20270107",
+    "SUMMARY:Joululoma",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:winter-timed",
+    "DTSTART:20261215T123000Z",
+    "DTEND:20261215T153000Z",
+    "LOCATION:Kaarna-sali",
+    "SUMMARY:Uusinta 1",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:milestone",
+    "DTSTART:20261210T110000Z",
+    "DTEND:20261210T110000Z",
+    "SUMMARY:Uusintailmoittautuminen päättyy kello 13",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:summer-dst",
+    "DTSTART:20270515T100000Z",
+    "DTEND:20270515T113000Z",
+    "SUMMARY:Kevätjuhlaharjoitus",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:rec-1",
+    "DTSTART;TZID=Europe/Helsinki:20261214T083000",
+    "DTEND;TZID=Europe/Helsinki:20261214T100000",
+    "RRULE:FREQ=DAILY;COUNT=3",
+    "EXDATE;TZID=Europe/Helsinki:20261215T083000",
+    "SUMMARY:Palkki A",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:rec-1",
+    "RECURRENCE-ID;TZID=Europe/Helsinki:20261216T083000",
+    "DTSTART;TZID=Europe/Helsinki:20261216T090000",
+    "DTEND;TZID=Europe/Helsinki:20261216T103000",
+    "SUMMARY:Palkki B (muutettu)",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  const now = new Date("2026-12-07T10:00:00Z");
+  const payload = parseIcsTextToPayload(sampleIcs, now);
+
+  assert.equal(payload.calendarName, "Tilu Lukuvuosi");
+
+  const futsal = payload.events.find((e) => e.title === "Futsal-turnaus");
+  assert.ok(futsal);
+  assert.equal(futsal.allDay, true);
+  assert.equal(futsal.startDateKey, "2026-12-09");
+  assert.equal(futsal.endDateKey, "2026-12-09");
+
+  const holiday = payload.events.find((e) => e.title === "Joululoma");
+  assert.ok(holiday);
+  assert.equal(holiday.startDateKey, "2026-12-21");
+  assert.equal(holiday.endDateKey, "2027-01-06");
+
+  const uusinta = payload.events.find((e) => e.title === "Uusinta 1");
+  assert.ok(uusinta);
+  assert.equal(uusinta.startDateKey, "2026-12-15");
+  assert.equal(uusinta.startTimeLabel, "14:30");
+  assert.equal(uusinta.endTimeLabel, "17:30");
+  assert.equal(uusinta.location, "Kaarna-sali");
+
+  const milestone = payload.events.find((e) => e.title.startsWith("Uusintailmoittautuminen"));
+  assert.ok(milestone);
+  assert.equal(milestone.startTimeLabel, "13:00");
+  assert.equal(milestone.endTimeLabel, null);
+
+  const summer = payload.events.find((e) => e.title === "Kevätjuhlaharjoitus");
+  assert.ok(summer);
+  assert.equal(summer.startTimeLabel, "13:00");
+  assert.equal(summer.endTimeLabel, "14:30");
+
+  // RRULE occurrences: Dec 14 (Palkki A), Dec 15 excluded, Dec 16 overridden (Palkki B)
+  assert.equal(
+    getEventsForDateKey(payload.events, "2026-12-14").some((e) => e.title === "Palkki A"),
+    true
+  );
+  assert.equal(
+    getEventsForDateKey(payload.events, "2026-12-15").some((e) => e.title === "Palkki A"),
+    false
+  );
+  assert.equal(
+    getEventsForDateKey(payload.events, "2026-12-16").some(
+      (e) => e.title === "Palkki B (muutettu)"
+    ),
+    true
+  );
+});

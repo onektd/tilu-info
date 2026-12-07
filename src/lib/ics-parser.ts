@@ -1,0 +1,292 @@
+import ical, {
+  type DateWithTimeZone,
+  type ParameterValue,
+  type VEvent,
+} from "node-ical";
+import type {
+  CalendarEvent,
+  CalendarPayload,
+  EventCategory,
+} from "./calendar-types";
+import {
+  addDaysToDateKey,
+  formatDateKey,
+  getHelsinkiParts,
+} from "./date-utils";
+
+const LOOKBACK_DAYS = 14;
+const LOOKAHEAD_DAYS = 365;
+
+function extractParamText(value: ParameterValue | undefined): string {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  if (typeof value === "object" && "val" in value && typeof value.val === "string") {
+    return value.val;
+  }
+  return "";
+}
+
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&#x27;/gi, "'");
+}
+
+export function cleanDescriptionToSnippet(
+  raw: string | undefined,
+  maxLength = 120
+): string | null {
+  if (!raw) return null;
+  let text = raw
+    .replace(/<br\s*\/?>/gi, " · ")
+    .replace(/<\/(p|div|li|tr)>/gi, " · ")
+    .replace(/<[^>]+>/g, " ");
+  text = decodeHtmlEntities(text);
+  // Drop raw long URLs so hallway cards stay clean and readable
+  text = text.replace(/https?:\/\/\S+/gi, "");
+  text = text
+    .replace(/\\n/g, " · ")
+    .replace(/[\r\n]+/g, " · ")
+    .replace(/\s*·\s*(?:·\s*)+/g, " · ")
+    .replace(/\s{2,}/g, " ")
+    .replace(/^[\s·,-]+|[\s·,-]+$/g, "")
+    .trim();
+
+  if (!text) return null;
+  if (text.length <= maxLength) return text;
+  const sliced = text.slice(0, maxLength - 1);
+  const lastSpace = sliced.lastIndexOf(" ");
+  const cut = lastSpace > maxLength * 0.6 ? sliced.slice(0, lastSpace) : sliced;
+  return `${cut.trimEnd()}…`;
+}
+
+export function categorizeEvent(title: string, description: string | null): EventCategory {
+  const hay = `${title} ${description ?? ""}`.toLowerCase();
+
+  if (
+    /(joululoma|syysloma|talviloma|hiihtoloma|lomapäivä|vapaapäivä|itsenäisyyspäivä|helatorstai|pääsiäis|\bloma\b|\bvapaa\b)/.test(
+      hay
+    )
+  ) {
+    return "holiday";
+  }
+
+  if (
+    /(uusinta|\bkoe\b|koeviikko|\byo-|\byo\b|ylioppilas|kirjoituk|preli|palkki\s*[1-8]|arvioinnit|arviointi)/.test(
+      hay
+    )
+  ) {
+    return "exam";
+  }
+
+  if (/(abi|abien|abit|wanhat|penkkarit|potkiaiset|lakkiais|ylioppilasjuhla)/.test(hay)) {
+    return "abi";
+  }
+
+  if (
+    /(juhla|turnaus|joululaulut|huoltajailta|vanhempainilta|konsertti|gaala|retki|teemapäivä|messut|vierailu)/.test(
+      hay
+    )
+  ) {
+    return "event";
+  }
+
+  return "general";
+}
+
+function getDateOnlyKeyFromLocalDate(d: Date): string {
+  return formatDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+}
+
+function formatTimeHHMM(hour: number, minute: number): string {
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+function normalizeInstance(
+  id: string,
+  summary: string,
+  start: DateWithTimeZone,
+  end: DateWithTimeZone | undefined,
+  isFullDay: boolean,
+  locationRaw: string,
+  descriptionRaw: string
+): CalendarEvent | null {
+  const title = summary.trim() || "(Nimetön tapahtuma)";
+  const effectiveEnd = end && end.getTime() >= start.getTime() ? end : start;
+
+  let startDateKey: string;
+  let endDateKey: string;
+  let startTimeLabel: string | null = null;
+  let endTimeLabel: string | null = null;
+
+  if (isFullDay) {
+    startDateKey = getDateOnlyKeyFromLocalDate(start);
+    const rawEndKey = getDateOnlyKeyFromLocalDate(effectiveEnd);
+    // RFC 5545 DTEND on DATE values is exclusive; normalize to inclusive end date.
+    endDateKey =
+      rawEndKey > startDateKey ? addDaysToDateKey(rawEndKey, -1) : startDateKey;
+  } else {
+    const startParts = getHelsinkiParts(start);
+    const endParts = getHelsinkiParts(effectiveEnd);
+    startDateKey = startParts.dateKey;
+    startTimeLabel = formatTimeHHMM(startParts.hour, startParts.minute);
+
+    // If a timed event ends exactly at 00:00 of the next day, treat previous day as inclusive end
+    if (
+      endParts.dateKey > startDateKey &&
+      endParts.hour === 0 &&
+      endParts.minute === 0 &&
+      endParts.second === 0
+    ) {
+      endDateKey = addDaysToDateKey(endParts.dateKey, -1);
+      endTimeLabel = "24:00";
+    } else {
+      endDateKey = endParts.dateKey;
+      const formattedEnd = formatTimeHHMM(endParts.hour, endParts.minute);
+      if (endDateKey !== startDateKey || formattedEnd !== startTimeLabel) {
+        endTimeLabel = formattedEnd;
+      }
+    }
+  }
+
+  const location = locationRaw.trim() || null;
+  const descriptionSnippet = cleanDescriptionToSnippet(descriptionRaw);
+  const category = categorizeEvent(title, descriptionSnippet);
+
+  return {
+    id,
+    title,
+    startDateKey,
+    endDateKey,
+    startIso: start.toISOString(),
+    endIso: effectiveEnd.toISOString(),
+    startTimeLabel,
+    endTimeLabel,
+    allDay: isFullDay,
+    location,
+    descriptionSnippet,
+    category,
+  };
+}
+
+export function parseIcsTextToPayload(
+  icsText: string,
+  now: Date = new Date()
+): CalendarPayload {
+  const parsed = ical.sync.parseICS(icsText);
+
+  const vcalendar = parsed.vcalendar as Record<string, unknown> | undefined;
+  const calendarName =
+    (typeof vcalendar?.["WR-CALNAME"] === "string" && vcalendar["WR-CALNAME"]) ||
+    "Tilu Lukuvuosi";
+  const calendarDescription =
+    (typeof vcalendar?.["WR-CALDESC"] === "string" && vcalendar["WR-CALDESC"]) ||
+    "Tikkurilan lukion opiskelijakalenteri";
+
+  const todayParts = getHelsinkiParts(now);
+  const fromDateKey = addDaysToDateKey(todayParts.dateKey, -LOOKBACK_DAYS);
+  const toDateKey = addDaysToDateKey(todayParts.dateKey, LOOKAHEAD_DAYS);
+
+  const windowStart = new Date(now.getTime() - (LOOKBACK_DAYS + 2) * 86400000);
+  const windowEnd = new Date(now.getTime() + (LOOKAHEAD_DAYS + 2) * 86400000);
+
+  const events: CalendarEvent[] = [];
+
+  for (const item of Object.values(parsed)) {
+    if (!item || item.type !== "VEVENT") continue;
+    const vevent = item as VEvent;
+    if (vevent.status?.toUpperCase() === "CANCELLED") continue;
+    if (!vevent.start) continue;
+
+    if (vevent.recurrenceid && !vevent.rrule) {
+      const hasBase = Boolean(
+        vevent.uid && parsed[vevent.uid] && (parsed[vevent.uid] as VEvent).rrule
+      );
+      if (hasBase) continue;
+    }
+
+    if (vevent.rrule) {
+      try {
+        const instances = ical.expandRecurringEvent(vevent, {
+          from: windowStart,
+          to: windowEnd,
+          includeOverrides: true,
+          excludeExdates: true,
+          expandOngoing: true,
+        });
+
+        for (let idx = 0; idx < instances.length; idx++) {
+          const inst = instances[idx];
+          const srcEvent = inst.event;
+          const ev = normalizeInstance(
+            `${vevent.uid || "rec"}-${inst.start.toISOString()}-${idx}`,
+            extractParamText(inst.summary),
+            inst.start,
+            inst.end,
+            inst.isFullDay,
+            extractParamText(srcEvent.location),
+            extractParamText(srcEvent.description)
+          );
+          if (ev && ev.endDateKey >= fromDateKey && ev.startDateKey <= toDateKey) {
+            events.push(ev);
+          }
+        }
+      } catch {
+        const isFullDay =
+          vevent.datetype === "date" || Boolean(vevent.start.dateOnly);
+        const ev = normalizeInstance(
+          vevent.uid || `${vevent.start.toISOString()}`,
+          extractParamText(vevent.summary),
+          vevent.start,
+          vevent.end,
+          isFullDay,
+          extractParamText(vevent.location),
+          extractParamText(vevent.description)
+        );
+        if (ev && ev.endDateKey >= fromDateKey && ev.startDateKey <= toDateKey) {
+          events.push(ev);
+        }
+      }
+      continue;
+    }
+
+    const isFullDay =
+      vevent.datetype === "date" || Boolean(vevent.start.dateOnly);
+    const ev = normalizeInstance(
+      vevent.uid || `${vevent.start.toISOString()}-${extractParamText(vevent.summary)}`,
+      extractParamText(vevent.summary),
+      vevent.start,
+      vevent.end,
+      isFullDay,
+      extractParamText(vevent.location),
+      extractParamText(vevent.description)
+    );
+
+    if (ev && ev.endDateKey >= fromDateKey && ev.startDateKey <= toDateKey) {
+      events.push(ev);
+    }
+  }
+
+  events.sort((a, b) => {
+    if (a.startDateKey !== b.startDateKey) {
+      return a.startDateKey.localeCompare(b.startDateKey);
+    }
+    if (a.allDay !== b.allDay) return a.allDay ? -1 : 1;
+    if (a.startIso !== b.startIso) return a.startIso.localeCompare(b.startIso);
+    return a.title.localeCompare(b.title, "fi");
+  });
+
+  return {
+    calendarName,
+    calendarDescription,
+    generatedAtIso: now.toISOString(),
+    fromDateKey,
+    toDateKey,
+    events,
+    usedFallbackCache: false,
+  };
+}

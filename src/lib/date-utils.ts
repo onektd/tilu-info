@@ -1,0 +1,247 @@
+import type { CalendarEvent } from "./calendar-types";
+
+export const HELSINKI_TIMEZONE = "Europe/Helsinki";
+
+const FINNISH_WEEKDAYS_FULL = [
+  "Maanantai",
+  "Tiistai",
+  "Keskiviikko",
+  "Torstai",
+  "Perjantai",
+  "Lauantai",
+  "Sunnuntai",
+] as const;
+
+const FINNISH_WEEKDAYS_SHORT = [
+  "Ma",
+  "Ti",
+  "Ke",
+  "To",
+  "Pe",
+  "La",
+  "Su",
+] as const;
+
+const FINNISH_MONTHS_NOMINATIVE = [
+  "Tammikuu",
+  "Helmikuu",
+  "Maaliskuu",
+  "Huhtikuu",
+  "Toukokuu",
+  "Kesäkuu",
+  "Heinäkuu",
+  "Elokuu",
+  "Syyskuu",
+  "Lokakuu",
+  "Marraskuu",
+  "Joulukuu",
+] as const;
+
+export interface HelsinkiParts {
+  year: number;
+  month: number; // 1..12
+  day: number; // 1..31
+  hour: number; // 0..23
+  minute: number; // 0..59
+  second: number; // 0..59
+  dateKey: string; // YYYY-MM-DD
+}
+
+const helsinkiPartsFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: HELSINKI_TIMEZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+export function getHelsinkiParts(date: Date = new Date()): HelsinkiParts {
+  const parts = helsinkiPartsFormatter.formatToParts(date);
+  const map: Record<string, string> = {};
+  for (const part of parts) {
+    if (part.type !== "literal") {
+      map[part.type] = part.value;
+    }
+  }
+  const year = Number(map.year);
+  const month = Number(map.month);
+  const day = Number(map.day);
+  const hour = Number(map.hour);
+  const minute = Number(map.minute);
+  const second = Number(map.second);
+  const dateKey = `${map.year}-${map.month}-${map.day}`;
+
+  return { year, month, day, hour, minute, second, dateKey };
+}
+
+export function formatDateKey(year: number, month: number, day: number): string {
+  const y = String(year).padStart(4, "0");
+  const m = String(month).padStart(2, "0");
+  const d = String(day).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function parseDateKey(dateKey: string): { year: number; month: number; day: number } {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  return { year: y, month: m, day: d };
+}
+
+/**
+ * Adds `days` to a calendar dateKey using UTC date arithmetic (free of DST skips).
+ */
+export function addDaysToDateKey(dateKey: string, days: number): string {
+  const { year, month, day } = parseDateKey(dateKey);
+  const dt = new Date(Date.UTC(year, month - 1, day + days));
+  return formatDateKey(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+}
+
+/**
+ * Returns 0 = Monday ... 6 = Sunday for a YYYY-MM-DD dateKey.
+ */
+export function getWeekdayIndexMondayFirst(dateKey: string): number {
+  const { year, month, day } = parseDateKey(dateKey);
+  const jsDay = new Date(Date.UTC(year, month - 1, day)).getUTCDay(); // 0=Sun..6=Sat
+  return (jsDay + 6) % 7;
+}
+
+/**
+ * Returns ISO-8601 week number (1..53) and ISO week-year for a YYYY-MM-DD dateKey.
+ */
+export function getIsoWeekInfo(dateKey: string): { week: number; isoYear: number } {
+  const { year, month, day } = parseDateKey(dateKey);
+  const d = new Date(Date.UTC(year, month - 1, day));
+  const dayNum = d.getUTCDay() || 7; // 1=Mon..7=Sun
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const isoYear = d.getUTCFullYear();
+  const yearStart = new Date(Date.UTC(isoYear, 0, 1));
+  const week = Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return { week, isoYear };
+}
+
+/**
+ * Parses URL hash like "#1", "#2", "#3" into a 0-based offset.
+ * "#1" -> 0 (current), "#2" -> 1 (next), "" or invalid -> 0.
+ * Caps at a sensible range [0, 52] to prevent bogus hashes.
+ */
+export function parseHashOffset(hash: string): number {
+  const cleaned = hash.replace(/^#/, "").trim();
+  if (!cleaned) return 0;
+  const parsed = Number.parseInt(cleaned, 10);
+  if (!Number.isFinite(parsed) || parsed < 1) return 0;
+  return Math.min(parsed - 1, 52);
+}
+
+export function getWeekStartDateKey(anchorDateKey: string, weekOffset: number): string {
+  const weekdayIdx = getWeekdayIndexMondayFirst(anchorDateKey);
+  const mondayKey = addDaysToDateKey(anchorDateKey, -weekdayIdx);
+  return addDaysToDateKey(mondayKey, weekOffset * 7);
+}
+
+export function getWeekdayFullName(weekdayIdx: number): string {
+  return FINNISH_WEEKDAYS_FULL[weekdayIdx] ?? "";
+}
+
+export function getWeekdayShortName(weekdayIdx: number): string {
+  return FINNISH_WEEKDAYS_SHORT[weekdayIdx] ?? "";
+}
+
+export function getMonthNameNominative(month1to12: number): string {
+  return FINNISH_MONTHS_NOMINATIVE[month1to12 - 1] ?? "";
+}
+
+export function formatFinnishShortDate(dateKey: string): string {
+  const { month, day } = parseDateKey(dateKey);
+  return `${day}.${month}.`;
+}
+
+export function formatFinnishFullDate(dateKey: string): string {
+  const { year, month, day } = parseDateKey(dateKey);
+  return `${day}.${month}.${year}`;
+}
+
+export function formatWeekRangeLabel(mondayDateKey: string, includeWeekend: boolean): string {
+  const endKey = addDaysToDateKey(mondayDateKey, includeWeekend ? 6 : 4);
+  const start = parseDateKey(mondayDateKey);
+  const end = parseDateKey(endKey);
+  if (start.year === end.year && start.month === end.month) {
+    return `${start.day}.–${end.day}.${end.month}.${end.year}`;
+  }
+  if (start.year === end.year) {
+    return `${start.day}.${start.month}.–${end.day}.${end.month}.${end.year}`;
+  }
+  return `${start.day}.${start.month}.${start.year}–${end.day}.${end.month}.${end.year}`;
+}
+
+export function getTargetYearMonth(
+  anchorDateKey: string,
+  monthOffset: number
+): { year: number; month: number } {
+  const { year, month } = parseDateKey(anchorDateKey);
+  const totalMonths = year * 12 + (month - 1) + monthOffset;
+  return {
+    year: Math.floor(totalMonths / 12),
+    month: (totalMonths % 12) + 1,
+  };
+}
+
+export interface MonthGridCell {
+  dateKey: string;
+  dayOfMonth: number;
+  isCurrentMonth: boolean;
+  weekdayIdx: number; // 0=Mon..6=Sun
+}
+
+export interface MonthGridWeek {
+  isoWeek: number;
+  days: MonthGridCell[];
+}
+
+export function buildMonthGrid(year: number, month1to12: number): MonthGridWeek[] {
+  const firstDayKey = formatDateKey(year, month1to12, 1);
+  const daysInMonth = new Date(Date.UTC(year, month1to12, 0)).getUTCDate();
+  const lastDayKey = formatDateKey(year, month1to12, daysInMonth);
+
+  const firstWeekdayIdx = getWeekdayIndexMondayFirst(firstDayKey);
+  const gridStartKey = addDaysToDateKey(firstDayKey, -firstWeekdayIdx);
+
+  const lastWeekdayIdx = getWeekdayIndexMondayFirst(lastDayKey);
+  const gridEndKey = addDaysToDateKey(lastDayKey, 6 - lastWeekdayIdx);
+
+  const weeks: MonthGridWeek[] = [];
+  let cursor = gridStartKey;
+
+  while (cursor <= gridEndKey) {
+    const days: MonthGridCell[] = [];
+    const { week } = getIsoWeekInfo(cursor);
+    for (let i = 0; i < 7; i++) {
+      const parts = parseDateKey(cursor);
+      days.push({
+        dateKey: cursor,
+        dayOfMonth: parts.day,
+        isCurrentMonth: parts.year === year && parts.month === month1to12,
+        weekdayIdx: i,
+      });
+      cursor = addDaysToDateKey(cursor, 1);
+    }
+    weeks.push({ isoWeek: week, days });
+  }
+
+  return weeks;
+}
+
+/**
+ * Filters events that overlap a specific YYYY-MM-DD day, sorted with all-day events first,
+ * then chronologically by startIso, then alphabetically by title.
+ */
+export function getEventsForDateKey(events: CalendarEvent[], dateKey: string): CalendarEvent[] {
+  return events
+    .filter((ev) => ev.startDateKey <= dateKey && ev.endDateKey >= dateKey)
+    .sort((a, b) => {
+      if (a.allDay !== b.allDay) return a.allDay ? -1 : 1;
+      if (a.startIso !== b.startIso) return a.startIso.localeCompare(b.startIso);
+      return a.title.localeCompare(b.title, "fi");
+    });
+}

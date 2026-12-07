@@ -1,0 +1,30 @@
+.logoWrap {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.logoImg {
+  display: block;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sm {
+  height: clamp(32px, 3.6vh, 44px);
+}
+
+.md {
+  height: clamp(38px, 4.6vh, 56px);
+}
+
+.lg {
+  height: clamp(56px, 7vw, 84px);
+}
+
+@media (orientation: portrait) {
+  .md {
+    height: clamp(36px, 3.4vh, 54px);
+  }
+}

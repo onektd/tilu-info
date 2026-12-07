@@ -1,0 +1,82 @@
+"use client";
+
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { getHelsinkiParts, parseHashOffset, type HelsinkiParts } from "./date-utils";
+
+const SOFT_RELOAD_INTERVAL_MS = 15 * 60 * 1000;
+const CLOCK_TICK_INTERVAL_MS = 10 * 1000;
+
+let clockSnapshot = new Date().toISOString();
+const clockListeners = new Set<() => void>();
+let clockTimer: number | null = null;
+
+function subscribeHash(callback: () => void): () => void {
+  window.addEventListener("hashchange", callback);
+  return () => window.removeEventListener("hashchange", callback);
+}
+
+function getHashSnapshot(): number {
+  return parseHashOffset(window.location.hash);
+}
+
+function getHashServerSnapshot(): number {
+  return 0;
+}
+
+function startClockTicker() {
+  if (clockTimer !== null || typeof window === "undefined") return;
+  // Sync shortly after mount in case SSR payload timestamp is older than current time
+  window.setTimeout(() => {
+    clockSnapshot = new Date().toISOString();
+    clockListeners.forEach((cb) => cb());
+  }, 0);
+
+  clockTimer = window.setInterval(() => {
+    clockSnapshot = new Date().toISOString();
+    clockListeners.forEach((cb) => cb());
+  }, CLOCK_TICK_INTERVAL_MS);
+}
+
+function subscribeClock(callback: () => void): () => void {
+  clockListeners.add(callback);
+  startClockTicker();
+  return () => {
+    clockListeners.delete(callback);
+    if (clockListeners.size === 0 && clockTimer !== null) {
+      window.clearInterval(clockTimer);
+      clockTimer = null;
+    }
+  };
+}
+
+function getClockSnapshot(): string {
+  return clockSnapshot;
+}
+
+export function useAnthiasState(initialIso: string): {
+  offset: number;
+  nowParts: HelsinkiParts;
+} {
+  const offset = useSyncExternalStore(
+    subscribeHash,
+    getHashSnapshot,
+    getHashServerSnapshot
+  );
+
+  const nowIso = useSyncExternalStore(
+    subscribeClock,
+    getClockSnapshot,
+    () => initialIso
+  );
+
+  useEffect(() => {
+    const reloadTimer = window.setInterval(() => {
+      window.location.reload();
+    }, SOFT_RELOAD_INTERVAL_MS);
+    return () => window.clearInterval(reloadTimer);
+  }, []);
+
+  const nowParts = useMemo(() => getHelsinkiParts(new Date(nowIso)), [nowIso]);
+
+  return { offset, nowParts };
+}
