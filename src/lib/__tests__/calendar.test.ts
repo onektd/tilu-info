@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  buildLiveUrl,
   buildMonthGrid,
+  buildOffsetKioskUrl,
   getEventsForDateKey,
   getIsoWeekInfo,
   getTargetYearMonth,
   getWeekStartDateKey,
   parseBorderQueryParam,
+  parseCycleQueryParam,
   parseHashOffset,
 } from "../date-utils";
 import {
@@ -36,6 +39,33 @@ test("parseBorderQueryParam parses ?border=<px> and clamps to [0, 240]", () => {
   assert.equal(parseBorderQueryParam("?border=24"), 24);
   assert.equal(parseBorderQueryParam("?foo=1&border=48"), 48);
   assert.equal(parseBorderQueryParam("?border=500"), 240);
+});
+
+test("parseCycleQueryParam parses ?cycle=<s> and clamps to [10, 300] with default 30", () => {
+  assert.equal(parseCycleQueryParam(""), 30);
+  assert.equal(parseCycleQueryParam("?foo=bar"), 30);
+  assert.equal(parseCycleQueryParam("?cycle=0"), 30);
+  assert.equal(parseCycleQueryParam("?cycle=-15"), 30);
+  assert.equal(parseCycleQueryParam("?cycle=abc"), 30);
+  assert.equal(parseCycleQueryParam("?cycle=4"), 10);
+  assert.equal(parseCycleQueryParam("?cycle=45"), 45);
+  assert.equal(parseCycleQueryParam("?border=24&cycle=60"), 60);
+  assert.equal(parseCycleQueryParam("?cycle=999"), 300);
+});
+
+test("buildLiveUrl omits default values and formats query params cleanly", () => {
+  assert.equal(buildLiveUrl(0, 30), "/live");
+  assert.equal(buildLiveUrl(24, 30), "/live?border=24");
+  assert.equal(buildLiveUrl(0, 45), "/live?cycle=45");
+  assert.equal(buildLiveUrl(24, 45), "/live?border=24&cycle=45");
+  assert.equal(buildLiveUrl(500, 5), "/live?border=240&cycle=10");
+});
+
+test("buildOffsetKioskUrl formats /viikko and /kuukausi URLs with optional border", () => {
+  assert.equal(buildOffsetKioskUrl("/viikko", 0, 0), "/viikko#1");
+  assert.equal(buildOffsetKioskUrl("/viikko", 1, 24), "/viikko?border=24#2");
+  assert.equal(buildOffsetKioskUrl("/kuukausi", 2, 48), "/kuukausi?border=48#3");
+  assert.equal(buildOffsetKioskUrl("/kuukausi", 0, 500), "/kuukausi?border=240#1");
 });
 
 test("getIsoWeekInfo and getWeekStartDateKey calculate Helsinki weeks accurately", () => {

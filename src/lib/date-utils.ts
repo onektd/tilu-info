@@ -148,6 +148,70 @@ export function parseBorderQueryParam(search: string): number {
   return Math.min(parsed, 240);
 }
 
+export const DEFAULT_LIVE_CYCLE_SECONDS = 30;
+export const MIN_LIVE_CYCLE_SECONDS = 10;
+export const MAX_LIVE_CYCLE_SECONDS = 300;
+
+/**
+ * Parses URL search string like "?cycle=45" into live cycle duration in seconds.
+ * Clamps valid positive numbers to [10, 300]; returns 30 when missing or invalid.
+ */
+export function parseCycleQueryParam(search: string): number {
+  if (!search) return DEFAULT_LIVE_CYCLE_SECONDS;
+  const params = new URLSearchParams(search);
+  const raw = params.get("cycle");
+  if (!raw) return DEFAULT_LIVE_CYCLE_SECONDS;
+  const parsed = Number.parseInt(raw.trim(), 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return DEFAULT_LIVE_CYCLE_SECONDS;
+  }
+  return Math.min(Math.max(parsed, MIN_LIVE_CYCLE_SECONDS), MAX_LIVE_CYCLE_SECONDS);
+}
+
+/**
+ * Builds a /live path with optional ?border=<px>&cycle=<s> query parameters,
+ * omitting values that match their defaults (border=0, cycle=30).
+ */
+export function buildLiveUrl(borderPx: number, cycleSeconds: number): string {
+  const params = new URLSearchParams();
+  const clampedBorder = Number.isFinite(borderPx)
+    ? Math.min(Math.max(Math.round(borderPx), 0), 240)
+    : 0;
+  const clampedCycle = Number.isFinite(cycleSeconds)
+    ? Math.min(
+        Math.max(Math.round(cycleSeconds), MIN_LIVE_CYCLE_SECONDS),
+        MAX_LIVE_CYCLE_SECONDS
+      )
+    : DEFAULT_LIVE_CYCLE_SECONDS;
+
+  if (clampedBorder > 0) {
+    params.set("border", String(clampedBorder));
+  }
+  if (clampedCycle !== DEFAULT_LIVE_CYCLE_SECONDS) {
+    params.set("cycle", String(clampedCycle));
+  }
+
+  const query = params.toString();
+  return query ? `/live?${query}` : "/live";
+}
+
+/**
+ * Builds a hash-offset kiosk path (e.g. /viikko#1 or /viikko?border=24#1).
+ */
+export function buildOffsetKioskUrl(
+  basePath: "/viikko" | "/kuukausi",
+  offset: number,
+  borderPx: number
+): string {
+  const clampedBorder = Number.isFinite(borderPx)
+    ? Math.min(Math.max(Math.round(borderPx), 0), 240)
+    : 0;
+  const hash = `#${offset + 1}`;
+  return clampedBorder > 0
+    ? `${basePath}?border=${clampedBorder}${hash}`
+    : `${basePath}${hash}`;
+}
+
 export function getWeekStartDateKey(anchorDateKey: string, weekOffset: number): string {
   const weekdayIdx = getWeekdayIndexMondayFirst(anchorDateKey);
   const mondayKey = addDaysToDateKey(anchorDateKey, -weekdayIdx);

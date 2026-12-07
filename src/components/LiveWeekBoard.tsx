@@ -33,10 +33,10 @@ interface LiveWeekBoardProps {
   payload: CalendarPayload;
 }
 
-const CYCLE_DURATION_MS = 30000;
-const OVERVIEW_END_MS = 3500;
-const OTHER_DAYS_END_MS = 22500;
-const NEXT_WEEK_AT_MS = 23200;
+const BASE_CYCLE_DURATION_MS = 30000;
+const BASE_OVERVIEW_END_MS = 3500;
+const BASE_OTHER_DAYS_END_MS = 22500;
+const BASE_NEXT_WEEK_AT_MS = 23200;
 
 const CATEGORY_LABELS: Record<EventCategory, string> = {
   exam: "Koe / Arviointi",
@@ -75,21 +75,27 @@ interface TimelineState {
 
 function getTimelineState(
   elapsedMs: number,
-  otherCount: number
+  otherCount: number,
+  cycleDurationMs: number
 ): TimelineState {
-  if (elapsedMs < OVERVIEW_END_MS) {
+  const scale = cycleDurationMs / BASE_CYCLE_DURATION_MS;
+  const overviewEndMs = BASE_OVERVIEW_END_MS * scale;
+  const otherDaysEndMs = BASE_OTHER_DAYS_END_MS * scale;
+  const nextWeekAtMs = BASE_NEXT_WEEK_AT_MS * scale;
+
+  if (elapsedMs < overviewEndMs) {
     return { isNextWeek: false, focusedOtherIdx: null };
   }
-  if (elapsedMs < OTHER_DAYS_END_MS && otherCount > 0) {
-    const windowMs = OTHER_DAYS_END_MS - OVERVIEW_END_MS;
-    const progressInWindow = elapsedMs - OVERVIEW_END_MS;
+  if (elapsedMs < otherDaysEndMs && otherCount > 0) {
+    const windowMs = otherDaysEndMs - overviewEndMs;
+    const progressInWindow = elapsedMs - overviewEndMs;
     const idx = Math.min(
       otherCount - 1,
       Math.floor((progressInWindow / windowMs) * otherCount)
     );
     return { isNextWeek: false, focusedOtherIdx: idx };
   }
-  if (elapsedMs < NEXT_WEEK_AT_MS) {
+  if (elapsedMs < nextWeekAtMs) {
     return { isNextWeek: false, focusedOtherIdx: null };
   }
   return { isNextWeek: true, focusedOtherIdx: null };
@@ -430,7 +436,10 @@ function buildDemoPayload(
 }
 
 export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
-  const { safeBorderPx, nowParts } = useKioskState(payload.generatedAtIso);
+  const { safeBorderPx, cycleSeconds, nowParts } = useKioskState(
+    payload.generatedAtIso
+  );
+  const cycleDurationMs = cycleSeconds * 1000;
   const isDemo = useSyncExternalStore(
     subscribeDemoHash,
     getDemoHashSnapshot,
@@ -474,8 +483,8 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
     const otherCount = otherDaysToExpand.length;
 
     const tick = (now: number) => {
-      const elapsed = (now - startTime) % CYCLE_DURATION_MS;
-      const nextState = getTimelineState(elapsed, otherCount);
+      const elapsed = (now - startTime) % cycleDurationMs;
+      const nextState = getTimelineState(elapsed, otherCount, cycleDurationMs);
 
       setTimeline((prev) =>
         prev.isNextWeek === nextState.isNextWeek &&
@@ -486,7 +495,7 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
 
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${
-          elapsed / CYCLE_DURATION_MS
+          elapsed / cycleDurationMs
         })`;
       }
 
@@ -495,7 +504,7 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [otherDaysToExpand.length]);
+  }, [otherDaysToExpand.length, cycleDurationMs]);
 
   const focusedOtherDay =
     !timeline.isNextWeek && timeline.focusedOtherIdx !== null

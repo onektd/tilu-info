@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import {
+  DEFAULT_LIVE_CYCLE_SECONDS,
   getHelsinkiParts,
   parseBorderQueryParam,
+  parseCycleQueryParam,
   parseHashOffset,
   type HelsinkiParts,
 } from "./date-utils";
@@ -41,6 +43,14 @@ function getBorderServerSnapshot(): number {
   return 0;
 }
 
+function getCycleSnapshot(): number {
+  return parseCycleQueryParam(window.location.search);
+}
+
+function getCycleServerSnapshot(): number {
+  return DEFAULT_LIVE_CYCLE_SECONDS;
+}
+
 function startClockTicker() {
   if (clockTimer !== null || typeof window === "undefined") return;
   // Sync shortly after mount in case SSR payload timestamp is older than current time
@@ -74,6 +84,7 @@ function getClockSnapshot(): string {
 export function useKioskState(initialIso: string): {
   offset: number;
   safeBorderPx: number;
+  cycleSeconds: number;
   nowParts: HelsinkiParts;
 } {
   const offset = useSyncExternalStore(
@@ -86,6 +97,12 @@ export function useKioskState(initialIso: string): {
     subscribeSearch,
     getBorderSnapshot,
     getBorderServerSnapshot
+  );
+
+  const cycleSeconds = useSyncExternalStore(
+    subscribeSearch,
+    getCycleSnapshot,
+    getCycleServerSnapshot
   );
 
   const nowIso = useSyncExternalStore(
@@ -103,5 +120,5 @@ export function useKioskState(initialIso: string): {
 
   const nowParts = useMemo(() => getHelsinkiParts(new Date(nowIso)), [nowIso]);
 
-  return { offset, safeBorderPx, nowParts };
+  return { offset, safeBorderPx, cycleSeconds, nowParts };
 }
