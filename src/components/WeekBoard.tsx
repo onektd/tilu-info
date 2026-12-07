@@ -17,7 +17,7 @@ import {
 import { useKioskState } from "@/lib/use-kiosk-clock";
 import { AutoScrollList } from "./AutoScrollList";
 import { BilingualText } from "./BilingualText";
-import { DisplayHeader } from "./DisplayHeader";
+import { KioskFrame } from "./KioskFrame";
 import styles from "./WeekBoard.module.css";
 
 interface WeekBoardProps {
@@ -82,25 +82,24 @@ export function WeekBoard({ payload }: WeekBoardProps) {
 
   const rangeLabel = formatWeekRangeLabel(mondayKey, hasWeekendEvents);
   const gridStyle = { "--day-count": dayCount } as CSSProperties;
-  const viewportStyle = { "--safe-border": `${safeBorderPx}px` } as CSSProperties;
 
   return (
-    <main className={styles.viewport} style={viewportStyle}>
-      <DisplayHeader
-        title={<BilingualText fi={`Viikko ${week}`} en={`Week ${week}`} />}
-        subtitle={rangeLabel}
-        periodLabel={
-          periodLabel ? (
-            <BilingualText
-              fi={periodLabel}
-              en={formatPeriodLabelEn(periodLabel)}
-            />
-          ) : null
-        }
-        badgeText={formatOffsetBadge(offset)}
-        nowParts={nowParts}
-        usedFallbackCache={payload.usedFallbackCache}
-      />
+    <KioskFrame
+      safeBorderPx={safeBorderPx}
+      title={<BilingualText fi={`Viikko ${week}`} en={`Week ${week}`} />}
+      subtitle={rangeLabel}
+      periodLabel={
+        periodLabel ? (
+          <BilingualText
+            fi={periodLabel}
+            en={formatPeriodLabelEn(periodLabel)}
+          />
+        ) : null
+      }
+      badgeText={formatOffsetBadge(offset)}
+      nowParts={nowParts}
+      usedFallbackCache={payload.usedFallbackCache}
+    >
 
       <section
         className={styles.grid}
@@ -176,6 +175,6 @@ export function WeekBoard({ payload }: WeekBoardProps) {
           </article>
         ))}
       </section>
-    </main>
+    </KioskFrame>
   );
 }

@@ -30,9 +30,35 @@ function getHashServerSnapshot(): number {
   return 0;
 }
 
+const LOCATION_CHANGE_EVENT = "tilu:locationchange";
+let historyPatched = false;
+
+function patchHistoryOnce() {
+  if (historyPatched || typeof window === "undefined") return;
+  historyPatched = true;
+  for (const method of ["pushState", "replaceState"] as const) {
+    const original = window.history[method];
+    window.history[method] = function (
+      this: History,
+      ...args: Parameters<History["pushState"]>
+    ) {
+      const result = original.apply(this, args);
+      queueMicrotask(() =>
+        window.dispatchEvent(new Event(LOCATION_CHANGE_EVENT))
+      );
+      return result;
+    };
+  }
+}
+
 function subscribeSearch(callback: () => void): () => void {
+  patchHistoryOnce();
   window.addEventListener("popstate", callback);
-  return () => window.removeEventListener("popstate", callback);
+  window.addEventListener(LOCATION_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("popstate", callback);
+    window.removeEventListener(LOCATION_CHANGE_EVENT, callback);
+  };
 }
 
 function getBorderSnapshot(): number {

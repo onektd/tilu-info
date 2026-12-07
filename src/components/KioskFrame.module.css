@@ -1,0 +1,26 @@
+.viewport {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kiosk-gap);
+  width: 100vw;
+  height: 100dvh;
+  padding: calc(var(--kiosk-pad-y) + var(--kiosk-safe-border, 0px))
+    calc(var(--kiosk-pad-x) + var(--kiosk-safe-border, 0px));
+  overflow: hidden;
+  background: var(--bg-canvas);
+}
+
+.body {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.body > * {
+  flex: 1 1 0;
+  min-height: 0;
+}

@@ -49,7 +49,15 @@ const SAMPLE_HTML = `
 `;
 
 test("parseKansliaHtml extracts all secretaries dynamically and ignores non-secretaries", () => {
-  const payload = parseKansliaHtml(SAMPLE_HTML, new Date("2026-12-07T10:00:00Z"));
+  const payload = parseKansliaHtml(
+    SAMPLE_HTML,
+    new Date("2026-12-07T10:00:00Z"),
+    undefined,
+    {
+      includedRolePatterns: [/sihteeri/i],
+      excludedPeople: [],
+    }
+  );
 
   assert.equal(payload.secretaries.length, 2);
   assert.deepEqual(payload.secretaries[0], {

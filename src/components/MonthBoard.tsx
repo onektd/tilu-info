@@ -16,7 +16,7 @@ import {
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
 import { BilingualText } from "./BilingualText";
-import { DisplayHeader } from "./DisplayHeader";
+import { KioskFrame } from "./KioskFrame";
 import styles from "./MonthBoard.module.css";
 
 interface MonthBoardProps {
@@ -77,32 +77,31 @@ export function MonthBoard({ payload }: MonthBoardProps) {
     : 4;
 
   const gridStyle = { "--week-rows": weeks.length } as CSSProperties;
-  const viewportStyle = { "--safe-border": `${safeBorderPx}px` } as CSSProperties;
 
   return (
-    <main className={styles.viewport} style={viewportStyle}>
-      <DisplayHeader
-        title={
+    <KioskFrame
+      safeBorderPx={safeBorderPx}
+      title={
+        <BilingualText
+          fi={`${monthName} ${target.year}`}
+          en={`${enMonthName} ${target.year}`}
+        />
+      }
+      subtitle={
+        <BilingualText fi="Opiskelijakalenteri" en="Student Calendar" />
+      }
+      periodLabel={
+        periodLabel ? (
           <BilingualText
-            fi={`${monthName} ${target.year}`}
-            en={`${enMonthName} ${target.year}`}
+            fi={periodLabel}
+            en={formatPeriodLabelEn(periodLabel)}
           />
-        }
-        subtitle={
-          <BilingualText fi="Opiskelijakalenteri" en="Student Calendar" />
-        }
-        periodLabel={
-          periodLabel ? (
-            <BilingualText
-              fi={periodLabel}
-              en={formatPeriodLabelEn(periodLabel)}
-            />
-          ) : null
-        }
-        badgeText={formatMonthOffsetBadge(offset)}
-        nowParts={nowParts}
-        usedFallbackCache={payload.usedFallbackCache}
-      />
+        ) : null
+      }
+      badgeText={formatMonthOffsetBadge(offset)}
+      nowParts={nowParts}
+      usedFallbackCache={payload.usedFallbackCache}
+    >
 
       <section
         className={styles.calendarShell}
@@ -204,6 +203,6 @@ export function MonthBoard({ payload }: MonthBoardProps) {
           ))}
         </div>
       </section>
-    </main>
+    </KioskFrame>
   );
 }

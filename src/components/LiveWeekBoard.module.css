@@ -1,18 +1,3 @@
-.viewport {
-  --viewport-pad-y: var(--space-5);
-  --viewport-pad-x: var(--space-6);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  width: 100vw;
-  height: 100dvh;
-  padding: calc(var(--viewport-pad-y) + var(--safe-border, 0px))
-    calc(var(--viewport-pad-x) + var(--safe-border, 0px));
-  overflow: hidden;
-  background: var(--bg-canvas);
-}
-
 .stage {
   position: relative;
   flex: 1 1 0;
@@ -24,7 +9,7 @@
   inset: 0;
   display: flex;
   flex-direction: row;
-  gap: var(--space-3);
+  gap: var(--kiosk-gap);
   will-change: transform, opacity;
   transition:
     transform 0.72s cubic-bezier(0.25, 1, 0.5, 1),
@@ -53,7 +38,8 @@
   flex-direction: column;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--kiosk-panel-radius);
+  corner-shape: squircle;
   box-shadow: var(--shadow-card);
   overflow: hidden;
   contain: layout style;
@@ -449,15 +435,9 @@
 
 /* Portrait Kiosk layout (9:16, 1080x1920) */
 @media (orientation: portrait) {
-  .viewport {
-    --viewport-pad-y: var(--space-8);
-    --viewport-pad-x: var(--space-8);
-    gap: var(--space-4);
-  }
-
   .weekLayer {
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--kiosk-gap);
   }
 
   .dayColumn {

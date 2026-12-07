@@ -59,7 +59,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var p=new URLSearchParams(window.location.search).get("fadein");if(p){var v=p.trim().toLowerCase();if(v==="true"||v==="1"){document.documentElement.setAttribute("data-fadein","pending")}}}catch(e){}})()`,
+            __html: `(function(){try{var q=new URLSearchParams(window.location.search);var p=q.get("fadein");if(p){var v=p.trim().toLowerCase();if(v==="true"||v==="1"){document.documentElement.setAttribute("data-fadein","pending")}}var b=parseInt((q.get("border")||"").trim(),10);if(isFinite(b)&&b>0){document.documentElement.style.setProperty("--kiosk-safe-border",Math.min(b,240)+"px")}}catch(e){}})()`,
           }}
         />
       </head>

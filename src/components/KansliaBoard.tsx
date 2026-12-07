@@ -1,6 +1,5 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import type { CalendarPayload } from "@/lib/calendar-types";
 import {
   addDaysToDateKey,
@@ -13,12 +12,20 @@ import type { KansliaPayload } from "@/lib/kanslia-types";
 import { useKioskState } from "@/lib/use-kiosk-clock";
 import { AutoScrollList } from "./AutoScrollList";
 import { BilingualText } from "./BilingualText";
-import { DisplayHeader } from "./DisplayHeader";
+import { KioskFrame } from "./KioskFrame";
 import styles from "./KansliaBoard.module.css";
 
 interface KansliaBoardProps {
   kanslia: KansliaPayload;
   calendar: CalendarPayload;
+}
+
+function getStaffDensity(count: number): "single" | "pair" | "quad" | "six" | "dense" {
+  if (count <= 1) return "single";
+  if (count === 2) return "pair";
+  if (count <= 4) return "quad";
+  if (count <= 6) return "six";
+  return "dense";
 }
 
 function translateRoleToEn(role: string): string {
@@ -46,7 +53,7 @@ export function KansliaBoard({ kanslia, calendar }: KansliaBoardProps) {
 
   const examWeek = isExamWeek(calendar.events, mondayKey);
   const status = getKansliaOpenStatus(kanslia, nowParts, examWeek);
-  const viewportStyle = { "--safe-border": `${safeBorderPx}px` } as CSSProperties;
+  const staffDensity = getStaffDensity(kanslia.secretaries.length);
 
   const normalWindowsText = kanslia.normalHours.windows
     .map((w) => w.label)
@@ -56,22 +63,22 @@ export function KansliaBoard({ kanslia, calendar }: KansliaBoardProps) {
     .join(" & ");
 
   return (
-    <main className={styles.viewport} style={viewportStyle}>
-      <DisplayHeader
-        title={<BilingualText fi="Kanslia" en="School Office" />}
-        periodLabel={
-          periodLabel ? (
-            <BilingualText
-              fi={periodLabel}
-              en={formatPeriodLabelEn(periodLabel)}
-            />
-          ) : null
-        }
-        nowParts={nowParts}
-        usedFallbackCache={Boolean(
-          kanslia.usedFallbackCache || calendar.usedFallbackCache
-        )}
-      />
+    <KioskFrame
+      safeBorderPx={safeBorderPx}
+      title={<BilingualText fi="Kanslia" en="School Office" />}
+      periodLabel={
+        periodLabel ? (
+          <BilingualText
+            fi={periodLabel}
+            en={formatPeriodLabelEn(periodLabel)}
+          />
+        ) : null
+      }
+      nowParts={nowParts}
+      usedFallbackCache={Boolean(
+        kanslia.usedFallbackCache || calendar.usedFallbackCache
+      )}
+    >
 
       <div className={styles.layout}>
         <section className={styles.panel} aria-labelledby="staff-heading">
@@ -93,7 +100,7 @@ export function KansliaBoard({ kanslia, calendar }: KansliaBoardProps) {
                 />
               </div>
             ) : (
-              <div className={styles.secretaryList}>
+              <div className={styles.secretaryList} data-density={staffDensity}>
                 {kanslia.secretaries.map((sec) => (
                   <article
                     key={`${sec.role}-${sec.name}-${sec.email ?? ""}`}
@@ -113,7 +120,9 @@ export function KansliaBoard({ kanslia, calendar }: KansliaBoardProps) {
                           className={`${styles.contactLink} tabular-nums`}
                         >
                           <span className={styles.contactLabel}>Puh</span>
-                          <span>{sec.phone}</span>
+                          <span className={styles.contactValue}>
+                            {sec.phone}
+                          </span>
                         </a>
                       ) : null}
                       {sec.email ? (
@@ -122,7 +131,9 @@ export function KansliaBoard({ kanslia, calendar }: KansliaBoardProps) {
                           className={styles.contactLink}
                         >
                           <span className={styles.contactLabel}>S-posti</span>
-                          <span>{sec.email}</span>
+                          <span className={styles.contactValue}>
+                            {sec.email}
+                          </span>
                         </a>
                       ) : null}
                       <a
@@ -132,10 +143,12 @@ export function KansliaBoard({ kanslia, calendar }: KansliaBoardProps) {
                         className={styles.contactLink}
                       >
                         <span className={styles.contactLabel}>Wilma</span>
-                        <BilingualText
-                          fi="Wilma-viestillä"
-                          en="Via Wilma message"
-                        />
+                        <span className={styles.contactValue}>
+                          <BilingualText
+                            fi="Wilma-viestillä"
+                            en="Via Wilma"
+                          />
+                        </span>
                       </a>
                     </div>
                   </article>
@@ -151,7 +164,7 @@ export function KansliaBoard({ kanslia, calendar }: KansliaBoardProps) {
         >
           <div className={styles.panelHeader}>
             <h2 id="hours-heading" className={styles.panelTitle}>
-              <BilingualText fi="Asiakaspalvelu" en="Opening Hours" />
+              <BilingualText fi="Aukioloajat" en="Opening Hours" />
             </h2>
           </div>
 
@@ -194,61 +207,60 @@ export function KansliaBoard({ kanslia, calendar }: KansliaBoardProps) {
             </div>
           </div>
 
-          <div className={styles.scheduleGrid}>
-            <div
-              className={`${styles.scheduleBox} ${
-                !status.isExamWeek ? styles.scheduleBoxActive : ""
-              }`}
-            >
-              <div className={styles.scheduleTitleRow}>
-                <span className={styles.scheduleTitle}>
-                  <BilingualText fi="Normaalit viikot" en="Regular weeks" />
-                </span>
-                {!status.isExamWeek ? (
-                  <span className={styles.activeTag}>
-                    <BilingualText fi="Voimassa" en="Active" />
-                  </span>
-                ) : null}
-              </div>
-              <div className={`${styles.scheduleTime} tabular-nums`}>
-                <span className={styles.scheduleDays}>
-                  <BilingualText
-                    fi={kanslia.normalHours.daysLabelFi}
-                    en={kanslia.normalHours.daysLabelEn}
-                  />
-                </span>
-                <span>{normalWindowsText}</span>
-              </div>
-            </div>
+          <div className={styles.scheduleSection}>
+            <h3 className={styles.scheduleSectionTitle}>
+              <BilingualText
+                fi="Viikoittaiset aukioloajat"
+                en="Weekly schedules"
+              />
+            </h3>
 
-            <div
-              className={`${styles.scheduleBox} ${
-                status.isExamWeek ? styles.scheduleBoxActive : ""
-              }`}
-            >
-              <div className={styles.scheduleTitleRow}>
-                <span className={styles.scheduleTitle}>
-                  <BilingualText fi="Päättöviikot" en="Exam weeks" />
-                </span>
-                {status.isExamWeek ? (
-                  <span className={styles.activeTag}>
-                    <BilingualText fi="Voimassa" en="Active" />
+            <div className={styles.scheduleGrid}>
+              <div
+                className={`${styles.scheduleBox} ${
+                  !status.isExamWeek ? styles.scheduleBoxActive : ""
+                }`}
+              >
+                <div className={styles.scheduleTitleRow}>
+                  <span className={styles.scheduleTitle}>
+                    <BilingualText fi="Normaalit viikot" en="Regular weeks" />
                   </span>
-                ) : null}
+                </div>
+                <div className={`${styles.scheduleTime} tabular-nums`}>
+                  <span className={styles.scheduleDays}>
+                    <BilingualText
+                      fi={kanslia.normalHours.daysLabelFi}
+                      en={kanslia.normalHours.daysLabelEn}
+                    />
+                  </span>
+                  <span>{normalWindowsText}</span>
+                </div>
               </div>
-              <div className={`${styles.scheduleTime} tabular-nums`}>
-                <span className={styles.scheduleDays}>
-                  <BilingualText
-                    fi={kanslia.examWeekHours.daysLabelFi}
-                    en={kanslia.examWeekHours.daysLabelEn}
-                  />
-                </span>
-                <span>{examWindowsText}</span>
+
+              <div
+                className={`${styles.scheduleBox} ${
+                  status.isExamWeek ? styles.scheduleBoxActive : ""
+                }`}
+              >
+                <div className={styles.scheduleTitleRow}>
+                  <span className={styles.scheduleTitle}>
+                    <BilingualText fi="Päättöviikot" en="Exam weeks" />
+                  </span>
+                </div>
+                <div className={`${styles.scheduleTime} tabular-nums`}>
+                  <span className={styles.scheduleDays}>
+                    <BilingualText
+                      fi={kanslia.examWeekHours.daysLabelFi}
+                      en={kanslia.examWeekHours.daysLabelEn}
+                    />
+                  </span>
+                  <span>{examWindowsText}</span>
+                </div>
               </div>
             </div>
           </div>
         </section>
       </div>
-    </main>
+    </KioskFrame>
   );
 }

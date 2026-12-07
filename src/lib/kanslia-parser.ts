@@ -20,7 +20,10 @@ export const DEFAULT_KANSLIA_SOURCE_URL =
  * Tehtävänimikkeet (case-insensitive), jotka poimitaan /kanslia-sivulle.
  * Lisää listaan esim. /apulaisrehtori/i tai /rehtori/i näyttääksesi muita rooleja.
  */
-export const INCLUDED_ROLE_PATTERNS: RegExp[] = [/sihteeri/i];
+export const INCLUDED_ROLE_PATTERNS: RegExp[] = [
+  /sihteeri/i,
+  /apulaisrehtori/i,
+];
 
 /**
  * Henkilöt tai rooli + nimi -yhdistelmät, jotka piilotetaan listalta.
@@ -33,7 +36,9 @@ const DEFAULT_NORMAL_HOURS: KansliaHoursSchedule = {
   daysLabelFi: "Ma–to",
   daysLabelEn: "Mon–Thu",
   weekdays: [0, 1, 2, 3],
-  windows: [{ startMinute: 8 * 60 + 15, endMinute: 12 * 60 + 30, label: "08:15–12:30" }],
+  windows: [
+    { startMinute: 8 * 60 + 15, endMinute: 12 * 60 + 30, label: "08:15–12:30" },
+  ],
 };
 
 const DEFAULT_EXAM_HOURS: KansliaHoursSchedule = {
@@ -58,7 +63,15 @@ const FINNISH_DAY_INDEX: Record<string, number> = {
 };
 
 const FINNISH_DAY_SHORT = ["Ma", "Ti", "Ke", "To", "Pe", "La", "Su"] as const;
-const ENGLISH_DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+const ENGLISH_DAY_SHORT = [
+  "Mon",
+  "Tue",
+  "Wed",
+  "Thu",
+  "Fri",
+  "Sat",
+  "Sun",
+] as const;
 
 function decodeHtmlEntities(input: string): string {
   return input
@@ -102,8 +115,7 @@ function formatClock(minutes: number): string {
 
 export function parseTimeWindows(text: string): TimeWindow[] {
   const windows: TimeWindow[] = [];
-  const regex =
-    /(\d{1,2})[.:](\d{2})\s*[-–—]\s*(\d{1,2})[.:](\d{2})/g;
+  const regex = /(\d{1,2})[.:](\d{2})\s*[-–—]\s*(\d{1,2})[.:](\d{2})/g;
 
   for (const match of text.matchAll(regex)) {
     const sh = Number.parseInt(match[1], 10);
@@ -144,7 +156,7 @@ function parseWeekdayRange(text: string): {
   daysLabelEn: string;
 } {
   const rangeMatch = text.match(
-    /\b(ma|ti|ke|to|pe|la|su)\s*[-–—]\s*(ma|ti|ke|to|pe|la|su)\b/i
+    /\b(ma|ti|ke|to|pe|la|su)\s*[-–—]\s*(ma|ti|ke|to|pe|la|su)\b/i,
   );
   if (rangeMatch) {
     const start = FINNISH_DAY_INDEX[rangeMatch[1].toLowerCase()];
@@ -171,7 +183,7 @@ function parseWeekdayRange(text: string): {
 
 function parseScheduleLine(
   line: string,
-  fallback: KansliaHoursSchedule
+  fallback: KansliaHoursSchedule,
 ): KansliaHoursSchedule {
   const windows = parseTimeWindows(line);
   if (windows.length === 0) return fallback;
@@ -195,7 +207,7 @@ function isPersonExcluded(
   role: string,
   name: string,
   email: string | null,
-  excludedPeople: string[]
+  excludedPeople: string[],
 ): boolean {
   if (excludedPeople.length === 0) return false;
   const roleAndName = `${role} ${name}`.toLowerCase();
@@ -215,7 +227,7 @@ function isPersonExcluded(
 
 function extractSecretariesFromHtml(
   html: string,
-  options: KansliaParseOptions = {}
+  options: KansliaParseOptions = {},
 ): SecretaryContact[] {
   const includedRolePatterns =
     options.includedRolePatterns ?? INCLUDED_ROLE_PATTERNS;
@@ -278,11 +290,11 @@ function extractSecretariesFromHtml(
 
 function extractSectionLinesAfterHeading(
   html: string,
-  headingText: string
+  headingText: string,
 ): string[] {
   const regex = new RegExp(
     `<h[23][^>]*>\\s*${headingText}\\s*<\\/h[23]>\\s*<p[^>]*>([\\s\\S]*?)<\\/p>`,
-    "i"
+    "i",
   );
   const match = html.match(regex);
   if (!match) return [];
@@ -293,7 +305,7 @@ export function parseKansliaHtml(
   html: string,
   fetchedAt: Date = new Date(),
   sourceUrl: string = DEFAULT_KANSLIA_SOURCE_URL,
-  options: KansliaParseOptions = {}
+  options: KansliaParseOptions = {},
 ): KansliaPayload {
   const secretaries = extractSecretariesFromHtml(html, options);
 
@@ -302,7 +314,7 @@ export function parseKansliaHtml(
   let examWeekHours = DEFAULT_EXAM_HOURS;
 
   const hoursParaMatch = html.match(
-    /<p[^>]*>[\s\S]*?Kanslian asiakaspalvelun aukioloajat[\s\S]*?<\/p>/i
+    /<p[^>]*>[\s\S]*?Kanslian asiakaspalvelun aukioloajat[\s\S]*?<\/p>/i,
   );
   if (hoursParaMatch) {
     const lines = stripTagsToLines(hoursParaMatch[0]);
@@ -321,7 +333,7 @@ export function parseKansliaHtml(
 
   let generalEmail: string | null = null;
   const emailParaMatch = html.match(
-    /Sähköposti\s*:\s*([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i
+    /Sähköposti\s*:\s*([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i,
   );
   if (emailParaMatch) {
     generalEmail = emailParaMatch[1];
@@ -351,7 +363,7 @@ export function parseKansliaHtml(
  */
 export function isExamWeek(
   events: CalendarEvent[],
-  mondayKey: string
+  mondayKey: string,
 ): boolean {
   for (let offset = 0; offset < 5; offset += 1) {
     const dateKey = addDaysToDateKey(mondayKey, offset);
@@ -361,7 +373,8 @@ export function isExamWeek(
         return true;
       }
       if (
-        (ev.descriptionSnippet && /\bpalkki\s*[1-7]\b/i.test(ev.descriptionSnippet)) ||
+        (ev.descriptionSnippet &&
+          /\bpalkki\s*[1-7]\b/i.test(ev.descriptionSnippet)) ||
         (ev.descriptionFull && /\bpalkki\s*[1-7]\b/i.test(ev.descriptionFull))
       ) {
         return true;
@@ -374,7 +387,7 @@ export function isExamWeek(
 export function getKansliaOpenStatus(
   payload: KansliaPayload,
   nowParts: HelsinkiParts,
-  examWeek: boolean
+  examWeek: boolean,
 ): KansliaOpenStatus {
   const activeSchedule = examWeek ? payload.examWeekHours : payload.normalHours;
   const weekdayIdx = getWeekdayIndexMondayFirst(nowParts.dateKey);
@@ -406,7 +419,7 @@ export function getKansliaOpenStatus(
 }
 
 export function buildEmptyKansliaPayload(
-  fetchedAt: Date = new Date()
+  fetchedAt: Date = new Date(),
 ): KansliaPayload {
   return {
     sourceUrl: DEFAULT_KANSLIA_SOURCE_URL,

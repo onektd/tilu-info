@@ -1,23 +1,9 @@
-.viewport {
-  --viewport-pad-y: var(--space-8);
-  --viewport-pad-x: var(--space-10);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  width: 100vw;
-  height: 100dvh;
-  padding: calc(var(--viewport-pad-y) + var(--safe-border, 0px))
-    calc(var(--viewport-pad-x) + var(--safe-border, 0px));
-  overflow: hidden;
-  background: var(--bg-canvas);
-}
-
 .grid {
   flex: 1 1 0;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(var(--day-count, 5), minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--kiosk-gap);
 }
 
 .dayColumn {
@@ -26,7 +12,7 @@
   min-height: 0;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--kiosk-panel-radius);
   corner-shape: squircle;
   box-shadow: var(--shadow-card);
   overflow: hidden;
@@ -242,16 +228,10 @@
 
 /* Portrait Kiosk layout (9:16, 1080x1920) */
 @media (orientation: portrait) {
-  .viewport {
-    --viewport-pad-y: var(--space-8);
-    --viewport-pad-x: var(--space-8);
-    gap: var(--space-4);
-  }
-
   .grid {
     grid-template-columns: 1fr;
     grid-template-rows: repeat(var(--day-count, 5), minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: var(--kiosk-gap);
   }
 
   .dayColumn {

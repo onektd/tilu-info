@@ -87,6 +87,38 @@ Henkilökunnan suodatusta hallitaan tiedostossa `src/lib/kanslia-parser.ts`:
 
 ---
 
+## Uuden Kiosk-sivun lisääminen (`KioskFrame`)
+
+Kaikki kiosk-näkymät (`/live`, `/viikko`, `/kuukausi`, `/kanslia`) käyttävät yhteistä `src/components/KioskFrame.tsx`-kehystä. Se hallitsee `?border=px`-reunuksen, ulkoreunukset (`--kiosk-pad-x/y`), välit (`--kiosk-gap`), kulmat (`--kiosk-panel-radius`, squircle) ja yläpalkin (`DisplayHeader`) korkeuden, joten uusi sivu näyttää ja käyttäytyy samalla tavalla kuin muut.
+
+```tsx
+"use client";
+
+import { useKioskState } from "@/lib/use-kiosk-clock";
+import { BilingualText } from "./BilingualText";
+import { KioskFrame } from "./KioskFrame";
+import styles from "./MyBoard.module.css";
+
+export function MyBoard({ payload }: { payload: CalendarPayload }) {
+  const { safeBorderPx, nowParts } = useKioskState(payload.generatedAtIso);
+
+  return (
+    <KioskFrame
+      safeBorderPx={safeBorderPx}
+      title={<BilingualText fi="Otsikko" en="Title" />}
+      nowParts={nowParts}
+    >
+      {/* Sisältö täyttää kehyksen jäljelle jäävän tilan */}
+      <section className={styles.content}>…</section>
+    </KioskFrame>
+  );
+}
+```
+
+Säännöt: älä määrittele omaa `.viewport`-luokkaa, omaa `?border`-paddingia tai omia ulkoreunuksia. Käytä paneeleissa `gap: var(--kiosk-gap)` ja `border-radius: var(--kiosk-panel-radius); corner-shape: squircle;`.
+
+---
+
 ## Paikallinen kehitys
 
 ```bash

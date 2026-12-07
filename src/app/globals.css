@@ -51,6 +51,21 @@
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 20px;
+
+  /* Shared kiosk frame tokens (see KioskFrame) */
+  --kiosk-pad-y: var(--space-5);
+  --kiosk-pad-x: var(--space-6);
+  --kiosk-gap: var(--space-3);
+  --kiosk-panel-radius: var(--radius-lg);
+  --kiosk-safe-border: 0px;
+}
+
+@media (orientation: portrait) {
+  :root {
+    --kiosk-pad-y: var(--space-8);
+    --kiosk-pad-x: var(--space-8);
+    --kiosk-gap: var(--space-4);
+  }
 }
 
 *,

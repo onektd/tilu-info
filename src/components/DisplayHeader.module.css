@@ -10,6 +10,7 @@
   corner-shape: squircle;
   box-shadow: var(--shadow-card);
   flex-shrink: 0;
+  min-height: clamp(70px, 7.6dvh, 86px);
 }
 
 .leftGroup {
@@ -168,6 +169,7 @@
   .header {
     padding: var(--space-4) var(--space-5);
     gap: var(--space-4);
+    min-height: clamp(78px, 5.2dvh, 92px);
   }
 
   .title {
@@ -198,6 +200,7 @@
   .header {
     flex-wrap: wrap;
     padding: var(--space-3) var(--space-4);
+    min-height: 0;
   }
 
   .divider,

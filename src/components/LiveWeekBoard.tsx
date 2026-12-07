@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 import type {
@@ -30,7 +29,7 @@ import {
 import { useKioskState } from "@/lib/use-kiosk-clock";
 import { AutoScrollList } from "./AutoScrollList";
 import { BilingualText } from "./BilingualText";
-import { DisplayHeader } from "./DisplayHeader";
+import { KioskFrame } from "./KioskFrame";
 import styles from "./LiveWeekBoard.module.css";
 
 interface LiveWeekBoardProps {
@@ -724,39 +723,37 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
     );
   };
 
-  const viewportStyle = { "--safe-border": `${safeBorderPx}px` } as CSSProperties;
-
   return (
-    <main className={styles.viewport} style={viewportStyle}>
-      <DisplayHeader
-        title={
+    <KioskFrame
+      safeBorderPx={safeBorderPx}
+      title={
+        <BilingualText
+          fi={`Viikko ${activeWeek.week}`}
+          en={`Week ${activeWeek.week}`}
+        />
+      }
+      subtitle={activeWeek.rangeLabel}
+      periodLabel={
+        activeWeek.periodLabel ? (
           <BilingualText
-            fi={`Viikko ${activeWeek.week}`}
-            en={`Week ${activeWeek.week}`}
+            fi={activeWeek.periodLabel}
+            en={formatPeriodLabelEn(activeWeek.periodLabel)}
           />
-        }
-        subtitle={activeWeek.rangeLabel}
-        periodLabel={
-          activeWeek.periodLabel ? (
-            <BilingualText
-              fi={activeWeek.periodLabel}
-              en={formatPeriodLabelEn(activeWeek.periodLabel)}
-            />
-          ) : null
-        }
-        badgeText={headerBadge}
-        nowParts={nowParts}
-        usedFallbackCache={effectivePayload.usedFallbackCache}
-      />
-
+        ) : null
+      }
+      badgeText={headerBadge}
+      nowParts={nowParts}
+      usedFallbackCache={effectivePayload.usedFallbackCache}
+      overlay={
+        <div className={styles.progressTrack} aria-hidden="true">
+          <div ref={progressRef} className={styles.progressFill} />
+        </div>
+      }
+    >
       <div className={styles.stage}>
         {renderWeekLayer(currentWeek, !timeline.isNextWeek)}
         {renderWeekLayer(nextWeek, timeline.isNextWeek)}
       </div>
-
-      <div className={styles.progressTrack} aria-hidden="true">
-        <div ref={progressRef} className={styles.progressFill} />
-      </div>
-    </main>
+    </KioskFrame>
   );
 }
