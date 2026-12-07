@@ -201,7 +201,7 @@ function buildWeekViewModel(
       isWeekend: idx >= 5,
       events: getEventsForDateKey(payload.events, dateKey),
     };
-  });
+  }).filter((day) => !day.isPast);
 
   return {
     mondayKey,
