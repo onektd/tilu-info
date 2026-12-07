@@ -1,3 +1,4 @@
+import { KtdLogo } from "./KtdLogo";
 import { TiluLogo } from "./TiluLogo";
 import {
   formatFinnishShortDate,
@@ -48,14 +49,15 @@ export function DisplayHeader({
           <p className={styles.subtitle}>
             <span>{subtitle}</span>
             <span className={styles.subtitleCredit}>
-              {" · "}Kalenteripalvelu:{" "}
+              {" · "}
               <a
                 href="https://ktd.one"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.creditLink}
+                aria-label="ktd.one"
               >
-                ktd.one
+                <KtdLogo size="sm" />
               </a>
             </span>
           </p>

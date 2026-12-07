@@ -1,0 +1,14 @@
+.logo {
+  display: inline-block;
+  width: auto;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.sm {
+  height: 13px;
+}
+
+.md {
+  height: 18px;
+}

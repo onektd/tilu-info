@@ -61,6 +61,10 @@
   padding: 0;
 }
 
+html {
+  font-size: 112.5%;
+}
+
 html,
 body {
   min-height: 100%;

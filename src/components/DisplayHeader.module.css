@@ -82,17 +82,22 @@
 }
 
 .subtitleCredit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   color: var(--ink-muted);
+  vertical-align: baseline;
 }
 
 .creditLink {
-  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
   color: var(--ink-secondary);
   transition: color 0.15s ease;
 }
 
 .creditLink:hover {
-  color: var(--tilu-red);
+  color: var(--ink-primary);
 }
 
 .rightGroup {

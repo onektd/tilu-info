@@ -22,6 +22,7 @@ export interface CalendarEvent {
   allDay: boolean;
   location: string | null;
   descriptionSnippet: string | null;
+  descriptionFull: string | null;
   category: EventCategory;
 }
 

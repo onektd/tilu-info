@@ -156,6 +156,7 @@ function normalizeInstance(
 
   const location = locationRaw.trim() || null;
   const descriptionSnippet = cleanDescriptionToSnippet(descriptionRaw);
+  const descriptionFull = cleanDescriptionToSnippet(descriptionRaw, 400);
   const category = categorizeEvent(title, descriptionSnippet);
 
   return {
@@ -170,6 +171,7 @@ function normalizeInstance(
     allDay: isFullDay,
     location,
     descriptionSnippet,
+    descriptionFull,
     category,
   };
 }

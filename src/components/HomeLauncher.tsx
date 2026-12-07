@@ -16,6 +16,7 @@ import {
   getWeekdayIndexMondayFirst,
 } from "@/lib/date-utils";
 import { useAnthiasState } from "@/lib/use-anthias-clock";
+import { KtdLogo } from "./KtdLogo";
 import { TiluLogo } from "./TiluLogo";
 import styles from "./HomeLauncher.module.css";
 
@@ -74,6 +75,42 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             </p>
           </div>
         </header>
+
+        <section className={styles.section} aria-labelledby="live-heading">
+          <div className={styles.sectionHeader}>
+            <h2 id="live-heading" className={styles.sectionTitle}>
+              Live-näkymä
+            </h2>
+            <span className={styles.sectionHint}>
+              Anthias-reititys: <code>/live</code> · 30s automaattinen kierto
+            </span>
+          </div>
+
+          <div className={styles.liveCard}>
+            <Link href="/live" className={styles.liveLink}>
+              <div className={styles.liveMeta}>
+                <span className={styles.liveBadge}>Animoitu Anthias-näkymä</span>
+                <span className={styles.routeTag}>/live</span>
+              </div>
+              <div className={styles.liveTitle}>
+                Kuluva viikko, päivän nosto ja seuraava viikko
+              </div>
+              <p className={styles.liveDesc}>
+                Pitää kuluvan päivän laajennettuna, nostaa viikon muut päivät
+                vuorollaan esiin lisätietoineen ja siirtyy lopuksi seuraavaan
+                viikkoon 30 sekunnin syklissä.
+              </p>
+            </Link>
+            <button
+              type="button"
+              className={styles.liveCopyBtn}
+              onClick={() => handleCopy("/live")}
+              aria-label="Kopioi osoite /live"
+            >
+              {copiedPath === "/live" ? "Kopioitu!" : "Kopioi Anthias-URL"}
+            </button>
+          </div>
+        </section>
 
         <section className={styles.section} aria-labelledby="weeks-heading">
           <div className={styles.sectionHeader}>
@@ -216,19 +253,16 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
         </section>
 
         <footer className={styles.footer}>
-          <span className={styles.footerBrand}>Kalenteripalvelu: ktd.one</span>
+          <a
+            href="https://ktd.one"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.footerBrandLink}
+            aria-label="ktd.one"
+          >
+            <KtdLogo size="md" />
+          </a>
           <div className={styles.footerLinks}>
-            <a
-              href="https://ktd.one"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.footerLink}
-            >
-              ktd.one
-            </a>
-            <span className={styles.footerSep} aria-hidden="true">
-              ·
-            </span>
             <a href="mailto:hello@ktd.one" className={styles.footerLink}>
               hello@ktd.one
             </a>

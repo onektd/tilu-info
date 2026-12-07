@@ -5,14 +5,15 @@ import { useEffect, useRef, type ReactNode } from "react";
 interface AutoScrollListProps {
   className?: string;
   resetKey: string;
+  topHoldMs?: number;
+  scrollDurationMs?: number;
+  bottomHoldMs?: number;
   children: ReactNode;
 }
 
-const TOP_HOLD_MS = 2000;
-const SCROLL_DURATION_MS = 9500;
-const BOTTOM_HOLD_MS = 3500;
-const HALF_CYCLE_MS = TOP_HOLD_MS + SCROLL_DURATION_MS + BOTTOM_HOLD_MS; // 15,000 ms
-const FULL_CYCLE_MS = HALF_CYCLE_MS * 2; // 30,000 ms ping-pong
+const DEFAULT_TOP_HOLD_MS = 2000;
+const DEFAULT_SCROLL_DURATION_MS = 9500;
+const DEFAULT_BOTTOM_HOLD_MS = 3500;
 
 function easeInOutSine(t: number): number {
   return -(Math.cos(Math.PI * t) - 1) / 2;
@@ -21,6 +22,9 @@ function easeInOutSine(t: number): number {
 export function AutoScrollList({
   className,
   resetKey,
+  topHoldMs = DEFAULT_TOP_HOLD_MS,
+  scrollDurationMs = DEFAULT_SCROLL_DURATION_MS,
+  bottomHoldMs = DEFAULT_BOTTOM_HOLD_MS,
   children,
 }: AutoScrollListProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -28,6 +32,9 @@ export function AutoScrollList({
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
+
+    const halfCycleMs = topHoldMs + scrollDurationMs + bottomHoldMs;
+    const fullCycleMs = halfCycleMs * 2;
 
     el.scrollTop = 0;
 
@@ -43,26 +50,26 @@ export function AutoScrollList({
     const tick = (now: number) => {
       const maxScroll = updateOverflowAttr();
       if (maxScroll > 2) {
-        const elapsed = (now - startTime) % FULL_CYCLE_MS;
+        const elapsed = (now - startTime) % fullCycleMs;
         let progress = 0;
 
-        if (elapsed < HALF_CYCLE_MS) {
-          // First 15s: top hold -> smooth scroll down -> bottom hold
-          if (elapsed <= TOP_HOLD_MS) {
+        if (elapsed < halfCycleMs) {
+          // First half: top hold -> smooth scroll down -> bottom hold
+          if (elapsed <= topHoldMs) {
             progress = 0;
-          } else if (elapsed <= TOP_HOLD_MS + SCROLL_DURATION_MS) {
-            const t = (elapsed - TOP_HOLD_MS) / SCROLL_DURATION_MS;
+          } else if (elapsed <= topHoldMs + scrollDurationMs) {
+            const t = (elapsed - topHoldMs) / scrollDurationMs;
             progress = easeInOutSine(t);
           } else {
             progress = 1;
           }
         } else {
-          // Next 15s (if page stays pinned): bottom hold -> smooth scroll up -> top hold
-          const backElapsed = elapsed - HALF_CYCLE_MS;
-          if (backElapsed <= TOP_HOLD_MS) {
+          // Second half: bottom hold -> smooth scroll up -> top hold
+          const backElapsed = elapsed - halfCycleMs;
+          if (backElapsed <= topHoldMs) {
             progress = 1;
-          } else if (backElapsed <= TOP_HOLD_MS + SCROLL_DURATION_MS) {
-            const t = (backElapsed - TOP_HOLD_MS) / SCROLL_DURATION_MS;
+          } else if (backElapsed <= topHoldMs + scrollDurationMs) {
+            const t = (backElapsed - topHoldMs) / scrollDurationMs;
             progress = 1 - easeInOutSine(t);
           } else {
             progress = 0;
@@ -93,7 +100,7 @@ export function AutoScrollList({
       window.cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
     };
-  }, [resetKey]);
+  }, [resetKey, topHoldMs, scrollDurationMs, bottomHoldMs]);
 
   return (
     <div ref={containerRef} className={className} data-overflowing="false">
