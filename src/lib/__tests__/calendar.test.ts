@@ -4,6 +4,10 @@ import {
   buildLiveUrl,
   buildMonthGrid,
   buildOffsetKioskUrl,
+  formatPeriodLabelEn,
+  getEnglishMonthName,
+  getEnglishWeekdayFullName,
+  getEnglishWeekdayShortName,
   getEventsForDateKey,
   getIsoWeekInfo,
   getTargetYearMonth,
@@ -231,5 +235,19 @@ test("parseIcsTextToPayload moves Periodi 1-5 banners into periods and keeps reg
   assert.equal(
     payload.events.some((e) => e.title === "Ruokavuorot periodissa 3"),
     true
+  );
+});
+
+test("English date and period helpers format labels accurately", () => {
+  assert.equal(getEnglishWeekdayFullName(0), "Monday");
+  assert.equal(getEnglishWeekdayFullName(6), "Sunday");
+  assert.equal(getEnglishWeekdayShortName(0), "Mon");
+  assert.equal(getEnglishWeekdayShortName(4), "Fri");
+  assert.equal(getEnglishMonthName(1), "January");
+  assert.equal(getEnglishMonthName(12), "December");
+  assert.equal(formatPeriodLabelEn("Periodi 3"), "Period 3");
+  assert.equal(
+    formatPeriodLabelEn("Periodi 3 · Periodi 4"),
+    "Period 3 · Period 4"
   );
 });

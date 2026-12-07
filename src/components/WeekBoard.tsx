@@ -1,11 +1,13 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { CalendarEvent, CalendarPayload } from "@/lib/calendar-types";
 import {
   addDaysToDateKey,
   formatFinnishShortDate,
+  formatPeriodLabelEn,
   formatWeekRangeLabel,
+  getEnglishWeekdayFullName,
   getEventsForDateKey,
   getIsoWeekInfo,
   getPeriodLabelForRange,
@@ -14,6 +16,7 @@ import {
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
 import { AutoScrollList } from "./AutoScrollList";
+import { BilingualText } from "./BilingualText";
 import { DisplayHeader } from "./DisplayHeader";
 import styles from "./WeekBoard.module.css";
 
@@ -21,14 +24,21 @@ interface WeekBoardProps {
   payload: CalendarPayload;
 }
 
-function formatOffsetBadge(offset: number): string | null {
+function formatOffsetBadge(offset: number): ReactNode {
   if (offset <= 0) return null;
-  if (offset === 1) return "Seuraava viikko (#2)";
-  return `+${offset} viikkoa (#${offset + 1})`;
+  if (offset === 1) {
+    return <BilingualText fi="Seuraava viikko (#2)" en="Next week (#2)" />;
+  }
+  return (
+    <BilingualText
+      fi={`+${offset} viikkoa (#${offset + 1})`}
+      en={`+${offset} weeks (#${offset + 1})`}
+    />
+  );
 }
 
-function formatEventTimeRange(ev: CalendarEvent): string {
-  if (ev.allDay) return "Koko päivä";
+function formatEventTimeRange(ev: CalendarEvent): ReactNode {
+  if (ev.allDay) return <BilingualText fi="Koko päivä" en="All day" />;
   if (ev.startTimeLabel && ev.endTimeLabel) {
     return `${ev.startTimeLabel}–${ev.endTimeLabel}`;
   }
@@ -60,7 +70,8 @@ export function WeekBoard({ payload }: WeekBoardProps) {
     return {
       idx,
       dateKey,
-      name: getWeekdayFullName(idx),
+      fiName: getWeekdayFullName(idx),
+      enName: getEnglishWeekdayFullName(idx),
       shortDate: formatFinnishShortDate(dateKey),
       isToday: dateKey === nowParts.dateKey,
       isPast: dateKey < nowParts.dateKey,
@@ -76,9 +87,16 @@ export function WeekBoard({ payload }: WeekBoardProps) {
   return (
     <main className={styles.viewport} style={viewportStyle}>
       <DisplayHeader
-        title={`Viikko ${week}`}
+        title={<BilingualText fi={`Viikko ${week}`} en={`Week ${week}`} />}
         subtitle={rangeLabel}
-        periodLabel={periodLabel}
+        periodLabel={
+          periodLabel ? (
+            <BilingualText
+              fi={periodLabel}
+              en={formatPeriodLabelEn(periodLabel)}
+            />
+          ) : null
+        }
         badgeText={formatOffsetBadge(offset)}
         nowParts={nowParts}
         usedFallbackCache={payload.usedFallbackCache}
@@ -87,7 +105,7 @@ export function WeekBoard({ payload }: WeekBoardProps) {
       <section
         className={styles.grid}
         style={gridStyle}
-        aria-label={`Viikon ${week} tapahtumat`}
+        aria-label={`Viikon ${week} tapahtumat / Week ${week} events`}
       >
         {days.map((day) => (
           <article
@@ -103,13 +121,17 @@ export function WeekBoard({ payload }: WeekBoardProps) {
           >
             <header className={styles.dayHeader}>
               <div className={styles.dayTitleGroup}>
-                <span className={styles.dayName}>{day.name}</span>
+                <span className={styles.dayName}>
+                  <BilingualText fi={day.fiName} en={day.enName} />
+                </span>
                 <span className={`${styles.dayDate} tabular-nums`}>
                   {day.shortDate}
                 </span>
               </div>
               {day.isToday ? (
-                <span className={styles.todayPill}>Tänään</span>
+                <span className={styles.todayPill}>
+                  <BilingualText fi="Tänään" en="Today" />
+                </span>
               ) : null}
             </header>
 
@@ -118,7 +140,12 @@ export function WeekBoard({ payload }: WeekBoardProps) {
               resetKey={`${day.dateKey}-${offset}`}
             >
               {day.events.length === 0 ? (
-                <div className={styles.emptyDay}>Ei merkittyjä tapahtumia</div>
+                <div className={styles.emptyDay}>
+                  <BilingualText
+                    fi="Ei merkittyjä tapahtumia"
+                    en="No scheduled events"
+                  />
+                </div>
               ) : (
                 day.events.map((ev) => (
                   <div

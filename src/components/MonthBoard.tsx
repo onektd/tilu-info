@@ -1,10 +1,13 @@
 "use client";
 
-import { useSyncExternalStore, type CSSProperties } from "react";
+import { useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import type { CalendarEvent, CalendarPayload } from "@/lib/calendar-types";
 import {
   buildMonthGrid,
   formatDateKey,
+  formatPeriodLabelEn,
+  getEnglishMonthName,
+  getEnglishWeekdayShortName,
   getEventsForDateKey,
   getMonthNameNominative,
   getPeriodLabelForRange,
@@ -12,6 +15,7 @@ import {
   getWeekdayShortName,
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
+import { BilingualText } from "./BilingualText";
 import { DisplayHeader } from "./DisplayHeader";
 import styles from "./MonthBoard.module.css";
 
@@ -19,10 +23,17 @@ interface MonthBoardProps {
   payload: CalendarPayload;
 }
 
-function formatMonthOffsetBadge(offset: number): string | null {
+function formatMonthOffsetBadge(offset: number): ReactNode {
   if (offset <= 0) return null;
-  if (offset === 1) return "Seuraava kuukausi (#2)";
-  return `+${offset} kuukautta (#${offset + 1})`;
+  if (offset === 1) {
+    return <BilingualText fi="Seuraava kuukausi (#2)" en="Next month (#2)" />;
+  }
+  return (
+    <BilingualText
+      fi={`+${offset} kuukautta (#${offset + 1})`}
+      en={`+${offset} months (#${offset + 1})`}
+    />
+  );
 }
 
 function subscribePortrait(callback: () => void): () => void {
@@ -45,6 +56,7 @@ export function MonthBoard({ payload }: MonthBoardProps) {
 
   const target = getTargetYearMonth(nowParts.dateKey, offset);
   const monthName = getMonthNameNominative(target.month);
+  const enMonthName = getEnglishMonthName(target.month);
   const weeks = buildMonthGrid(target.year, target.month);
 
   const monthFirstKey = formatDateKey(target.year, target.month, 1);
@@ -70,9 +82,23 @@ export function MonthBoard({ payload }: MonthBoardProps) {
   return (
     <main className={styles.viewport} style={viewportStyle}>
       <DisplayHeader
-        title={`${monthName} ${target.year}`}
-        subtitle={payload.calendarDescription || null}
-        periodLabel={periodLabel}
+        title={
+          <BilingualText
+            fi={`${monthName} ${target.year}`}
+            en={`${enMonthName} ${target.year}`}
+          />
+        }
+        subtitle={
+          <BilingualText fi="Opiskelijakalenteri" en="Student Calendar" />
+        }
+        periodLabel={
+          periodLabel ? (
+            <BilingualText
+              fi={periodLabel}
+              en={formatPeriodLabelEn(periodLabel)}
+            />
+          ) : null
+        }
         badgeText={formatMonthOffsetBadge(offset)}
         nowParts={nowParts}
         usedFallbackCache={payload.usedFallbackCache}
@@ -81,10 +107,12 @@ export function MonthBoard({ payload }: MonthBoardProps) {
       <section
         className={styles.calendarShell}
         style={gridStyle}
-        aria-label={`${monthName} ${target.year}`}
+        aria-label={`${monthName} / ${enMonthName} ${target.year}`}
       >
         <div className={styles.weekdayHeaderRow}>
-          <div className={styles.weekColHeader}>Vko</div>
+          <div className={styles.weekColHeader}>
+            <BilingualText fi="Vko" en="Wk" />
+          </div>
           {Array.from({ length: 7 }, (_, idx) => (
             <div
               key={idx}
@@ -92,7 +120,10 @@ export function MonthBoard({ payload }: MonthBoardProps) {
                 idx >= 5 ? styles.weekendHeader : ""
               }`}
             >
-              {getWeekdayShortName(idx)}
+              <BilingualText
+                fi={getWeekdayShortName(idx)}
+                en={getEnglishWeekdayShortName(idx)}
+              />
             </div>
           ))}
         </div>
@@ -134,7 +165,11 @@ export function MonthBoard({ payload }: MonthBoardProps) {
                       >
                         {day.dayOfMonth}
                       </span>
-                      {isToday ? <span className={styles.todayTag}>Tänään</span> : null}
+                      {isToday ? (
+                        <span className={styles.todayTag}>
+                          <BilingualText fi="Tänään" en="Today" />
+                        </span>
+                      ) : null}
                     </div>
 
                     <div className={styles.cellEvents}>
@@ -154,7 +189,12 @@ export function MonthBoard({ payload }: MonthBoardProps) {
                       ))}
 
                       {hiddenCount > 0 ? (
-                        <div className={styles.moreCount}>+{hiddenCount} lisää</div>
+                        <div className={styles.moreCount}>
+                          <BilingualText
+                            fi={`+${hiddenCount} lisää`}
+                            en={`+${hiddenCount} more`}
+                          />
+                        </div>
                       ) : null}
                     </div>
                   </div>

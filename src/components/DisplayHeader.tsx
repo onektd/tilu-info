@@ -1,7 +1,10 @@
+import type { ReactNode } from "react";
 import { KtdLogo } from "./KtdLogo";
 import { TiluLogo } from "./TiluLogo";
+import { BilingualText } from "./BilingualText";
 import {
   formatFinnishShortDate,
+  getEnglishWeekdayFullName,
   getWeekdayFullName,
   getWeekdayIndexMondayFirst,
   type HelsinkiParts,
@@ -9,10 +12,10 @@ import {
 import styles from "./DisplayHeader.module.css";
 
 interface DisplayHeaderProps {
-  title: string;
-  subtitle?: string | null;
-  periodLabel?: string | null;
-  badgeText?: string | null;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  periodLabel?: ReactNode;
+  badgeText?: ReactNode;
   nowParts: HelsinkiParts;
   usedFallbackCache?: boolean;
 }
@@ -26,9 +29,7 @@ export function DisplayHeader({
   usedFallbackCache = false,
 }: DisplayHeaderProps) {
   const weekdayIdx = getWeekdayIndexMondayFirst(nowParts.dateKey);
-  const todayLabel = `${getWeekdayFullName(weekdayIdx)} ${formatFinnishShortDate(
-    nowParts.dateKey
-  )}`;
+  const shortDate = formatFinnishShortDate(nowParts.dateKey);
   const clockLabel = `${String(nowParts.hour).padStart(2, "0")}:${String(
     nowParts.minute
   ).padStart(2, "0")}`;
@@ -55,19 +56,25 @@ export function DisplayHeader({
       <div className={styles.rightGroup}>
         <div className={styles.timeCluster}>
           <div className={styles.clockMeta}>
-            <span className={styles.todayText}>{todayLabel}</span>
+            <span className={styles.todayText}>
+              <BilingualText
+                fi={getWeekdayFullName(weekdayIdx)}
+                en={getEnglishWeekdayFullName(weekdayIdx)}
+              />{" "}
+              {shortDate}
+            </span>
             {usedFallbackCache ? (
               <span
                 className={styles.cacheNote}
-                title="Näytetään välimuistiversio"
+                title="Näytetään välimuistiversio / Showing cached version"
               >
-                Välimuisti
+                <BilingualText fi="Välimuisti" en="Cache" />
               </span>
             ) : null}
           </div>
           <div
             className={`${styles.clockTime} tabular-nums`}
-            aria-label={`Kello ${clockLabel}`}
+            aria-label={`Kello / Clock ${clockLabel}`}
           >
             {clockLabel}
           </div>

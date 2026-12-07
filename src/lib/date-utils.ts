@@ -37,6 +37,41 @@ const FINNISH_MONTHS_NOMINATIVE = [
   "Joulukuu",
 ] as const;
 
+const ENGLISH_WEEKDAYS_FULL = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+] as const;
+
+const ENGLISH_WEEKDAYS_SHORT = [
+  "Mon",
+  "Tue",
+  "Wed",
+  "Thu",
+  "Fri",
+  "Sat",
+  "Sun",
+] as const;
+
+const ENGLISH_MONTHS_NOMINATIVE = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
+
 export interface HelsinkiParts {
   year: number;
   month: number; // 1..12
@@ -228,6 +263,22 @@ export function getWeekdayShortName(weekdayIdx: number): string {
 
 export function getMonthNameNominative(month1to12: number): string {
   return FINNISH_MONTHS_NOMINATIVE[month1to12 - 1] ?? "";
+}
+
+export function getEnglishWeekdayFullName(weekdayIdx: number): string {
+  return ENGLISH_WEEKDAYS_FULL[weekdayIdx] ?? "";
+}
+
+export function getEnglishWeekdayShortName(weekdayIdx: number): string {
+  return ENGLISH_WEEKDAYS_SHORT[weekdayIdx] ?? "";
+}
+
+export function getEnglishMonthName(month1to12: number): string {
+  return ENGLISH_MONTHS_NOMINATIVE[month1to12 - 1] ?? "";
+}
+
+export function formatPeriodLabelEn(fiPeriodLabel: string): string {
+  return fiPeriodLabel.replace(/\bPeriodi\b/g, "Period");
 }
 
 export function formatFinnishShortDate(dateKey: string): string {

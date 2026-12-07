@@ -9,12 +9,12 @@ import {
   DEFAULT_LIVE_CYCLE_SECONDS,
   formatFinnishFullDate,
   formatWeekRangeLabel,
+  getEnglishMonthName,
+  getEnglishWeekdayFullName,
   getEventsForDateKey,
   getIsoWeekInfo,
-  getMonthNameNominative,
   getTargetYearMonth,
   getWeekStartDateKey,
-  getWeekdayFullName,
   getWeekdayIndexMondayFirst,
   MAX_LIVE_CYCLE_SECONDS,
   MIN_LIVE_CYCLE_SECONDS,
@@ -67,7 +67,7 @@ function BorderControlField({
     <div className={styles.generatorField}>
       <label htmlFor={id} className={styles.generatorLabel}>
         <span>
-          Reunus (<code>border</code>)
+          Border (<code>border</code>)
         </span>
         <span className={styles.generatorRange}>0–240 px</span>
       </label>
@@ -122,7 +122,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
   const liveHref = buildLiveUrl(effectiveBorderPx, effectiveCycleSeconds);
 
   const todayEvents = getEventsForDateKey(payload.events, nowParts.dateKey);
-  const todayWeekday = getWeekdayFullName(
+  const todayWeekday = getEnglishWeekdayFullName(
     getWeekdayIndexMondayFirst(nowParts.dateKey),
   );
 
@@ -145,13 +145,13 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
         <header className={styles.hero}>
           <TiluLogo size="lg" />
           <div className={styles.heroText}>
-            <h1 className={styles.heading}>Tikkurilan lukion infonäytöt</h1>
+            <h1 className={styles.heading}>Tikkurilan lukio — Info Displays</h1>
             <p className={styles.lead}>
               <strong>
                 {todayWeekday} {formatFinnishFullDate(nowParts.dateKey)}
               </strong>
               {" · "}
-              Lukuvuosikalenteri ja Kiosk-näkymät
+              Academic Year Calendar &amp; Kiosk Views
             </p>
           </div>
         </header>
@@ -159,17 +159,17 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
         <section className={styles.section} aria-labelledby="live-heading">
           <div className={styles.sectionHeader}>
             <h2 id="live-heading" className={styles.sectionTitle}>
-              Live-näkymä
+              Live View
             </h2>
             <span className={styles.sectionHint}>
-              Kiosk-reititys: <code>{liveHref}</code> · {effectiveCycleSeconds} s sykli
+              Kiosk route: <code>{liveHref}</code> · {effectiveCycleSeconds} s cycle
             </span>
           </div>
 
           <div className={styles.sectionGroup}>
             <div
               className={styles.liveGenerator}
-              aria-label="Live-näkymän URL-generaattori"
+              aria-label="Live view URL generator"
             >
               <BorderControlField
                 id="live-border-input"
@@ -184,7 +184,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   className={styles.generatorLabel}
                 >
                   <span>
-                    Syklin pituus (<code>cycle</code>)
+                    Cycle duration (<code>cycle</code>)
                   </span>
                   <span className={styles.generatorRange}>
                     {MIN_LIVE_CYCLE_SECONDS}–{MAX_LIVE_CYCLE_SECONDS} s
@@ -230,25 +230,25 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             <div className={styles.liveCard}>
               <Link href={liveHref} className={styles.liveLink}>
                 <div className={styles.liveMeta}>
-                  <span className={styles.liveBadge}>Animoitu Kiosk-näkymä</span>
+                  <span className={styles.liveBadge}>Animated Kiosk View</span>
                   <span className={styles.routeTag}>{liveHref}</span>
                 </div>
                 <div className={styles.liveTitle}>
-                  Kuluva viikko, päivän nosto ja seuraava viikko
+                  Current week, today&apos;s spotlight, and next week
                 </div>
                 <p className={styles.liveDesc}>
-                  Korostaa kuluvan päivän, kierrättää viikon muut päivät
-                  lisätietoineen ja siirtyy seuraavaan viikkoon{" "}
-                  {effectiveCycleSeconds} sekunnin välein.
+                  Highlights today, cycles through the rest of the week with
+                  extra details, and transitions to next week every{" "}
+                  {effectiveCycleSeconds} seconds.
                 </p>
               </Link>
               <button
                 type="button"
                 className={styles.liveCopyBtn}
                 onClick={() => handleCopy(liveHref)}
-                aria-label={`Kopioi osoite ${liveHref}`}
+                aria-label={`Copy URL ${liveHref}`}
               >
-                {copiedPath === liveHref ? "Kopioitu!" : "Kopioi Kiosk-URL"}
+                {copiedPath === liveHref ? "Copied!" : "Copy Kiosk URL"}
               </button>
             </div>
           </div>
@@ -257,10 +257,10 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
         <section className={styles.section} aria-labelledby="weeks-heading">
           <div className={styles.sectionHeader}>
             <h2 id="weeks-heading" className={styles.sectionTitle}>
-              Viikkonäkymät
+              Week Views
             </h2>
             <span className={styles.sectionHint}>
-              Kiosk-reititys:{" "}
+              Kiosk route:{" "}
               <code>{buildOffsetKioskUrl("/viikko", 0, effectiveWeekBorderPx)}</code>
               ,{" "}
               <code>{buildOffsetKioskUrl("/viikko", 1, effectiveWeekBorderPx)}</code>
@@ -271,7 +271,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
           <div className={styles.sectionGroup}>
             <div
               className={`${styles.liveGenerator} ${styles.liveGeneratorSingle}`}
-              aria-label="Viikkonäkymien reunusasetus"
+              aria-label="Week views border setting"
             >
               <BorderControlField
                 id="week-border-input"
@@ -293,10 +293,10 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                 );
                 const label =
                   offset === 0
-                    ? "Kuluva viikko"
+                    ? "Current week"
                     : offset === 1
-                      ? "Seuraava viikko"
-                      : `+${offset} viikkoa`;
+                      ? "Next week"
+                      : `+${offset} weeks`;
 
                 return (
                   <div key={href} className={styles.navCard}>
@@ -311,7 +311,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                         </span>
                         <span className={styles.routeTag}>{href}</span>
                       </div>
-                      <div className={styles.cardTitle}>Viikko {week}</div>
+                      <div className={styles.cardTitle}>Week {week}</div>
                       <div className={`${styles.cardSub} tabular-nums`}>
                         {range}
                       </div>
@@ -320,9 +320,9 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                       type="button"
                       className={styles.copyBtn}
                       onClick={() => handleCopy(href)}
-                      aria-label={`Kopioi osoite ${href}`}
+                      aria-label={`Copy URL ${href}`}
                     >
-                      {copiedPath === href ? "Kopioitu!" : "Kopioi Kiosk-URL"}
+                      {copiedPath === href ? "Copied!" : "Copy Kiosk URL"}
                     </button>
                   </div>
                 );
@@ -334,10 +334,10 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
         <section className={styles.section} aria-labelledby="months-heading">
           <div className={styles.sectionHeader}>
             <h2 id="months-heading" className={styles.sectionTitle}>
-              Kuukausinäkymät
+              Month Views
             </h2>
             <span className={styles.sectionHint}>
-              Kiosk-reititys:{" "}
+              Kiosk route:{" "}
               <code>{buildOffsetKioskUrl("/kuukausi", 0, effectiveMonthBorderPx)}</code>
               ,{" "}
               <code>{buildOffsetKioskUrl("/kuukausi", 1, effectiveMonthBorderPx)}</code>
@@ -348,7 +348,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
           <div className={styles.sectionGroup}>
             <div
               className={`${styles.liveGenerator} ${styles.liveGeneratorSingle}`}
-              aria-label="Kuukausinäkymien reunusasetus"
+              aria-label="Month views border setting"
             >
               <BorderControlField
                 id="month-border-input"
@@ -364,7 +364,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   nowParts.dateKey,
                   offset
                 );
-                const monthName = getMonthNameNominative(month);
+                const monthName = getEnglishMonthName(month);
                 const href = buildOffsetKioskUrl(
                   "/kuukausi",
                   offset,
@@ -372,10 +372,10 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                 );
                 const label =
                   offset === 0
-                    ? "Kuluva kuukausi"
+                    ? "Current month"
                     : offset === 1
-                      ? "Seuraava kuukausi"
-                      : `+${offset} kuukautta`;
+                      ? "Next month"
+                      : `+${offset} months`;
 
                 return (
                   <div key={href} className={styles.navCard}>
@@ -399,9 +399,9 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                       type="button"
                       className={styles.copyBtn}
                       onClick={() => handleCopy(href)}
-                      aria-label={`Kopioi osoite ${href}`}
+                      aria-label={`Copy URL ${href}`}
                     >
-                      {copiedPath === href ? "Kopioitu!" : "Kopioi Kiosk-URL"}
+                      {copiedPath === href ? "Copied!" : "Copy Kiosk URL"}
                     </button>
                   </div>
                 );
@@ -416,16 +416,16 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
         >
           <div className={styles.sectionHeader}>
             <h2 id="today-heading" className={styles.sectionTitle}>
-              Tänään kalenterissa
+              Today on the Calendar
             </h2>
             <span className={styles.sectionHint}>
-              Välimuisti (15 min) · {payload.events.length} tulevaa tapahtumaa
+              Cache (15 min) · {payload.events.length} upcoming events
             </span>
           </div>
 
           {todayEvents.length === 0 ? (
             <p className={styles.noEventsToday}>
-              Tälle päivälle ei ole merkitty kalenteritapahtumia.
+              No calendar events scheduled for today.
             </p>
           ) : (
             <ul className={styles.todayList}>
@@ -433,7 +433,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                 <li key={ev.id} className={styles.todayItem}>
                   <span className={`${styles.todayTime} tabular-nums`}>
                     {ev.allDay
-                      ? "Koko päivä"
+                      ? "All day"
                       : ev.endTimeLabel
                         ? `${ev.startTimeLabel}–${ev.endTimeLabel}`
                         : ev.startTimeLabel}
@@ -465,7 +465,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
           </div>
           <div className={styles.footerLinks}>
             <span className={styles.footerContactLabel}>
-              Vian sattuessa yhteystiedot:
+              In case of issues, contact:
             </span>
             <a href="mailto:hello@ktd.one" className={styles.footerLink}>
               hello@ktd.one

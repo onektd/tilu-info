@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
   type CSSProperties,
+  type ReactNode,
 } from "react";
 import type {
   CalendarEvent,
@@ -16,7 +17,9 @@ import type {
 import {
   addDaysToDateKey,
   formatFinnishShortDate,
+  formatPeriodLabelEn,
   formatWeekRangeLabel,
+  getEnglishWeekdayFullName,
   getEventsForDateKey,
   getIsoWeekInfo,
   getPeriodLabelForRange,
@@ -26,6 +29,7 @@ import {
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
 import { AutoScrollList } from "./AutoScrollList";
+import { BilingualText } from "./BilingualText";
 import { DisplayHeader } from "./DisplayHeader";
 import styles from "./LiveWeekBoard.module.css";
 
@@ -38,18 +42,19 @@ const BASE_OVERVIEW_END_MS = 3500;
 const BASE_OTHER_DAYS_END_MS = 22500;
 const BASE_NEXT_WEEK_AT_MS = 23200;
 
-const CATEGORY_LABELS: Record<EventCategory, string> = {
-  exam: "Koe / Arviointi",
-  abi: "Abit",
-  holiday: "Loma / Vapaa",
-  event: "Tapahtuma",
-  general: "Yleinen",
+const CATEGORY_LABELS: Record<EventCategory, { fi: string; en: string }> = {
+  exam: { fi: "Koe / Arviointi", en: "Exam" },
+  abi: { fi: "Abit", en: "Seniors" },
+  holiday: { fi: "Loma / Vapaa", en: "Holiday" },
+  event: { fi: "Tapahtuma", en: "Event" },
+  general: { fi: "Yleinen", en: "General" },
 };
 
 interface DayViewModel {
   idx: number;
   dateKey: string;
-  name: string;
+  fiName: string;
+  enName: string;
   shortDate: string;
   isToday: boolean;
   isPast: boolean;
@@ -101,8 +106,8 @@ function getTimelineState(
   return { isNextWeek: true, focusedOtherIdx: null };
 }
 
-function formatEventTimeRange(ev: CalendarEvent): string {
-  if (ev.allDay) return "Koko päivä";
+function formatEventTimeRange(ev: CalendarEvent): ReactNode {
+  if (ev.allDay) return <BilingualText fi="Koko päivä" en="All day" />;
   if (ev.startTimeLabel && ev.endTimeLabel) {
     return `${ev.startTimeLabel}–${ev.endTimeLabel}`;
   }
@@ -189,7 +194,8 @@ function buildWeekViewModel(
     return {
       idx,
       dateKey,
-      name: getWeekdayFullName(idx),
+      fiName: getWeekdayFullName(idx),
+      enName: getEnglishWeekdayFullName(idx),
       shortDate: formatFinnishShortDate(dateKey),
       isToday: dateKey === nowDateKey,
       isPast: dateKey < nowDateKey,
@@ -512,15 +518,20 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
       : null;
 
   const activeWeek = timeline.isNextWeek ? nextWeek : currentWeek;
-  const headerBadge = timeline.isNextWeek
-    ? isDemo
-      ? "Demo · Seuraava viikko"
-      : "Seuraava viikko"
-    : focusedOtherDay
-    ? `${focusedOtherDay.name} tarkemmin`
-    : isDemo
-    ? "Demo-tila"
-    : null;
+  const headerBadge: ReactNode = timeline.isNextWeek ? (
+    isDemo ? (
+      <BilingualText fi="Demo · Seuraava viikko" en="Demo · Next week" />
+    ) : (
+      <BilingualText fi="Seuraava viikko" en="Next week" />
+    )
+  ) : focusedOtherDay ? (
+    <BilingualText
+      fi={`${focusedOtherDay.fiName} tarkemmin`}
+      en={`${focusedOtherDay.enName} in detail`}
+    />
+  ) : isDemo ? (
+    <BilingualText fi="Demo-tila" en="Demo mode" />
+  ) : null;
 
   const renderWeekLayer = (weekModel: WeekViewModel, isActiveLayer: boolean) => {
     const hasFocusedOther = isActiveLayer && focusedOtherDay !== null;
@@ -532,7 +543,7 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
           isActiveLayer ? styles.weekLayerActive : styles.weekLayerInactive,
         ].join(" ")}
         aria-hidden={!isActiveLayer}
-        aria-label={`Viikon ${weekModel.week} tapahtumat`}
+        aria-label={`Viikon ${weekModel.week} tapahtumat / Week ${weekModel.week} events`}
       >
         {weekModel.days.map((day) => {
           const isFocusedOther =
@@ -566,15 +577,21 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
             >
               <header className={styles.dayHeader}>
                 <div className={styles.dayTitleGroup}>
-                  <span className={styles.dayName}>{day.name}</span>
+                  <span className={styles.dayName}>
+                    <BilingualText fi={day.fiName} en={day.enName} />
+                  </span>
                   <span className={`${styles.dayDate} tabular-nums`}>
                     {day.shortDate}
                   </span>
                 </div>
                 {day.isToday ? (
-                  <span className={styles.todayPill}>Tänään</span>
+                  <span className={styles.todayPill}>
+                    <BilingualText fi="Tänään" en="Today" />
+                  </span>
                 ) : isFocusedOther ? (
-                  <span className={styles.focusPill}>Nosto</span>
+                  <span className={styles.focusPill}>
+                    <BilingualText fi="Nosto" en="Spotlight" />
+                  </span>
                 ) : null}
               </header>
 
@@ -587,9 +604,17 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
               >
                 {day.events.length === 0 ? (
                   <div className={styles.emptyDay}>
-                    {day.isToday
-                      ? "Ei merkittyjä tapahtumia tänään"
-                      : "Ei merkittyjä tapahtumia"}
+                    {day.isToday ? (
+                      <BilingualText
+                        fi="Ei merkittyjä tapahtumia tänään"
+                        en="No scheduled events today"
+                      />
+                    ) : (
+                      <BilingualText
+                        fi="Ei merkittyjä tapahtumia"
+                        en="No scheduled events"
+                      />
+                    )}
                   </div>
                 ) : (
                   day.events.map((ev) => {
@@ -652,19 +677,31 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
                                 className={styles.categoryBadge}
                                 data-category={ev.category}
                               >
-                                {CATEGORY_LABELS[ev.category]}
+                                <BilingualText
+                                  fi={CATEGORY_LABELS[ev.category].fi}
+                                  en={CATEGORY_LABELS[ev.category].en}
+                                />
                               </span>
                               {liveStatus === "ongoing" ? (
                                 <span className={styles.statusOngoing}>
-                                  Käynnissä nyt
+                                  <BilingualText
+                                    fi="Käynnissä nyt"
+                                    en="Happening now"
+                                  />
                                 </span>
                               ) : liveStatus === "upcoming" ? (
                                 <span className={styles.statusUpcoming}>
-                                  Seuraavaksi
+                                  <BilingualText
+                                    fi="Seuraavaksi"
+                                    en="Up next"
+                                  />
                                 </span>
                               ) : liveStatus === "ended" ? (
                                 <span className={styles.statusEnded}>
-                                  Päättynyt
+                                  <BilingualText
+                                    fi="Päättynyt"
+                                    en="Ended"
+                                  />
                                 </span>
                               ) : null}
                             </div>
@@ -692,9 +729,21 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
   return (
     <main className={styles.viewport} style={viewportStyle}>
       <DisplayHeader
-        title={`Viikko ${activeWeek.week}`}
+        title={
+          <BilingualText
+            fi={`Viikko ${activeWeek.week}`}
+            en={`Week ${activeWeek.week}`}
+          />
+        }
         subtitle={activeWeek.rangeLabel}
-        periodLabel={activeWeek.periodLabel}
+        periodLabel={
+          activeWeek.periodLabel ? (
+            <BilingualText
+              fi={activeWeek.periodLabel}
+              en={formatPeriodLabelEn(activeWeek.periodLabel)}
+            />
+          ) : null
+        }
         badgeText={headerBadge}
         nowParts={nowParts}
         usedFallbackCache={effectivePayload.usedFallbackCache}
