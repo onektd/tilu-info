@@ -238,11 +238,7 @@ export function KansliaBoard({ kanslia, calendar }: KansliaBoardProps) {
                   <span className={styles.scheduleTitle}>
                     <BilingualText fi="Normaalit viikot" en="Regular weeks" />
                   </span>
-                  {!status.isExamWeek ? (
-                    <span className={styles.activeTag}>
-                      <BilingualText fi="Voimassa" en="Active" />
-                    </span>
-                  ) : null}
+          
                 </div>
                 <div className={`${styles.scheduleTime} tabular-nums`}>
                   <span className={styles.scheduleDays}>
@@ -264,11 +260,7 @@ export function KansliaBoard({ kanslia, calendar }: KansliaBoardProps) {
                   <span className={styles.scheduleTitle}>
                     <BilingualText fi="Päättöviikot" en="Exam weeks" />
                   </span>
-                  {status.isExamWeek ? (
-                    <span className={styles.activeTag}>
-                      <BilingualText fi="Voimassa" en="Active" />
-                    </span>
-                  ) : null}
+                  
                 </div>
                 <div className={`${styles.scheduleTime} tabular-nums`}>
                   <span className={styles.scheduleDays}>
