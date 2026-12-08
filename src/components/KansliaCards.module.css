@@ -182,7 +182,7 @@
 }
 
 .staffCard.surface_kiosk {
-  --p1: var(--s-2);
+  --p1: var(--s-4);
   --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));
   gap: var(--s-3);
 }
@@ -294,6 +294,10 @@
   min-width: 0;
   flex: 1 1 auto;
   text-decoration: none;
+}
+
+.surface_kiosk .emailLinkWrap {
+  gap: var(--s-4);
 }
 
 .contactLabel {
