@@ -14,6 +14,7 @@ import {
   formatDateKey,
   getHelsinkiParts,
 } from "./date-utils";
+import { extractClassroomLocation } from "./classroom-parser";
 
 const LOOKBACK_DAYS = 14;
 const LOOKAHEAD_DAYS = 365;
@@ -169,9 +170,12 @@ function normalizeInstance(
     }
   }
 
-  const location = locationRaw.trim() || null;
   const descriptionSnippet = cleanDescriptionToSnippet(descriptionRaw);
   const descriptionFull = cleanDescriptionFull(descriptionRaw);
+  const location =
+    extractClassroomLocation(descriptionFull ?? descriptionRaw) ||
+    locationRaw.trim() ||
+    null;
   const category = categorizeEvent(title, descriptionSnippet);
 
   return {
