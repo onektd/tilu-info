@@ -48,7 +48,8 @@ Always use CSS variables from `globals.css` rather than hardcoded hex values:
 
 ## 4. Component Inventory
 - `StudentShell` (`src/components/StudentShell.tsx`): Shared mobile-first + desktop (`max-width: 1360px`) layout with `TiluLogo`, single-line squircle nav tabs (`Kalenteri`, `Henkilökunta`), and footer (`KtdLogo`, `hello@ktd.one`, `tikkurilanlukio@vantaa.fi`, subtle `/kiosk` link).
-- `StudentCalendarPage` (`src/components/StudentCalendarPage.tsx`): Interactive week calendar (`MIN_WEEK_OFFSET = -1`), event cards opening `EventDetailModal`, and `SubscribeModal`.
+- `StudentCalendarPage` (`src/components/StudentCalendarPage.tsx`): Interactive week calendar (`MIN_WEEK_OFFSET = -1`), clickable week-spanning banner strip for 3+ day all-day events, event cards opening `EventDetailModal`, and `SubscribeModal`.
+- `WeekBoard` & `LiveWeekBoard` (`src/components/WeekBoard.tsx`, `src/components/LiveWeekBoard.tsx`): Kiosk week views hoisting 3+ day all-day events into a compact `--radius-md` squircle **Week Banner Strip** (with `8px` squircle date pills) above the day columns.
 - `EventDetailModal` (`src/components/EventDetailModal.tsx`): Portal-rendered squircle modal displaying full event title, date/time, category, location, and untruncated multi-line description.
 - `SubscribeModal` (`src/components/SubscribeModal.tsx`): 1-tap `webcal://`, Google Calendar, and Copy ICS link modal.
 - `StaffDirectoryPage` (`src/components/StaffDirectoryPage.tsx`): Live kanslia open/closed status, normal & exam week hours, and staff contact cards with `mailto:`, `tel:`, and 1-tap `Kopioi`.

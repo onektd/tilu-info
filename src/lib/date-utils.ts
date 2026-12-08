@@ -429,18 +429,77 @@ export function getEventsForDateKey(events: CalendarEvent[], dateKey: string): C
     });
 }
 
+export interface WeekEventPartition {
+  spanningEvents: CalendarEvent[];
+  getDayEvents: (dateKey: string) => CalendarEvent[];
+}
+
 /**
- * Returns true if Saturday or Sunday of the week starting at `mondayKey` has any events.
+ * Partitions events for a displayed week [mondayKey, mondayKey + dayCount - 1]:
+ * all-day events overlapping at least `minSpanDays` (default 3) days in the
+ * visible week are hoisted into `spanningEvents`, while remaining events stay
+ * in their respective day columns via `getDayEvents`.
+ */
+export function partitionWeekEvents(
+  events: CalendarEvent[],
+  mondayKey: string,
+  dayCount: number,
+  minSpanDays = 3
+): WeekEventPartition {
+  const weekEndKey = addDaysToDateKey(mondayKey, dayCount - 1);
+  const dayKeys = Array.from({ length: dayCount }, (_, idx) =>
+    addDaysToDateKey(mondayKey, idx)
+  );
+
+  const spanningIds = new Set<string>();
+  const spanningEvents: CalendarEvent[] = [];
+
+  for (const ev of events) {
+    if (!ev.allDay) continue;
+    if (ev.startDateKey > weekEndKey || ev.endDateKey < mondayKey) continue;
+
+    let overlapDays = 0;
+    for (const dk of dayKeys) {
+      if (ev.startDateKey <= dk && ev.endDateKey >= dk) {
+        overlapDays += 1;
+      }
+    }
+
+    if (overlapDays >= minSpanDays) {
+      spanningIds.add(ev.id);
+      spanningEvents.push(ev);
+    }
+  }
+
+  spanningEvents.sort((a, b) => {
+    if (a.startDateKey !== b.startDateKey) {
+      return a.startDateKey.localeCompare(b.startDateKey);
+    }
+    return a.title.localeCompare(b.title, "fi");
+  });
+
+  return {
+    spanningEvents,
+    getDayEvents: (dateKey: string) =>
+      getEventsForDateKey(events, dateKey).filter((ev) => !spanningIds.has(ev.id)),
+  };
+}
+
+/**
+ * Returns true if Saturday or Sunday of the week starting at `mondayKey` has any
+ * dedicated events (excluding week-spanning all-day banner events).
  */
 export function hasWeekendEventsInWeek(
   events: CalendarEvent[],
   mondayKey: string
 ): boolean {
+  const { spanningEvents } = partitionWeekEvents(events, mondayKey, 5);
+  const spanningIds = new Set(spanningEvents.map((ev) => ev.id));
   const saturdayKey = addDaysToDateKey(mondayKey, 5);
   const sundayKey = addDaysToDateKey(mondayKey, 6);
   return (
-    getEventsForDateKey(events, saturdayKey).length > 0 ||
-    getEventsForDateKey(events, sundayKey).length > 0
+    getEventsForDateKey(events, saturdayKey).some((ev) => !spanningIds.has(ev.id)) ||
+    getEventsForDateKey(events, sundayKey).some((ev) => !spanningIds.has(ev.id))
   );
 }
 

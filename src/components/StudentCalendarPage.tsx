@@ -4,16 +4,17 @@ import { useEffect, useState, type CSSProperties } from "react";
 import type { CalendarEvent, CalendarPayload, EventCategory } from "@/lib/calendar-types";
 import {
   addDaysToDateKey,
+  formatDateRangeLabel,
   formatFinnishShortDate,
   formatWeekRangeLabel,
   getEventDayTimeInfo,
-  getEventsForDateKey,
   getHelsinkiParts,
   getIsoWeekInfo,
   getPeriodLabelForRange,
   getWeekdayFullName,
   getWeekStartDateKey,
   hasWeekendEventsInWeek,
+  partitionWeekEvents,
 } from "@/lib/date-utils";
 import { EventDetailModal } from "./EventDetailModal";
 import { StudentShell } from "./StudentShell";
@@ -118,6 +119,12 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isSubscribeOpen, selectedEvent]);
 
+  const { spanningEvents, getDayEvents } = partitionWeekEvents(
+    payload.events,
+    mondayKey,
+    dayCount
+  );
+
   const days = Array.from({ length: dayCount }, (_, idx) => {
     const dateKey = addDaysToDateKey(mondayKey, idx);
     return {
@@ -126,7 +133,7 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
       shortDate: formatFinnishShortDate(dateKey),
       isToday: dateKey === todayKey,
       isPast: dateKey < todayKey,
-      events: getEventsForDateKey(payload.events, dateKey),
+      events: getDayEvents(dateKey),
     };
   });
 
@@ -184,6 +191,44 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
           </button>
         </div>
       </section>
+
+      {spanningEvents.length > 0 ? (
+        <section
+          key={`banners-${mondayKey}`}
+          className={styles.weekBanners}
+          aria-label="Koko viikon tapahtumat"
+        >
+          {spanningEvents.map((event) => {
+            const coversFullWeek =
+              event.startDateKey <= mondayKey && event.endDateKey >= weekEndKey;
+            const dateRange = formatDateRangeLabel(
+              event.startDateKey,
+              event.endDateKey
+            );
+            return (
+              <button
+                key={event.id}
+                type="button"
+                className={`${styles.weekBannerBtn} ${styles[`cat_${event.category}`]}`}
+                onClick={() =>
+                  setSelectedEvent({ event, dateKey: event.startDateKey })
+                }
+              >
+                <span className={`${styles.bannerDatePill} tabular-nums`}>
+                  {coversFullWeek ? `Koko viikko · ${dateRange}` : dateRange}
+                </span>
+                <span className={styles.bannerTitle}>{event.title}</span>
+                {event.location ? (
+                  <span className={styles.bannerLocation}>{event.location}</span>
+                ) : null}
+                <span className={styles.eventChevron} aria-hidden="true">
+                  ›
+                </span>
+              </button>
+            );
+          })}
+        </section>
+      ) : null}
 
       <section
         key={mondayKey}

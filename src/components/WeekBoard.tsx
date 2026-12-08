@@ -4,17 +4,18 @@ import type { CSSProperties, ReactNode } from "react";
 import type { CalendarPayload } from "@/lib/calendar-types";
 import {
   addDaysToDateKey,
+  formatDateRangeLabel,
   formatFinnishShortDate,
   formatPeriodLabelEn,
   formatWeekRangeLabel,
   getEnglishWeekdayFullName,
   getEventDayTimeInfo,
-  getEventsForDateKey,
   getIsoWeekInfo,
   getPeriodLabelForRange,
   getWeekdayFullName,
   getWeekStartDateKey,
   hasWeekendEventsInWeek,
+  partitionWeekEvents,
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
 import { AutoScrollList } from "./AutoScrollList";
@@ -55,6 +56,12 @@ export function WeekBoard({ payload }: WeekBoardProps) {
     weekEndKey
   );
 
+  const { spanningEvents, getDayEvents } = partitionWeekEvents(
+    payload.events,
+    mondayKey,
+    dayCount
+  );
+
   const days = Array.from({ length: dayCount }, (_, idx) => {
     const dateKey = addDaysToDateKey(mondayKey, idx);
     return {
@@ -66,7 +73,7 @@ export function WeekBoard({ payload }: WeekBoardProps) {
       isToday: dateKey === nowParts.dateKey,
       isPast: dateKey < nowParts.dateKey,
       isWeekend: idx >= 5,
-      events: getEventsForDateKey(payload.events, dateKey),
+      events: getDayEvents(dateKey),
     };
   });
 
@@ -90,12 +97,48 @@ export function WeekBoard({ payload }: WeekBoardProps) {
       nowParts={nowParts}
       usedFallbackCache={payload.usedFallbackCache}
     >
+      <div className={styles.boardWrap}>
+        {spanningEvents.length > 0 ? (
+          <div
+            className={styles.weekBanners}
+            aria-label="Koko viikon tapahtumat / Week-spanning events"
+          >
+            {spanningEvents.map((ev) => {
+              const coversFullWeek =
+                ev.startDateKey <= mondayKey && ev.endDateKey >= weekEndKey;
+              const dateRange = formatDateRangeLabel(ev.startDateKey, ev.endDateKey);
+              return (
+                <div
+                  key={ev.id}
+                  className={styles.weekBannerItem}
+                  data-category={ev.category}
+                >
+                  <span className={`${styles.bannerDatePill} tabular-nums`}>
+                    {coversFullWeek ? (
+                      <>
+                        <BilingualText fi="Koko viikko" en="All week" />
+                        {" · "}
+                        {dateRange}
+                      </>
+                    ) : (
+                      dateRange
+                    )}
+                  </span>
+                  <span className={styles.bannerTitle}>{ev.title}</span>
+                  {ev.location ? (
+                    <span className={styles.bannerLocation}>{ev.location}</span>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
 
-      <section
-        className={styles.grid}
-        style={gridStyle}
-        aria-label={`Viikon ${week} tapahtumat / Week ${week} events`}
-      >
+        <section
+          className={styles.grid}
+          style={gridStyle}
+          aria-label={`Viikon ${week} tapahtumat / Week ${week} events`}
+        >
         {days.map((day) => (
           <article
             key={day.dateKey}
@@ -178,6 +221,7 @@ export function WeekBoard({ payload }: WeekBoardProps) {
           </article>
         ))}
       </section>
+      </div>
     </KioskFrame>
   );
 }

@@ -340,3 +340,55 @@ test("parseIcsTextToPayload produces deterministic UTC startIso/endIso for all-d
     timeLabel: "→14:00",
   });
 });
+
+test("partitionWeekEvents hoists 3+ day all-day events and keeps short/timed events in day columns", async () => {
+  const { partitionWeekEvents } = await import("../date-utils");
+
+  const sampleIcs = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "BEGIN:VEVENT",
+    "UID:whole-week",
+    "DTSTART;VALUE=DATE:20270111",
+    "DTEND;VALUE=DATE:20270118",
+    "SUMMARY:Korkeakoulujen kevään 1. yhteishaku",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:two-day",
+    "DTSTART;VALUE=DATE:20270112",
+    "DTEND;VALUE=DATE:20270114",
+    "SUMMARY:Lyhyt teemapäivä",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:timed-mon",
+    "DTSTART:20270111T111500Z",
+    "DTEND:20270111T121500Z",
+    "SUMMARY:OPKH-kokous",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  const payload = parseIcsTextToPayload(
+    sampleIcs,
+    new Date("2027-01-11T08:00:00Z")
+  );
+
+  const partition = partitionWeekEvents(payload.events, "2027-01-11", 7);
+  assert.equal(partition.spanningEvents.length, 1);
+  assert.equal(
+    partition.spanningEvents[0].title,
+    "Korkeakoulujen kevään 1. yhteishaku"
+  );
+
+  const monTitles = partition.getDayEvents("2027-01-11").map((e) => e.title);
+  assert.deepEqual(monTitles, ["OPKH-kokous"]);
+
+  const tueTitles = partition.getDayEvents("2027-01-12").map((e) => e.title);
+  assert.deepEqual(tueTitles, ["Lyhyt teemapäivä"]);
+
+  const thuTitles = partition.getDayEvents("2027-01-14").map((e) => e.title);
+  assert.deepEqual(thuTitles, []);
+
+  const { hasWeekendEventsInWeek } = await import("../date-utils");
+  assert.equal(hasWeekendEventsInWeek(payload.events, "2027-01-11"), false);
+});

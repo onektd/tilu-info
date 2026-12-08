@@ -21,13 +21,13 @@ import {
   formatWeekRangeLabel,
   getEnglishWeekdayFullName,
   getEventDayTimeInfo,
-  getEventsForDateKey,
   getIsoWeekInfo,
   getPeriodLabelForRange,
   getWeekdayFullName,
   getWeekdayIndexMondayFirst,
   getWeekStartDateKey,
   hasWeekendEventsInWeek,
+  partitionWeekEvents,
   type HelsinkiParts,
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
@@ -67,12 +67,14 @@ interface DayViewModel {
 
 interface WeekViewModel {
   mondayKey: string;
+  weekEndKey: string;
   week: number;
   isoYear: number;
   hasWeekendEvents: boolean;
   dayCount: number;
   rangeLabel: string;
   periodLabel: string | null;
+  spanningEvents: CalendarEvent[];
   days: DayViewModel[];
 }
 
@@ -186,6 +188,12 @@ function buildWeekViewModel(
     weekEndKey
   );
 
+  const { spanningEvents, getDayEvents } = partitionWeekEvents(
+    payload.events,
+    mondayKey,
+    dayCount
+  );
+
   const allDays: DayViewModel[] = Array.from({ length: dayCount }, (_, idx) => {
     const dateKey = addDaysToDateKey(mondayKey, idx);
     return {
@@ -197,7 +205,7 @@ function buildWeekViewModel(
       isToday: dateKey === nowDateKey,
       isPast: dateKey < nowDateKey,
       isWeekend: idx >= 5,
-      events: getEventsForDateKey(payload.events, dateKey),
+      events: getDayEvents(dateKey),
     };
   });
 
@@ -210,12 +218,14 @@ function buildWeekViewModel(
 
   return {
     mondayKey,
+    weekEndKey,
     week,
     isoYear,
     hasWeekendEvents,
     dayCount,
     rangeLabel,
     periodLabel,
+    spanningEvents,
     days,
   };
 }
@@ -549,6 +559,44 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
         aria-hidden={!isActiveLayer}
         aria-label={`Viikon ${weekModel.week} tapahtumat / Week ${weekModel.week} events`}
       >
+        {weekModel.spanningEvents.length > 0 ? (
+          <div
+            className={styles.weekBanners}
+            aria-label="Koko viikon tapahtumat / Week-spanning events"
+          >
+            {weekModel.spanningEvents.map((ev) => {
+              const coversFullWeek =
+                ev.startDateKey <= weekModel.mondayKey &&
+                ev.endDateKey >= weekModel.weekEndKey;
+              const dateRange = formatDateRangeLabel(ev.startDateKey, ev.endDateKey);
+              return (
+                <div
+                  key={ev.id}
+                  className={styles.weekBannerItem}
+                  data-category={ev.category}
+                >
+                  <span className={`${styles.bannerDatePill} tabular-nums`}>
+                    {coversFullWeek ? (
+                      <>
+                        <BilingualText fi="Koko viikko" en="All week" />
+                        {" · "}
+                        {dateRange}
+                      </>
+                    ) : (
+                      dateRange
+                    )}
+                  </span>
+                  <span className={styles.bannerTitle}>{ev.title}</span>
+                  {ev.location ? (
+                    <span className={styles.bannerLocation}>{ev.location}</span>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+
+        <div className={styles.daysRow}>
         {weekModel.days.map((day) => {
           const isFocusedOther =
             isActiveLayer &&
@@ -731,6 +779,7 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
             </article>
           );
         })}
+        </div>
       </section>
     );
   };
