@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./public/tilu-logo.png" alt="Tikkurilan lukio" width="320" />
+  <img src="./public/favify-icons/assets/favicon.svg" alt="Tikkurilan lukio" width="120" />
 </p>
 
 <h1 align="center">Tilu Info — Tikkurilan lukion infonäytöt ja kalenteri</h1>

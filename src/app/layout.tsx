@@ -20,9 +20,32 @@ export const metadata: Metadata = {
   title: "Tikkurilan lukio — Tilu Info",
   description:
     "Bilingual (FI/EN) info display and academic year calendar for Tikkurilan lukio kiosk screens and students.",
+  manifest: "/favify-icons/assets/site.webmanifest",
+  appleWebApp: {
+    title: "Tilu Info",
+  },
   icons: {
-    icon: "https://ktd.one/assets/favicon.ico",
-    shortcut: "https://ktd.one/assets/favicon.ico",
+    icon: [
+      { url: "/favify-icons/assets/favicon.ico", sizes: "48x48" },
+      { url: "/favify-icons/assets/favicon.svg", type: "image/svg+xml" },
+      {
+        url: "/favify-icons/assets/favicon-32x32.png",
+        sizes: "32x32",
+        type: "image/png",
+      },
+      {
+        url: "/favify-icons/assets/favicon-16x16.png",
+        sizes: "16x16",
+        type: "image/png",
+      },
+    ],
+    apple: [
+      {
+        url: "/favify-icons/assets/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
   },
   robots: {
     index: false,

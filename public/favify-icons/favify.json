@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "sourceFileName": "tilu-logo.png",
+  "sourceKind": "raster",
+  "sourceWidth": 1024,
+  "sourceHeight": 436,
+  "iconConfig": {
+    "offsetX": 55,
+    "offsetY": 0,
+    "scale": 2,
+    "rotation": 0,
+    "flipX": false,
+    "flipY": false,
+    "shapePreset": "squircle",
+    "cornerRadius": 24,
+    "bgType": "solid",
+    "bgColor": "#ffffff",
+    "gradientStart": "#6366f1",
+    "gradientEnd": "#4338ca",
+    "gradientAngle": 135,
+    "borderType": "solid",
+    "borderWidth": 2.5,
+    "borderColor": "#ffffff",
+    "borderOpacity": 0.25,
+    "tintMode": "original",
+    "tintColor": "#ffffff",
+    "shadowMode": "none",
+    "shadowOpacity": 0.35,
+    "shadowBlur": 8,
+    "shadowOffsetY": 3,
+    "shadowColor": "#000000"
+  },
+  "manifestConfig": {
+    "name": "Tilu Info",
+    "shortName": "Tilu Info",
+    "description": "Adaptive Kiosk Display System",
+    "startUrl": "/",
+    "display": "standalone",
+    "themeColor": "#fa423a",
+    "backgroundColor": "#ffffff"
+  }
+}
