@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { KtdLogo } from "./KtdLogo";
 import { TiluLogo } from "./TiluLogo";
 import { BilingualText } from "./BilingualText";
+import { HomeQrBadge } from "./HomeQrBadge";
 import {
   formatFinnishShortDate,
   getEnglishWeekdayFullName,
@@ -18,6 +19,7 @@ interface DisplayHeaderProps {
   badgeText?: ReactNode;
   nowParts: HelsinkiParts;
   usedFallbackCache?: boolean;
+  showHomeQr?: boolean;
 }
 
 export function DisplayHeader({
@@ -27,6 +29,7 @@ export function DisplayHeader({
   badgeText,
   nowParts,
   usedFallbackCache = false,
+  showHomeQr = true,
 }: DisplayHeaderProps) {
   const weekdayIdx = getWeekdayIndexMondayFirst(nowParts.dateKey);
   const shortDate = formatFinnishShortDate(nowParts.dateKey);
@@ -79,6 +82,13 @@ export function DisplayHeader({
             {clockLabel}
           </div>
         </div>
+
+        {showHomeQr ? (
+          <>
+            <span className={styles.brandDivider} aria-hidden="true" />
+            <HomeQrBadge />
+          </>
+        ) : null}
 
         <span className={styles.brandDivider} aria-hidden="true" />
 

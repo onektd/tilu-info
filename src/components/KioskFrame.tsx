@@ -14,6 +14,7 @@ export interface KioskFrameProps {
   badgeText?: ReactNode;
   nowParts: HelsinkiParts;
   usedFallbackCache?: boolean;
+  showHomeQr?: boolean;
   /** Absolutely positioned extras (e.g. progress bar). */
   overlay?: ReactNode;
   children: ReactNode;
@@ -31,6 +32,7 @@ export function KioskFrame({
   badgeText,
   nowParts,
   usedFallbackCache = false,
+  showHomeQr = true,
   overlay,
   children,
 }: KioskFrameProps) {
@@ -50,6 +52,7 @@ export function KioskFrame({
         badgeText={badgeText}
         nowParts={nowParts}
         usedFallbackCache={usedFallbackCache}
+        showHomeQr={showHomeQr}
       />
       <div className={styles.body}>{children}</div>
       {overlay}

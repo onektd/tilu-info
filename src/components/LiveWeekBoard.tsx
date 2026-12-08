@@ -805,6 +805,7 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
       badgeText={headerBadge}
       nowParts={nowParts}
       usedFallbackCache={effectivePayload.usedFallbackCache}
+      showHomeQr
       overlay={
         <div className={styles.progressTrack} aria-hidden="true">
           <div ref={progressRef} className={styles.progressFill} />

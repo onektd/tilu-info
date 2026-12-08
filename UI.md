@@ -53,3 +53,4 @@ Always use CSS variables from `globals.css` rather than hardcoded hex values:
 - `EventDetailModal` (`src/components/EventDetailModal.tsx`): Portal-rendered squircle modal displaying full event title, date/time, category, location, and untruncated multi-line description.
 - `SubscribeModal` (`src/components/SubscribeModal.tsx`): 1-tap `webcal://`, Google Calendar, and Copy ICS link modal.
 - `StaffDirectoryPage` (`src/components/StaffDirectoryPage.tsx`): Live kanslia open/closed status, normal & exam week hours, and staff contact cards with `mailto:`, `tel:`, and 1-tap `Kopioi`.
+- `DisplayHeader` & `HomeQrBadge` (`src/components/DisplayHeader.tsx`, `src/components/HomeQrBadge.tsx`): Kiosk top bar across all kiosk views (`/live`, `/viikko`, `/kuukausi`, `/kanslia`) with the QR-only `--radius-sm` squircle badge (`showHomeQr`, default `true`) positioned between the clock and `ktd.one` brand badge, automatically picking up `window.location.origin` and linking to `/`.

@@ -101,6 +101,7 @@ export function MonthBoard({ payload }: MonthBoardProps) {
       badgeText={formatMonthOffsetBadge(offset)}
       nowParts={nowParts}
       usedFallbackCache={payload.usedFallbackCache}
+      showHomeQr
     >
 
       <section

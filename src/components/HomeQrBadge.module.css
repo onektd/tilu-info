@@ -1,0 +1,47 @@
+.qrCard {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(50px, 5.8dvh, 66px);
+  height: clamp(50px, 5.8dvh, 66px);
+  padding: 5px;
+  border-radius: var(--radius-sm);
+  corner-shape: squircle;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, transform 0.12s ease,
+    box-shadow 0.15s ease;
+}
+
+.qrCard:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.qrCard:active {
+  transform: scale(0.97);
+}
+
+.qrSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.qrPlaceholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+}
+
+@media (orientation: portrait) {
+  .qrCard {
+    width: clamp(56px, 4dvh, 70px);
+    height: clamp(56px, 4dvh, 70px);
+  }
+}

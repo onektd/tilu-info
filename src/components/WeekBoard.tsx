@@ -96,6 +96,7 @@ export function WeekBoard({ payload }: WeekBoardProps) {
       badgeText={formatOffsetBadge(offset)}
       nowParts={nowParts}
       usedFallbackCache={payload.usedFallbackCache}
+      showHomeQr
     >
       <div className={styles.boardWrap}>
         {spanningEvents.length > 0 ? (
