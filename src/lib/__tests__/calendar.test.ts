@@ -281,3 +281,62 @@ test("English date and period helpers format labels accurately", () => {
     "Period 3 · Period 4"
   );
 });
+
+test("parseIcsTextToPayload produces deterministic UTC startIso/endIso for all-day events and detects public holidays", async () => {
+  const {
+    formatDateRangeLabel,
+    getEventDayTimeInfo,
+    hasWeekendEventsInWeek,
+  } = await import("../date-utils");
+
+  assert.equal(categorizeEvent("Loppiainen", null), "holiday");
+  assert.equal(categorizeEvent("Vappu", null), "holiday");
+
+  const sampleIcs = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "BEGIN:VEVENT",
+    "UID:allday-det",
+    "DTSTART;VALUE=DATE:20261212",
+    "DTEND;VALUE=DATE:20261213",
+    "SUMMARY:Lauantaiturnaus",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:multiday-timed",
+    "DTSTART:20261211T160000Z",
+    "DTEND:20261213T120000Z",
+    "SUMMARY:Leirikoulu",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  const payload = parseIcsTextToPayload(
+    sampleIcs,
+    new Date("2026-12-07T10:00:00Z")
+  );
+  const sat = payload.events.find((e) => e.title === "Lauantaiturnaus");
+  assert.ok(sat);
+  assert.equal(sat.startIso, "2026-12-12T00:00:00.000Z");
+  assert.equal(sat.endIso, "2026-12-12T23:59:59.999Z");
+
+  assert.equal(hasWeekendEventsInWeek(payload.events, "2026-12-07"), true);
+  assert.equal(hasWeekendEventsInWeek(payload.events, "2026-12-14"), false);
+
+  assert.equal(formatDateRangeLabel("2026-12-11", "2026-12-11"), "11.12.2026");
+  assert.equal(formatDateRangeLabel("2026-12-09", "2026-12-11"), "9.–11.12.2026");
+
+  const camp = payload.events.find((e) => e.title === "Leirikoulu");
+  assert.ok(camp);
+  assert.deepEqual(getEventDayTimeInfo(camp, "2026-12-11"), {
+    isAllDayForDay: false,
+    timeLabel: "18:00→",
+  });
+  assert.deepEqual(getEventDayTimeInfo(camp, "2026-12-12"), {
+    isAllDayForDay: true,
+    timeLabel: "",
+  });
+  assert.deepEqual(getEventDayTimeInfo(camp, "2026-12-13"), {
+    isAllDayForDay: false,
+    timeLabel: "→14:00",
+  });
+});

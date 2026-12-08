@@ -381,12 +381,37 @@ export function isExamWeek(
   return false;
 }
 
+export function findSchoolHolidayForDate(
+  events: CalendarEvent[],
+  dateKey: string,
+): string | null {
+  const dayEvents = getEventsForDateKey(events, dateKey);
+  const holiday = dayEvents.find(
+    (ev) => ev.allDay && ev.category === "holiday",
+  );
+  return holiday ? holiday.title : null;
+}
+
 export function getKansliaOpenStatus(
   payload: KansliaPayload,
   nowParts: HelsinkiParts,
   examWeek: boolean,
+  events: CalendarEvent[] = [],
 ): KansliaOpenStatus {
   const activeSchedule = examWeek ? payload.examWeekHours : payload.normalHours;
+  const holidayTitle = findSchoolHolidayForDate(events, nowParts.dateKey);
+
+  if (holidayTitle) {
+    return {
+      isOpen: false,
+      isExamWeek: examWeek,
+      activeSchedule,
+      currentWindowLabel: null,
+      nextWindowLabel: null,
+      holidayTitle,
+    };
+  }
+
   const weekdayIdx = getWeekdayIndexMondayFirst(nowParts.dateKey);
   const nowMinutes = nowParts.hour * 60 + nowParts.minute;
 
@@ -412,6 +437,7 @@ export function getKansliaOpenStatus(
     activeSchedule,
     currentWindowLabel,
     nextWindowLabel,
+    holidayTitle: null,
   };
 }
 

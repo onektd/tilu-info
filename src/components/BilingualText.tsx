@@ -13,11 +13,13 @@ interface BilingualTextProps {
 export function BilingualText({ fi, en, className }: BilingualTextProps) {
   return (
     <span className={className}>
-      <span>{fi}</span>
+      <span>{fi}</span>{" "}
       <span className={styles.sep} aria-hidden="true">
-        /
+        {"/\u00A0"}
       </span>
-      <span className={styles.en}>{en}</span>
+      <span className={styles.en} lang="en">
+        {en}
+      </span>
     </span>
   );
 }

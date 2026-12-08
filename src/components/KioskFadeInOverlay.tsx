@@ -104,6 +104,9 @@ export function KioskFadeInOverlay({ speed = 1.0 }: KioskFadeInOverlayProps) {
   const shouldPlay = parseFadeInQueryParam(searchStr);
 
   const [completedNavKey, setCompletedNavKey] = useState<string | null>(null);
+  if (completedNavKey !== null && completedNavKey !== navKey) {
+    setCompletedNavKey(null);
+  }
   const isActive = shouldPlay && completedNavKey !== navKey;
 
   const overlayRef = useRef<HTMLDivElement>(null);

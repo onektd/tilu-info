@@ -15,15 +15,19 @@ import type {
 } from "@/lib/calendar-types";
 import {
   addDaysToDateKey,
+  formatDateRangeLabel,
   formatFinnishShortDate,
   formatPeriodLabelEn,
   formatWeekRangeLabel,
   getEnglishWeekdayFullName,
+  getEventDayTimeInfo,
   getEventsForDateKey,
   getIsoWeekInfo,
   getPeriodLabelForRange,
-  getWeekStartDateKey,
   getWeekdayFullName,
+  getWeekdayIndexMondayFirst,
+  getWeekStartDateKey,
+  hasWeekendEventsInWeek,
   type HelsinkiParts,
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
@@ -105,14 +109,6 @@ function getTimelineState(
   return { isNextWeek: true, focusedOtherIdx: null };
 }
 
-function formatEventTimeRange(ev: CalendarEvent): ReactNode {
-  if (ev.allDay) return <BilingualText fi="Koko päivä" en="All day" />;
-  if (ev.startTimeLabel && ev.endTimeLabel) {
-    return `${ev.startTimeLabel}–${ev.endTimeLabel}`;
-  }
-  return ev.startTimeLabel ?? "";
-}
-
 function parseMinutes(hhmm: string | null): number | null {
   if (!hhmm) return null;
   const match = /^(\d{2}):(\d{2})$/.exec(hhmm);
@@ -130,6 +126,7 @@ function getEventStatuses(
   const result = new Map<string, EventLiveStatus>();
   if (!isToday) return result;
 
+  const todayKey = nowParts.dateKey;
   const nowMinutes = nowParts.hour * 60 + nowParts.minute;
   let foundNextUpcoming = false;
 
@@ -139,10 +136,12 @@ function getEventStatuses(
       continue;
     }
 
-    const startMin = parseMinutes(ev.startTimeLabel);
+    const startMin =
+      ev.startDateKey < todayKey ? 0 : parseMinutes(ev.startTimeLabel);
+    const rawEndMin =
+      ev.endDateKey > todayKey ? 24 * 60 : parseMinutes(ev.endTimeLabel);
     const endMin =
-      parseMinutes(ev.endTimeLabel) ??
-      (startMin !== null ? startMin + 60 : null);
+      rawEndMin ?? (startMin !== null ? Math.min(24 * 60, startMin + 60) : null);
 
     if (startMin === null) {
       result.set(ev.id, null);
@@ -174,13 +173,12 @@ function buildWeekViewModel(
   const mondayKey = getWeekStartDateKey(nowDateKey, offset);
   const { week, isoYear } = getIsoWeekInfo(mondayKey);
 
-  const saturdayKey = addDaysToDateKey(mondayKey, 5);
-  const sundayKey = addDaysToDateKey(mondayKey, 6);
-  const hasWeekendEvents =
-    getEventsForDateKey(payload.events, saturdayKey).length > 0 ||
-    getEventsForDateKey(payload.events, sundayKey).length > 0;
+  const hasWeekendEvents = hasWeekendEventsInWeek(payload.events, mondayKey);
+  const isCurrentWeekend =
+    offset === 0 && getWeekdayIndexMondayFirst(nowDateKey) >= 5;
+  const includeWeekend = hasWeekendEvents || isCurrentWeekend;
 
-  const dayCount = hasWeekendEvents ? 7 : 5;
+  const dayCount = includeWeekend ? 7 : 5;
   const weekEndKey = addDaysToDateKey(mondayKey, dayCount - 1);
   const periodLabel = getPeriodLabelForRange(
     payload.periods,
@@ -188,7 +186,7 @@ function buildWeekViewModel(
     weekEndKey
   );
 
-  const days: DayViewModel[] = Array.from({ length: dayCount }, (_, idx) => {
+  const allDays: DayViewModel[] = Array.from({ length: dayCount }, (_, idx) => {
     const dateKey = addDaysToDateKey(mondayKey, idx);
     return {
       idx,
@@ -201,7 +199,14 @@ function buildWeekViewModel(
       isWeekend: idx >= 5,
       events: getEventsForDateKey(payload.events, dateKey),
     };
-  }).filter((day) => !day.isPast);
+  });
+
+  const filteredDays = allDays.filter((day) => !day.isPast);
+  const days = filteredDays.length > 0 ? filteredDays : allDays;
+  const rangeLabel =
+    days.length > 0
+      ? formatDateRangeLabel(days[0].dateKey, days[days.length - 1].dateKey)
+      : formatWeekRangeLabel(mondayKey, includeWeekend);
 
   return {
     mondayKey,
@@ -209,7 +214,7 @@ function buildWeekViewModel(
     isoYear,
     hasWeekendEvents,
     dayCount,
-    rangeLabel: formatWeekRangeLabel(mondayKey, hasWeekendEvents),
+    rangeLabel,
     periodLabel,
     days,
   };
@@ -620,6 +625,7 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
                     const liveStatus = statusMap.get(ev.id) ?? null;
                     const extraDesc =
                       ev.descriptionFull ?? ev.descriptionSnippet;
+                    const timeInfo = getEventDayTimeInfo(ev, day.dateKey);
 
                     return (
                       <div
@@ -635,10 +641,16 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
                         <div className={styles.eventTopRow}>
                           <span
                             className={`${styles.eventTime} ${
-                              ev.allDay ? styles.eventAllDay : "tabular-nums"
+                              timeInfo.isAllDayForDay
+                                ? styles.eventAllDay
+                                : "tabular-nums"
                             }`}
                           >
-                            {formatEventTimeRange(ev)}
+                            {timeInfo.isAllDayForDay ? (
+                              <BilingualText fi="Koko päivä" en="All day" />
+                            ) : (
+                              timeInfo.timeLabel
+                            )}
                           </span>
                           {ev.location ? (
                             <span className={styles.eventLocation}>

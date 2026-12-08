@@ -1,18 +1,20 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import type { CalendarEvent, CalendarPayload } from "@/lib/calendar-types";
+import type { CalendarPayload } from "@/lib/calendar-types";
 import {
   addDaysToDateKey,
   formatFinnishShortDate,
   formatPeriodLabelEn,
   formatWeekRangeLabel,
   getEnglishWeekdayFullName,
+  getEventDayTimeInfo,
   getEventsForDateKey,
   getIsoWeekInfo,
   getPeriodLabelForRange,
-  getWeekStartDateKey,
   getWeekdayFullName,
+  getWeekStartDateKey,
+  hasWeekendEventsInWeek,
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
 import { AutoScrollList } from "./AutoScrollList";
@@ -37,25 +39,13 @@ function formatOffsetBadge(offset: number): ReactNode {
   );
 }
 
-function formatEventTimeRange(ev: CalendarEvent): ReactNode {
-  if (ev.allDay) return <BilingualText fi="Koko päivä" en="All day" />;
-  if (ev.startTimeLabel && ev.endTimeLabel) {
-    return `${ev.startTimeLabel}–${ev.endTimeLabel}`;
-  }
-  return ev.startTimeLabel ?? "";
-}
-
 export function WeekBoard({ payload }: WeekBoardProps) {
   const { offset, safeBorderPx, nowParts } = useKioskState(payload.generatedAtIso);
 
   const mondayKey = getWeekStartDateKey(nowParts.dateKey, offset);
   const { week } = getIsoWeekInfo(mondayKey);
 
-  const saturdayKey = addDaysToDateKey(mondayKey, 5);
-  const sundayKey = addDaysToDateKey(mondayKey, 6);
-  const hasWeekendEvents =
-    getEventsForDateKey(payload.events, saturdayKey).length > 0 ||
-    getEventsForDateKey(payload.events, sundayKey).length > 0;
+  const hasWeekendEvents = hasWeekendEventsInWeek(payload.events, mondayKey);
 
   const dayCount = hasWeekendEvents ? 7 : 5;
   const weekEndKey = addDaysToDateKey(mondayKey, dayCount - 1);
@@ -146,30 +136,43 @@ export function WeekBoard({ payload }: WeekBoardProps) {
                   />
                 </div>
               ) : (
-                day.events.map((ev) => (
-                  <div
-                    key={`${day.dateKey}-${ev.id}`}
-                    className={styles.eventCard}
-                    data-category={ev.category}
-                  >
-                    <div className={styles.eventTopRow}>
-                      <span
-                        className={`${styles.eventTime} ${
-                          ev.allDay ? styles.eventAllDay : "tabular-nums"
-                        }`}
-                      >
-                        {formatEventTimeRange(ev)}
-                      </span>
-                      {ev.location ? (
-                        <span className={styles.eventLocation}>{ev.location}</span>
+                day.events.map((ev) => {
+                  const timeInfo = getEventDayTimeInfo(ev, day.dateKey);
+                  return (
+                    <div
+                      key={`${day.dateKey}-${ev.id}`}
+                      className={styles.eventCard}
+                      data-category={ev.category}
+                    >
+                      <div className={styles.eventTopRow}>
+                        <span
+                          className={`${styles.eventTime} ${
+                            timeInfo.isAllDayForDay
+                              ? styles.eventAllDay
+                              : "tabular-nums"
+                          }`}
+                        >
+                          {timeInfo.isAllDayForDay ? (
+                            <BilingualText fi="Koko päivä" en="All day" />
+                          ) : (
+                            timeInfo.timeLabel
+                          )}
+                        </span>
+                        {ev.location ? (
+                          <span className={styles.eventLocation}>
+                            {ev.location}
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className={styles.eventTitle}>{ev.title}</div>
+                      {ev.descriptionSnippet ? (
+                        <p className={styles.eventDesc}>
+                          {ev.descriptionSnippet}
+                        </p>
                       ) : null}
                     </div>
-                    <div className={styles.eventTitle}>{ev.title}</div>
-                    {ev.descriptionSnippet ? (
-                      <p className={styles.eventDesc}>{ev.descriptionSnippet}</p>
-                    ) : null}
-                  </div>
-                ))
+                  );
+                })
               )}
             </AutoScrollList>
           </article>

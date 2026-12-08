@@ -171,3 +171,39 @@ test("parseKansliaHtml supports adding roles and excluding specific people", () 
     "Apulaisrehtori: Saija Tynkkynen",
   ]);
 });
+
+test("getKansliaOpenStatus marks office closed during all-day school holidays", () => {
+  const payload = parseKansliaHtml(SAMPLE_HTML);
+  const tueMorningHoliday: HelsinkiParts = {
+    year: 2026,
+    month: 12,
+    day: 22,
+    hour: 10,
+    minute: 0,
+    second: 0,
+    dateKey: "2026-12-22",
+  };
+  const christmasBreak: CalendarEvent = {
+    id: "holiday-1",
+    title: "Joululoma",
+    startDateKey: "2026-12-21",
+    endDateKey: "2027-01-06",
+    startIso: "2026-12-21T00:00:00.000Z",
+    endIso: "2027-01-06T23:59:59.999Z",
+    startTimeLabel: null,
+    endTimeLabel: null,
+    allDay: true,
+    location: null,
+    descriptionSnippet: null,
+    descriptionFull: null,
+    category: "holiday",
+  };
+
+  const status = getKansliaOpenStatus(payload, tueMorningHoliday, false, [
+    christmasBreak,
+  ]);
+  assert.equal(status.isOpen, false);
+  assert.equal(status.currentWindowLabel, null);
+  assert.equal(status.nextWindowLabel, null);
+  assert.equal(status.holidayTitle, "Joululoma");
+});

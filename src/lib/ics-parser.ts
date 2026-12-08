@@ -69,7 +69,7 @@ export function categorizeEvent(title: string, description: string | null): Even
   const hay = `${title} ${description ?? ""}`.toLowerCase();
 
   if (
-    /(joululoma|syysloma|talviloma|hiihtoloma|lomapäivä|vapaapäivä|itsenäisyyspäivä|helatorstai|pääsiäis|\bloma\b|\bvapaa\b)/.test(
+    /(joululoma|syysloma|talviloma|hiihtoloma|kesäloma|lomapäivä|vapaapäivä|itsenäisyyspäivä|loppiainen|pitkäperjantai|pääsiäis|vappu|helatorstai|pyhäinpäivä|\bloma\b|\bvapaa\b)/.test(
       hay
     )
   ) {
@@ -164,8 +164,10 @@ function normalizeInstance(
     title,
     startDateKey,
     endDateKey,
-    startIso: start.toISOString(),
-    endIso: effectiveEnd.toISOString(),
+    startIso: isFullDay ? `${startDateKey}T00:00:00.000Z` : start.toISOString(),
+    endIso: isFullDay
+      ? `${endDateKey}T23:59:59.999Z`
+      : effectiveEnd.toISOString(),
     startTimeLabel,
     endTimeLabel,
     allDay: isFullDay,

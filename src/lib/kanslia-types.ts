@@ -37,4 +37,5 @@ export interface KansliaOpenStatus {
   activeSchedule: KansliaHoursSchedule;
   currentWindowLabel: string | null;
   nextWindowLabel: string | null;
+  holidayTitle: string | null;
 }

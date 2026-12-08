@@ -335,10 +335,15 @@ export function formatFinnishFullDate(dateKey: string): string {
   return `${day}.${month}.${year}`;
 }
 
-export function formatWeekRangeLabel(mondayDateKey: string, includeWeekend: boolean): string {
-  const endKey = addDaysToDateKey(mondayDateKey, includeWeekend ? 6 : 4);
-  const start = parseDateKey(mondayDateKey);
-  const end = parseDateKey(endKey);
+export function formatDateRangeLabel(
+  startDateKey: string,
+  endDateKey: string
+): string {
+  const start = parseDateKey(startDateKey);
+  const end = parseDateKey(endDateKey);
+  if (startDateKey === endDateKey) {
+    return `${start.day}.${start.month}.${start.year}`;
+  }
   if (start.year === end.year && start.month === end.month) {
     return `${start.day}.–${end.day}.${end.month}.${end.year}`;
   }
@@ -346,6 +351,11 @@ export function formatWeekRangeLabel(mondayDateKey: string, includeWeekend: bool
     return `${start.day}.${start.month}.–${end.day}.${end.month}.${end.year}`;
   }
   return `${start.day}.${start.month}.${start.year}–${end.day}.${end.month}.${end.year}`;
+}
+
+export function formatWeekRangeLabel(mondayDateKey: string, includeWeekend: boolean): string {
+  const endKey = addDaysToDateKey(mondayDateKey, includeWeekend ? 6 : 4);
+  return formatDateRangeLabel(mondayDateKey, endKey);
 }
 
 export function getTargetYearMonth(
@@ -417,6 +427,56 @@ export function getEventsForDateKey(events: CalendarEvent[], dateKey: string): C
       if (a.startIso !== b.startIso) return a.startIso.localeCompare(b.startIso);
       return a.title.localeCompare(b.title, "fi");
     });
+}
+
+/**
+ * Returns true if Saturday or Sunday of the week starting at `mondayKey` has any events.
+ */
+export function hasWeekendEventsInWeek(
+  events: CalendarEvent[],
+  mondayKey: string
+): boolean {
+  const saturdayKey = addDaysToDateKey(mondayKey, 5);
+  const sundayKey = addDaysToDateKey(mondayKey, 6);
+  return (
+    getEventsForDateKey(events, saturdayKey).length > 0 ||
+    getEventsForDateKey(events, sundayKey).length > 0
+  );
+}
+
+/**
+ * Computes day-aware time display info so multi-day timed events show start/end arrows
+ * or all-day on intermediate days instead of inverted HH:MM ranges.
+ */
+export function getEventDayTimeInfo(
+  ev: CalendarEvent,
+  dayDateKey: string
+): { isAllDayForDay: boolean; timeLabel: string } {
+  if (ev.allDay) {
+    return { isAllDayForDay: true, timeLabel: "" };
+  }
+  if (ev.startDateKey === ev.endDateKey) {
+    if (ev.startTimeLabel && ev.endTimeLabel) {
+      return {
+        isAllDayForDay: false,
+        timeLabel: `${ev.startTimeLabel}–${ev.endTimeLabel}`,
+      };
+    }
+    return { isAllDayForDay: false, timeLabel: ev.startTimeLabel ?? "" };
+  }
+  if (dayDateKey === ev.startDateKey) {
+    return {
+      isAllDayForDay: false,
+      timeLabel: ev.startTimeLabel ? `${ev.startTimeLabel}→` : "",
+    };
+  }
+  if (dayDateKey === ev.endDateKey) {
+    if (ev.endTimeLabel) {
+      return { isAllDayForDay: false, timeLabel: `→${ev.endTimeLabel}` };
+    }
+    return { isAllDayForDay: true, timeLabel: "" };
+  }
+  return { isAllDayForDay: true, timeLabel: "" };
 }
 
 /**

@@ -143,5 +143,5 @@ npm run start
 ## Ylläpito ja yhteystiedot
 
 - **Kalenteripalvelu ja tekninen toteutus:** [ktd.one](https://ktd.one)
-- **Tekninen tuki:** [info@ktd.one](mailto:info@ktd.one)
+- **Tekninen tuki:** [hello@ktd.one](mailto:hello@ktd.one)
 - **Tikkurilan lukion yhteystiedot:** [tikkurilanlukio@vantaa.fi](mailto:tikkurilanlukio@vantaa.fi)

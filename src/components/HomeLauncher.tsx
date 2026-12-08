@@ -15,8 +15,9 @@ import {
   getEventsForDateKey,
   getIsoWeekInfo,
   getTargetYearMonth,
-  getWeekStartDateKey,
   getWeekdayIndexMondayFirst,
+  getWeekStartDateKey,
+  hasWeekendEventsInWeek,
   MAX_LIVE_CYCLE_SECONDS,
   MIN_LIVE_CYCLE_SECONDS,
 } from "@/lib/date-utils";
@@ -180,6 +181,9 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
   const kansliaHref = buildKansliaUrl(effectiveKansliaBorderPx, kansliaFadeIn);
 
   const todayEvents = getEventsForDateKey(payload.events, nowParts.dateKey);
+  const upcomingEventsCount = payload.events.filter(
+    (ev) => ev.endDateKey >= nowParts.dateKey,
+  ).length;
   const todayWeekday = getEnglishWeekdayFullName(
     getWeekdayIndexMondayFirst(nowParts.dateKey),
   );
@@ -210,7 +214,15 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               </strong>
               {" · "}
               Adaptive Kiosk Display System developed by{" "}
-              <a href="https://ktd.one">ktd.one</a> for Tikkurilan lukio.
+              <a
+                href="https://ktd.one"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.heroLink}
+              >
+                ktd.one
+              </a>{" "}
+              for Tikkurilan lukio.
             </p>
           </div>
         </header>
@@ -368,7 +380,11 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               {WEEK_OFFSETS.map((offset) => {
                 const mondayKey = getWeekStartDateKey(nowParts.dateKey, offset);
                 const { week } = getIsoWeekInfo(mondayKey);
-                const range = formatWeekRangeLabel(mondayKey, false);
+                const includeWeekend = hasWeekendEventsInWeek(
+                  payload.events,
+                  mondayKey,
+                );
+                const range = formatWeekRangeLabel(mondayKey, includeWeekend);
                 const href = buildOffsetKioskUrl(
                   "/viikko",
                   offset,
@@ -576,7 +592,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               Today on the Calendar
             </h2>
             <span className={styles.sectionHint}>
-              Cache (15 min) · {payload.events.length} upcoming events
+              Cache (15 min) · {upcomingEventsCount} upcoming events
             </span>
           </div>
 

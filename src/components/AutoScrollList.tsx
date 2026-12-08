@@ -33,72 +33,99 @@ export function AutoScrollList({
     const el = containerRef.current;
     if (!el) return;
 
-    const halfCycleMs = topHoldMs + scrollDurationMs + bottomHoldMs;
-    const fullCycleMs = halfCycleMs * 2;
+    const downEndMs = topHoldMs + scrollDurationMs;
+    const bottomEndMs = downEndMs + bottomHoldMs;
+    const fullCycleMs = bottomEndMs + scrollDurationMs;
 
     el.scrollTop = 0;
 
     let rafId = 0;
     let startTime = performance.now();
+    const reducedMotionMq = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
 
-    const updateOverflowAttr = () => {
-      const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
-      el.dataset.overflowing = maxScroll > 2 ? "true" : "false";
-      return maxScroll;
+    const stopLoop = () => {
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      el.scrollTop = 0;
     };
 
     const tick = (now: number) => {
-      const maxScroll = updateOverflowAttr();
-      if (maxScroll > 2) {
-        const elapsed = (now - startTime) % fullCycleMs;
-        let progress = 0;
-
-        if (elapsed < halfCycleMs) {
-          // First half: top hold -> smooth scroll down -> bottom hold
-          if (elapsed <= topHoldMs) {
-            progress = 0;
-          } else if (elapsed <= topHoldMs + scrollDurationMs) {
-            const t = (elapsed - topHoldMs) / scrollDurationMs;
-            progress = easeInOutSine(t);
-          } else {
-            progress = 1;
-          }
-        } else {
-          // Second half: bottom hold -> smooth scroll up -> top hold
-          const backElapsed = elapsed - halfCycleMs;
-          if (backElapsed <= topHoldMs) {
-            progress = 1;
-          } else if (backElapsed <= topHoldMs + scrollDurationMs) {
-            const t = (backElapsed - topHoldMs) / scrollDurationMs;
-            progress = 1 - easeInOutSine(t);
-          } else {
-            progress = 0;
-          }
-        }
-
-        el.scrollTop = progress * maxScroll;
-      } else {
-        el.scrollTop = 0;
+      const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+      const overflowing = maxScroll > 2;
+      if (el.dataset.overflowing !== (overflowing ? "true" : "false")) {
+        el.dataset.overflowing = overflowing ? "true" : "false";
       }
 
+      if (!overflowing || reducedMotionMq.matches) {
+        rafId = 0;
+        el.scrollTop = 0;
+        return;
+      }
+
+      const elapsed = (now - startTime) % fullCycleMs;
+      let progress = 0;
+
+      if (elapsed <= topHoldMs) {
+        progress = 0;
+      } else if (elapsed <= downEndMs) {
+        const t = (elapsed - topHoldMs) / scrollDurationMs;
+        progress = easeInOutSine(t);
+      } else if (elapsed <= bottomEndMs) {
+        progress = 1;
+      } else {
+        const t = (elapsed - bottomEndMs) / scrollDurationMs;
+        progress = 1 - easeInOutSine(t);
+      }
+
+      el.scrollTop = progress * maxScroll;
       rafId = window.requestAnimationFrame(tick);
     };
 
-    const resizeObserver = new ResizeObserver(() => {
-      const maxScroll = updateOverflowAttr();
-      if (maxScroll <= 2) {
-        el.scrollTop = 0;
-        startTime = performance.now();
-      }
-    });
-    resizeObserver.observe(el);
+    const syncOverflow = () => {
+      const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+      const overflowing = maxScroll > 2;
+      el.dataset.overflowing = overflowing ? "true" : "false";
 
-    updateOverflowAttr();
-    rafId = window.requestAnimationFrame(tick);
+      if (overflowing && !reducedMotionMq.matches) {
+        if (rafId === 0) {
+          startTime = performance.now();
+          rafId = window.requestAnimationFrame(tick);
+        }
+      } else {
+        stopLoop();
+      }
+    };
+
+    const resizeObserver = new ResizeObserver(syncOverflow);
+    const observeChildren = () => {
+      resizeObserver.disconnect();
+      resizeObserver.observe(el);
+      for (const child of Array.from(el.children)) {
+        resizeObserver.observe(child);
+      }
+      syncOverflow();
+    };
+
+    const mutationObserver = new MutationObserver(observeChildren);
+    mutationObserver.observe(el, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    reducedMotionMq.addEventListener("change", syncOverflow);
+    observeChildren();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
       resizeObserver.disconnect();
+      mutationObserver.disconnect();
+      reducedMotionMq.removeEventListener("change", syncOverflow);
     };
   }, [resetKey, topHoldMs, scrollDurationMs, bottomHoldMs]);
 

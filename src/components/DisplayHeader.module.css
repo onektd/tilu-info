@@ -152,8 +152,7 @@
 }
 
 .brandBadge:hover {
-  opacity: 1;
-  color: var(--ink-primary);
+  color: var(--tilu-red);
 }
 
 .brandText {
@@ -163,6 +162,11 @@
   letter-spacing: 0.02em;
   line-height: 1;
   color: var(--ink-muted);
+  transition: color 0.15s ease;
+}
+
+.brandBadge:hover .brandText {
+  color: var(--ink-primary);
 }
 
 @media (orientation: portrait) {
@@ -179,6 +183,8 @@
   .subtitle {
     font-size: clamp(0.82rem, 1.6vw, 1.02rem);
     white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
   }
 
   .timeCluster {
@@ -196,11 +202,40 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .header {
     flex-wrap: wrap;
     padding: var(--space-3) var(--space-4);
+    gap: var(--space-3);
     min-height: 0;
+  }
+
+  .leftGroup {
+    flex: 1 1 100%;
+    gap: var(--space-3);
+  }
+
+  .periodBadge,
+  .offsetBadge {
+    white-space: normal;
+    max-width: 100%;
+  }
+
+  .rightGroup {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .timeCluster {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .clockMeta {
+    align-items: flex-start;
   }
 
   .divider,

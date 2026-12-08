@@ -24,3 +24,23 @@
   flex: 1 1 0;
   min-height: 0;
 }
+
+@media (max-width: 768px) {
+  .viewport {
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+
+  .body {
+    flex: 1 0 auto;
+    min-height: auto;
+  }
+
+  .body > * {
+    flex: 1 0 auto;
+    min-height: auto;
+  }
+}

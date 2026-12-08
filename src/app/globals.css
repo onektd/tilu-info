@@ -68,6 +68,14 @@
   }
 }
 
+@media (max-width: 768px) {
+  :root {
+    --kiosk-pad-y: var(--space-4);
+    --kiosk-pad-x: var(--space-4);
+    --kiosk-gap: var(--space-3);
+  }
+}
+
 *,
 *::before,
 *::after {

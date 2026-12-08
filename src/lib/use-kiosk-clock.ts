@@ -79,6 +79,7 @@ function getCycleServerSnapshot(): number {
 
 function startClockTicker() {
   if (clockTimer !== null || typeof window === "undefined") return;
+  clockSnapshot = new Date().toISOString();
   // Sync shortly after mount in case SSR payload timestamp is older than current time
   window.setTimeout(() => {
     clockSnapshot = new Date().toISOString();
