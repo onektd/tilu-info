@@ -1,0 +1,275 @@
+.hoursCard,
+.staffSection {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  corner-shape: squircle;
+  box-shadow: var(--shadow-card);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.hoursHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.examNotice {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--cat-exam-accent);
+}
+
+.statusBadge {
+  padding: 5px 12px;
+  border-radius: 8px;
+  corner-shape: squircle;
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.statusOpen {
+  background: var(--cat-holiday-bg);
+  border: 1px solid var(--cat-holiday-border);
+  color: var(--cat-holiday-accent);
+}
+
+.statusClosed {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-secondary);
+}
+
+.hoursGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+
+.scheduleBox {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  corner-shape: squircle;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.scheduleLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.scheduleText {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.metaRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+}
+
+.metaItem {
+  line-height: 1.4;
+}
+
+.metaLabel {
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.inlineLink {
+  color: var(--tilu-red);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.inlineLink:hover {
+  text-decoration: underline;
+}
+
+.staffHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.searchWrap {
+  width: 100%;
+}
+
+.searchInput {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.searchInput:focus {
+  outline: 2px solid var(--tilu-red-border);
+  border-color: var(--tilu-red);
+}
+
+.emptyState {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.staffGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.staffCard {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  corner-shape: squircle;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.staffInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.staffName {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.staffRole {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.contactActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.emailRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.emailLink {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--tilu-red);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.emailLink:hover {
+  text-decoration: underline;
+}
+
+.copyBtn {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  corner-shape: squircle;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+
+.copyBtn:active {
+  transform: scale(0.96);
+}
+
+.copyBtn:hover {
+  border-color: var(--tilu-red);
+  color: var(--tilu-red);
+}
+
+.copyBtnDone {
+  border-color: var(--cat-holiday-accent);
+  background: var(--cat-holiday-bg);
+  color: var(--cat-holiday-accent);
+}
+
+.phoneLink {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  text-decoration: none;
+}
+
+.phoneLink:hover {
+  color: var(--ink-primary);
+  text-decoration: underline;
+}
+
+@media (min-width: 768px) {
+  .hoursGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .staffHeader {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .searchWrap {
+    max-width: 340px;
+  }
+
+  .staffGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -65,6 +65,21 @@ export function cleanDescriptionToSnippet(
   return `${cut.trimEnd()}…`;
 }
 
+export function cleanDescriptionFull(raw: string | undefined): string | null {
+  if (!raw) return null;
+  let text = raw
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|li|tr)>/gi, "\n")
+    .replace(/<[^>]+>/g, " ");
+  text = decodeHtmlEntities(text);
+  text = text.replace(/\\n/g, "\n").replace(/\r\n?/g, "\n");
+  const lines = text
+    .split("\n")
+    .map((line) => line.replace(/[ \t]{2,}/g, " ").trim());
+  const normalized = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return normalized || null;
+}
+
 export function categorizeEvent(title: string, description: string | null): EventCategory {
   const hay = `${title} ${description ?? ""}`.toLowerCase();
 
@@ -156,7 +171,7 @@ function normalizeInstance(
 
   const location = locationRaw.trim() || null;
   const descriptionSnippet = cleanDescriptionToSnippet(descriptionRaw);
-  const descriptionFull = cleanDescriptionToSnippet(descriptionRaw, 400);
+  const descriptionFull = cleanDescriptionFull(descriptionRaw);
   const category = categorizeEvent(title, descriptionSnippet);
 
   return {

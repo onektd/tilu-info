@@ -1,7 +1,7 @@
-import { HomeLauncher } from "@/components/HomeLauncher";
-import { getCalendarPayload } from "@/lib/ics-service";
+import { StudentCalendarPage } from "@/components/StudentCalendarPage";
+import { getCalendarPayload, TILU_ICS_URL } from "@/lib/ics-service";
 
 export default async function HomePage() {
   const payload = await getCalendarPayload();
-  return <HomeLauncher payload={payload} />;
+  return <StudentCalendarPage payload={payload} icsUrl={TILU_ICS_URL} />;
 }

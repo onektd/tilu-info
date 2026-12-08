@@ -186,6 +186,7 @@
   display: inline-block;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
+  corner-shape: squircle;
   background: rgba(20, 23, 26, 0.06);
   color: var(--ink-primary);
   font-size: clamp(0.68rem, 0.84vw, 0.82rem);

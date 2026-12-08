@@ -15,3 +15,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## UI & Design System Rules
+
+- Always read and follow `UI.md` before creating or modifying any UI component, page, or stylesheet.
+- **Everything must be Squircle**: Every card, button, badge, modal, input, and container must follow the squircle geometry defined in `UI.md`.
+- **Keep `UI.md` up to date**: Whenever you create a new UI component, pattern, token, or animation, update `UI.md` in the same change so the UI remains 100% consistent.
