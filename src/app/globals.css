@@ -1,78 +1,166 @@
 :root {
-  --bg-canvas: #f4f6f9;
-  --bg-surface: #ffffff;
-  --bg-subtle: #eef2f6;
-  --bg-today: #fff8f7;
+  /* Typography */
+  --font: var(--font-poppins), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --border-subtle: #dce2ec;
-  --border-strong: #cbd5e1;
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-semibold: 600;
+  --w-bold: 700;
 
-  --ink-primary: #14171a;
-  --ink-secondary: #475569;
-  --ink-muted: #64748b;
+  --t-xs: 12px;
+  --t-sm: 14px;
+  --t-base: 16px;
+  --t-lg: 18px;
+  --t-xl: 22px;
+  --t-2xl: 28px;
+  --t-3xl: 36px;
 
-  --tilu-red: #eb3b32;
-  --tilu-red-soft: #feeceb;
-  --tilu-red-border: #fca5a5;
+  /* Spacing (4px grid) */
+  --s-0_5: 2px;
+  --s-1: 4px;
+  --s-1_5: 6px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
 
+  /* Radii (concentric squircle tiers) */
+  --r-xl: 28px;
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  --r-xs: 6px;
+  --r-min: 4px;
+
+  /* Brand Red Ramp (#eb3b32) */
+  --red-50: #fff1f0;
+  --red-100: #ffe0dd;
+  --red-200: #ffc6c1;
+  --red-300: #ff9d95;
+  --red-400: #f76e64;
+  --red-500: #eb3b32;
+  --red-600: #d12a22;
+  --red-700: #ae211b;
+  --red-800: #8c1f1a;
+  --red-900: #741f1b;
+
+  /* Neutral Ramp (red-tinted) */
+  --n-0: #ffffff;
+  --n-50: #faf8f8;
+  --n-100: #f3f0f0;
+  --n-200: #e7e2e2;
+  --n-300: #d4cdcd;
+  --n-400: #a69d9d;
+  --n-500: #7d7474;
+  --n-600: #5c5454;
+  --n-700: #433d3d;
+  --n-800: #2b2727;
+  --n-900: #181515;
+
+  /* Semantic Aliases */
+  --bg-canvas: var(--n-50);
+  --bg-surface: var(--n-0);
+  --bg-subtle: var(--n-100);
+  --bg-today: var(--red-50);
+  --bg-scrim: rgb(24 21 21 / 0.45);
+
+  --border-subtle: var(--n-200);
+  --border-strong: var(--n-300);
+
+  --ink-primary: var(--n-900);
+  --ink-secondary: var(--n-600);
+  --ink-muted: var(--n-500);
+
+  --accent: var(--red-500);
+  --accent-strong: var(--red-600);
+  --accent-ink: var(--red-700);
+  --accent-soft: var(--red-50);
+  --accent-border: var(--red-200);
+
+  /* Category Colors */
   --cat-exam-accent: #d97706;
   --cat-exam-bg: #fffbeb;
   --cat-exam-border: #fde68a;
+  --cat-exam-ink: #92400e;
 
   --cat-abi-accent: #4f46e5;
   --cat-abi-bg: #eef2ff;
   --cat-abi-border: #c7d2fe;
+  --cat-abi-ink: #3730a3;
 
   --cat-holiday-accent: #059669;
   --cat-holiday-bg: #ecfdf5;
   --cat-holiday-border: #a7f3d0;
+  --cat-holiday-ink: #065f46;
 
-  --cat-event-accent: #e11d48;
-  --cat-event-bg: #fff1f2;
-  --cat-event-border: #fecdd3;
+  --cat-event-accent: #c026d3;
+  --cat-event-bg: #fdf4ff;
+  --cat-event-border: #f5d0fe;
+  --cat-event-ink: #86198f;
 
   --cat-general-accent: #0284c7;
   --cat-general-bg: #f0f9ff;
   --cat-general-border: #bae6fd;
+  --cat-general-ink: #075985;
 
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
-  --shadow-elevated: 0 4px 16px rgba(15, 23, 42, 0.06);
+  /* Status Colors */
+  --ok: #059669;
+  --warn: #d97706;
+  --danger: var(--red-600);
 
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
+  /* KTD Intro Gradient Stops */
+  --ktd-grad-1: #e96a35;
+  --ktd-grad-2: #d95960;
+  --ktd-grad-3: #cf4a74;
+  --ktd-grad-4: #bd31a4;
+  --ktd-grad-5: #ae15dc;
 
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  /* Elevation (level 0 surfaces only) */
+  --shadow-1: 0 1px 2px rgb(24 21 21 / 0.05), 0 2px 8px rgb(24 21 21 / 0.04);
+  --shadow-2: 0 4px 16px rgb(24 21 21 / 0.08);
+  --shadow-3: 0 12px 40px rgb(24 21 21 / 0.16);
 
-  /* Shared kiosk frame tokens (see KioskFrame) */
-  --kiosk-pad-y: var(--space-5);
-  --kiosk-pad-x: var(--space-6);
-  --kiosk-gap: var(--space-3);
-  --kiosk-panel-radius: var(--radius-lg);
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Shared Kiosk Frame Tokens (see KioskFrame) */
+  --kiosk-pad-y: var(--s-5);
+  --kiosk-pad-x: var(--s-6);
+  --kiosk-gap: var(--s-3);
+  --kiosk-panel-radius: var(--r-xl);
   --kiosk-safe-border: 0px;
+}
+
+/* Kiosk Fluid Typography Scope */
+.kiosk {
+  --t-xs: clamp(0.75rem, 0.85vw, 0.9rem);
+  --t-sm: clamp(0.85rem, 1vw, 1.05rem);
+  --t-base: clamp(0.95rem, 1.15vw, 1.2rem);
+  --t-lg: clamp(1.05rem, 1.35vw, 1.4rem);
+  --t-xl: clamp(1.25rem, 1.8vw, 1.8rem);
+  --t-2xl: clamp(1.6rem, 2.4vw, 2.4rem);
+  --t-3xl: clamp(2rem, 3.4vw, 3.6rem);
 }
 
 @media (orientation: portrait) {
   :root {
-    --kiosk-pad-y: var(--space-8);
-    --kiosk-pad-x: var(--space-8);
-    --kiosk-gap: var(--space-4);
+    --kiosk-pad-y: var(--s-8);
+    --kiosk-pad-x: var(--s-8);
+    --kiosk-gap: var(--s-4);
   }
 }
 
 @media (max-width: 768px) {
   :root {
-    --kiosk-pad-y: var(--space-4);
-    --kiosk-pad-x: var(--space-4);
-    --kiosk-gap: var(--space-3);
+    --kiosk-pad-y: var(--s-4);
+    --kiosk-pad-x: var(--s-4);
+    --kiosk-gap: var(--s-3);
   }
 }
 
@@ -85,17 +173,19 @@
 }
 
 html {
-  font-size: 112.5%;
-}
-
-html,
-body {
   min-height: 100%;
   background-color: var(--bg-canvas);
+}
+
+body {
+  min-height: 100%;
+  background: var(--bg-canvas);
   color: var(--ink-primary);
-  font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-weight: 400;
+  font-family: var(--font);
+  font-size: var(--t-base);
+  font-weight: var(--w-regular);
   line-height: 1.5;
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -111,10 +201,14 @@ button {
   color: inherit;
 }
 
-a:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--tilu-red);
+:focus-visible {
+  outline: 2px solid var(--red-500);
   outline-offset: 2px;
+}
+
+.squircle,
+[data-squircle] {
+  corner-shape: squircle;
 }
 
 .tabular-nums {
@@ -133,7 +227,20 @@ html[data-fadein="pending"]::before {
   position: fixed;
   inset: 0;
   z-index: 9998;
-  background-color: #ffffff;
+  background-color: var(--n-0);
   pointer-events: none;
   animation: kioskFadeInFallback 0.4s ease 3.5s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto;
+    transition-property: opacity;
+  }
+
+  button:active:not(:disabled) {
+    transform: none;
+  }
 }

@@ -1,111 +1,155 @@
 "use client";
 
-import { useEffect } from "react";
-import { createPortal } from "react-dom";
 import type { CalendarEvent, EventCategory } from "@/lib/calendar-types";
 import {
   formatFinnishShortDate,
+  getEnglishWeekdayFullName,
   getEventDayTimeInfo,
   getWeekdayFullName,
   getWeekdayIndexMondayFirst,
 } from "@/lib/date-utils";
+import { Badge } from "./Badge";
+import { BilingualText } from "./BilingualText";
+import { CATEGORY_LABELS, CATEGORY_LABELS_FI } from "./calendar-ui";
+import { ModalDialog } from "./ModalDialog";
 import styles from "./EventDetailModal.module.css";
 
 interface EventDetailModalProps {
   event: CalendarEvent | null;
   dateKey: string | null;
-  categoryLabels: Record<EventCategory, string>;
+  categoryLabels?: Record<EventCategory, string>;
+  bilingual?: boolean;
   onClose: () => void;
 }
 
 export function EventDetailModal({
   event,
   dateKey,
-  categoryLabels,
+  categoryLabels = CATEGORY_LABELS_FI,
+  bilingual = false,
   onClose,
 }: EventDetailModalProps) {
-  useEffect(() => {
-    if (!event) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [event, onClose]);
+  const isOpen = Boolean(event && dateKey);
 
-  if (!event || !dateKey || typeof document === "undefined") return null;
+  if (!event || !dateKey) {
+    return (
+      <ModalDialog
+        isOpen={false}
+        onClose={onClose}
+        title=""
+        titleId="event-detail-title"
+      >
+        {null}
+      </ModalDialog>
+    );
+  }
 
   const timeInfo = getEventDayTimeInfo(event, dateKey);
   const timeText =
-    timeInfo.isAllDayForDay || !timeInfo.timeLabel ? "Koko päivä" : timeInfo.timeLabel;
-  const dateText = `${getWeekdayFullName(getWeekdayIndexMondayFirst(dateKey))} ${formatFinnishShortDate(dateKey)}`;
+    timeInfo.isAllDayForDay || !timeInfo.timeLabel
+      ? bilingual
+        ? undefined
+        : "Koko päivä"
+      : timeInfo.timeLabel;
+
+  const weekdayIdx = getWeekdayIndexMondayFirst(dateKey);
+  const shortDate = formatFinnishShortDate(dateKey);
   const fullDesc = event.descriptionFull ?? event.descriptionSnippet;
 
-  return createPortal(
-    <div
-      className={styles.backdrop}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="event-detail-title"
-      onClick={onClose}
-    >
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        <div className={styles.header}>
-          <div className={styles.titleGroup}>
-            <span
-              className={`${styles.categoryDot} ${styles[`cat_${event.category}`]}`}
-              aria-hidden="true"
-            />
-            <div>
-              <h2 id="event-detail-title" className={styles.title}>
-                {event.title}
-              </h2>
-              <p className={styles.metaLine}>
-                {dateText} · <span className="tabular-nums">{timeText}</span>
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            className={styles.closeBtn}
-            onClick={onClose}
-            aria-label="Sulje"
-          >
-            ✕
-          </button>
-        </div>
-
-        <div className={styles.body}>
-          <div className={styles.badges}>
-            <span className={styles.badge}>{categoryLabels[event.category]}</span>
-            {timeInfo.isAllDayForDay ? (
-              <span className={styles.badge}>Koko päivä</span>
-            ) : null}
-          </div>
-
-          {event.location ? (
-            <div className={styles.locationRow}>
-              <span className={styles.locationLabel}>Sijainti:</span>{" "}
-              <span>{event.location}</span>
-            </div>
-          ) : null}
-
-          {fullDesc ? (
-            <p className={styles.description}>{fullDesc}</p>
+  const subtitleNode = (
+    <span className="tabular-nums">
+      {bilingual ? (
+        <>
+          <BilingualText
+            fi={`${getWeekdayFullName(weekdayIdx)} ${shortDate}`}
+            en={`${getEnglishWeekdayFullName(weekdayIdx)} ${shortDate}`}
+          />
+          {" · "}
+          {timeText ? (
+            timeText
           ) : (
-            <p className={styles.emptyDesc}>Ei lisätietoja.</p>
+            <BilingualText fi="Koko päivä" en="All day" />
           )}
+        </>
+      ) : (
+        `${getWeekdayFullName(weekdayIdx)} ${shortDate} · ${timeText}`
+      )}
+    </span>
+  );
+
+  return (
+    <ModalDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      title={<span lang="fi">{event.title}</span>}
+      titleId="event-detail-title"
+      subtitle={subtitleNode}
+      headerLeading={
+        <span
+          className={styles.categoryDot}
+          data-category={event.category}
+          aria-hidden="true"
+        />
+      }
+      maxWidth="md"
+      closeLabel={bilingual ? "Sulje / Close" : "Sulje"}
+    >
+      <div className={styles.infoBlock}>
+        <div className={styles.badges}>
+          <Badge
+            variant="category"
+            category={event.category}
+            size="xs"
+            radiusLevel="r2"
+          >
+            {bilingual ? (
+              <BilingualText
+                fi={CATEGORY_LABELS[event.category].fi}
+                en={CATEGORY_LABELS[event.category].en}
+              />
+            ) : (
+              categoryLabels[event.category]
+            )}
+          </Badge>
+
+          {timeInfo.isAllDayForDay ? (
+            <Badge variant="neutral" size="xs" radiusLevel="r2">
+              {bilingual ? (
+                <BilingualText fi="Koko päivä" en="All day" />
+              ) : (
+                "Koko päivä"
+              )}
+            </Badge>
+          ) : null}
         </div>
+
+        {event.location ? (
+          <div className={styles.locationRow}>
+            <span className={styles.locationLabel}>
+              {bilingual ? (
+                <BilingualText fi="Sijainti:" en="Location:" />
+              ) : (
+                "Sijainti:"
+              )}
+            </span>{" "}
+            <span lang="fi">{event.location}</span>
+          </div>
+        ) : null}
       </div>
-    </div>,
-    document.body
+
+      {fullDesc ? (
+        <p className={styles.description} lang="fi">
+          {fullDesc}
+        </p>
+      ) : (
+        <p className={styles.emptyDesc}>
+          {bilingual ? (
+            <BilingualText fi="Ei lisätietoja." en="No additional details." />
+          ) : (
+            "Ei lisätietoja."
+          )}
+        </p>
+      )}
+    </ModalDialog>
   );
 }

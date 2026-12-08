@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { KtdLogo } from "./KtdLogo";
-import { TiluLogo } from "./TiluLogo";
+import { Badge } from "./Badge";
 import { BilingualText } from "./BilingualText";
 import { HomeQrBadge } from "./HomeQrBadge";
+import { KtdLogo } from "./KtdLogo";
+import { TiluLogo } from "./TiluLogo";
 import {
   formatFinnishShortDate,
   getEnglishWeekdayFullName,
@@ -46,10 +47,24 @@ export function DisplayHeader({
           <div className={styles.titleRow}>
             <h1 className={styles.title}>{title}</h1>
             {periodLabel ? (
-              <span className={styles.periodBadge}>{periodLabel}</span>
+              <Badge
+                variant="inverse"
+                size="xs"
+                radiusLevel="sm"
+                className={styles.headerBadge}
+              >
+                {periodLabel}
+              </Badge>
             ) : null}
             {badgeText ? (
-              <span className={styles.offsetBadge}>{badgeText}</span>
+              <Badge
+                variant="brand"
+                size="xs"
+                radiusLevel="sm"
+                className={styles.headerBadge}
+              >
+                {badgeText}
+              </Badge>
             ) : null}
           </div>
           {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
@@ -59,7 +74,7 @@ export function DisplayHeader({
       <div className={styles.rightGroup}>
         <div className={styles.timeCluster}>
           <div className={styles.clockMeta}>
-            <span className={styles.todayText}>
+            <span className={`${styles.todayText} tabular-nums`}>
               <BilingualText
                 fi={getWeekdayFullName(weekdayIdx)}
                 en={getEnglishWeekdayFullName(weekdayIdx)}
@@ -67,12 +82,14 @@ export function DisplayHeader({
               {shortDate}
             </span>
             {usedFallbackCache ? (
-              <span
-                className={styles.cacheNote}
+              <Badge
+                variant="neutral"
+                size="xs"
+                radiusLevel="sm"
                 title="Näytetään välimuistiversio / Showing cached version"
               >
                 <BilingualText fi="Välimuisti" en="Cache" />
-              </span>
+              </Badge>
             ) : null}
           </div>
           <div

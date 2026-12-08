@@ -1,13 +1,15 @@
 .calendarShell {
+  --r0: var(--kiosk-panel-radius);
   flex: 1 1 0;
   min-height: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--kiosk-panel-radius);
+  border-radius: var(--r0);
   corner-shape: squircle;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-1);
   overflow: hidden;
 }
 
@@ -15,7 +17,7 @@
   display: grid;
   grid-template-columns: clamp(58px, 4vw, 72px) repeat(7, minmax(0, 1fr));
   border-bottom: 1px solid var(--border-subtle);
-  background: #fafbfd;
+  background: var(--bg-canvas);
   flex-shrink: 0;
 }
 
@@ -25,12 +27,12 @@
   justify-content: center;
   text-align: center;
   overflow: hidden;
-  font-size: clamp(0.7rem, 0.85vw, 0.84rem);
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--ink-muted);
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+  line-height: 1.25;
+  color: var(--ink-secondary);
   border-right: 1px solid var(--border-subtle);
-  padding: var(--space-2) var(--space-1);
+  padding: var(--s-2) var(--s-1);
 }
 
 .weekdayHeaderCell {
@@ -39,11 +41,10 @@
   justify-content: flex-start;
   min-width: 0;
   overflow: hidden;
-  padding: var(--space-2) var(--space-3);
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(0.82rem, 1.02vw, 1.02rem);
-  font-weight: 600;
-  line-height: 1.2;
+  padding: var(--s-2) var(--s-3);
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  line-height: 1.25;
   color: var(--ink-secondary);
   border-right: 1px solid var(--border-subtle);
 }
@@ -53,7 +54,7 @@
 }
 
 .weekendHeader {
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
 }
 
 .weeksGrid {
@@ -78,22 +79,27 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: var(--space-2);
-  font-size: clamp(0.72rem, 0.88vw, 0.88rem);
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--ink-muted);
-  background: #fafbfd;
+  padding-top: var(--s-2);
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+  line-height: 1.25;
+  color: var(--ink-secondary);
+  background: var(--bg-canvas);
   border-right: 1px solid var(--border-subtle);
+}
+
+.mobileWeekPrefix {
+  display: none;
 }
 
 .dayCell {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--s-1);
   min-width: 0;
   min-height: 0;
-  padding: var(--space-2);
+  padding: var(--s-2);
+  border-radius: 0;
   border-right: 1px solid var(--border-subtle);
   overflow: hidden;
   background: var(--bg-surface);
@@ -104,57 +110,75 @@
 }
 
 .dayWeekend {
-  background: #fafbfd;
+  background: var(--bg-canvas);
 }
 
 .dayOutside {
-  background: #f8fafc;
+  background: var(--bg-subtle);
 }
 
 .dayOutside .dayNum,
 .dayOutside .cellEvents {
-  opacity: 0.45;
+  opacity: 0.55;
 }
 
 .dayToday {
   background: var(--bg-today);
-  box-shadow: inset 0 0 0 1px var(--tilu-red);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .dayCellTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--s-2);
   flex-shrink: 0;
+}
+
+.dayLabelGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.mobileWeekday {
+  display: none;
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  color: var(--ink-secondary);
 }
 
 .dayNum {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: clamp(24px, 1.8vw, 28px);
-  height: clamp(24px, 1.8vw, 28px);
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(0.82rem, 1vw, 1.04rem);
-  font-weight: 600;
+  min-width: var(--s-6);
+  height: var(--s-6);
+  font-size: var(--t-base);
+  font-weight: var(--w-bold);
   line-height: 1;
+  text-box: trim-both cap alphabetic;
   color: var(--ink-primary);
-  border-radius: 8px;
+  border-radius: var(--r-xs);
   corner-shape: squircle;
 }
 
 .dayNumToday {
-  background: var(--tilu-red);
-  color: #ffffff;
-  padding: 0 var(--space-2);
+  background: var(--red-600);
+  color: var(--n-0);
+  padding: var(--s-1) var(--s-2);
 }
 
 .todayTag {
-  font-size: clamp(0.66rem, 0.76vw, 0.78rem);
-  font-weight: 600;
-  line-height: 1.15;
-  color: var(--tilu-red);
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  color: var(--accent-ink);
+  white-space: nowrap;
 }
 
 .cellEvents {
@@ -162,88 +186,127 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--s-1);
   overflow: hidden;
 }
 
 .eventPill {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--s-1_5);
   min-width: 0;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  border-left: 3px solid var(--cat-general-accent);
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--r-xs);
+  corner-shape: squircle;
+  border: 1px solid var(--cat-general-border);
+  border-left: var(--s-1) solid var(--cat-general-accent);
   background: var(--cat-general-bg);
-  font-size: clamp(0.7rem, 0.84vw, 0.86rem);
-  line-height: 1.25;
+  font-size: var(--t-xs);
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 120ms var(--ease),
+    filter 150ms var(--ease),
+    border-color 150ms var(--ease);
+}
+
+.eventPill:hover {
+  filter: brightness(0.98);
+  border-color: var(--border-strong);
+}
+
+.eventPill:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .eventPill[data-category="exam"] {
+  border-color: var(--cat-exam-border);
   border-left-color: var(--cat-exam-accent);
   background: var(--cat-exam-bg);
 }
 
 .eventPill[data-category="abi"] {
+  border-color: var(--cat-abi-border);
   border-left-color: var(--cat-abi-accent);
   background: var(--cat-abi-bg);
 }
 
 .eventPill[data-category="holiday"] {
+  border-color: var(--cat-holiday-border);
   border-left-color: var(--cat-holiday-accent);
   background: var(--cat-holiday-bg);
 }
 
 .eventPill[data-category="event"] {
+  border-color: var(--cat-event-border);
   border-left-color: var(--cat-event-accent);
   background: var(--cat-event-bg);
 }
 
+.eventPill[data-category="general"] {
+  border-color: var(--cat-general-border);
+  border-left-color: var(--cat-general-accent);
+  background: var(--cat-general-bg);
+}
+
 .pillTime {
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  font-weight: var(--w-semibold);
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
   color: var(--ink-secondary);
   flex-shrink: 0;
 }
 
 .pillTitle {
-  font-weight: 500;
+  font-weight: var(--w-medium);
+  line-height: 1.15;
+  text-box: trim-both cap alphabetic;
   color: var(--ink-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .moreCount {
-  font-size: clamp(0.68rem, 0.78vw, 0.8rem);
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--ink-muted);
-  padding-left: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  color: var(--ink-secondary);
+  padding: var(--s-0_5) var(--s-1);
 }
 
-/* Portrait Kiosk layout (9:16, 1080x1920) */
+/* Portrait Kiosk & Tablet layout (>= 768px portrait, e.g. 768x1024 and 1080x1920) */
 @media (orientation: portrait) {
   .weekdayHeaderRow,
   .weekRow {
-    grid-template-columns: clamp(54px, 5.8vw, 68px) repeat(7, minmax(0, 1fr));
+    grid-template-columns: clamp(44px, 5.5vw, 68px) repeat(7, minmax(0, 1fr));
   }
 
   .weekdayHeaderCell {
-    font-size: clamp(0.85rem, 1.65vw, 1.1rem);
+    font-size: var(--t-xs);
     justify-content: center;
     text-align: center;
-    padding: var(--space-2) var(--space-1);
+    padding: var(--s-2) var(--s-1);
   }
 
   .dayCell {
-    padding: var(--space-2);
-    gap: var(--space-1);
+    padding: var(--s-1_5);
+    gap: var(--s-1);
   }
 
   .dayNum {
-    min-width: clamp(24px, 3vw, 32px);
-    height: clamp(24px, 3vw, 32px);
-    font-size: clamp(0.88rem, 1.7vw, 1.15rem);
+    min-width: var(--s-6);
+    height: var(--s-6);
+    font-size: var(--t-sm);
   }
 
   .todayTag {
@@ -253,61 +316,107 @@
   .eventPill {
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-1);
-    padding: var(--space-1) var(--space-2);
-    font-size: clamp(0.72rem, 1.3vw, 0.92rem);
+    gap: var(--s-0_5);
+    padding: var(--s-1) var(--s-1_5);
+    font-size: var(--t-xs);
     max-width: 100%;
   }
 
   .pillTitle {
     width: 100%;
+    line-height: 1.25;
     white-space: normal;
+    hyphens: auto;
     overflow-wrap: anywhere;
-    word-break: break-word;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
   }
-
-  .moreCount {
-    font-size: clamp(0.7rem, 1.25vw, 0.88rem);
-  }
 }
 
-/* Mobile student viewport (<= 768px) */
-@media (max-width: 768px) {
+/* Narrow mobile viewport (<= 767px, e.g. 360x800): stacked vertical day list */
+@media (max-width: 767px) {
   .calendarShell {
     flex: 1 0 auto;
     min-height: auto;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
   }
 
-  .weekdayHeaderRow,
-  .weeksGrid {
-    min-width: 680px;
-  }
-
-  .weekdayHeaderRow,
-  .weekRow {
-    grid-template-columns: 52px repeat(7, minmax(0, 1fr));
-  }
-
-  .weekdayHeaderCell {
-    font-size: 0.8rem;
+  .weekdayHeaderRow {
+    display: none;
   }
 
   .weeksGrid {
     flex: 0 0 auto;
-    grid-template-rows: repeat(var(--week-rows, 5), minmax(108px, auto));
+    display: flex;
+    flex-direction: column;
+  }
+
+  .weekRow {
+    display: flex;
+    flex-direction: column;
+    border-bottom: none;
+  }
+
+  .weekRow + .weekRow {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .weekNumberCell {
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--s-1);
+    padding: var(--s-2) var(--s-3);
+    border-right: none;
+  }
+
+  .mobileWeekPrefix {
+    display: inline;
+  }
+
+  .dayCell {
+    padding: var(--s-3);
+    gap: var(--s-2);
+    border-right: none;
+    border-top: 1px solid var(--border-subtle);
+    overflow: visible;
+  }
+
+  .dayOutside {
+    display: none;
+  }
+
+  .mobileWeekday {
+    display: inline-flex;
+  }
+
+  .todayTag {
+    display: inline-flex;
   }
 
   .cellEvents {
     flex: 0 0 auto;
+    gap: var(--s-1_5);
+    overflow: visible;
   }
 
   .eventPill {
-    font-size: 0.72rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-2);
+    padding: var(--s-2) var(--s-3);
+    font-size: var(--t-sm);
+  }
+
+  .pillTitle {
+    width: auto;
+    flex: 1 1 160px;
+    display: inline;
+    line-height: 1.3;
+    white-space: normal;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+    hyphens: auto;
+    overflow-wrap: break-word;
   }
 }

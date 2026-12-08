@@ -1,56 +1,445 @@
-# Tilu Info — UI & Squircle Design System (`UI.md`)
+# Tilu Info — UI Design System (`UI.md`)
 
-> **Rule:** Every new or modified UI component must follow this document. Whenever a new UI pattern, token, or component is introduced, **update `UI.md`** in the same change.
+> **Rule:** Read this file before creating or changing any UI. When you add a token, component, pattern or animation, update this file in the same change.
+> **Stack:** Next.js 16 (App Router), CSS Modules, `next/font/google`. Read `node_modules/next/dist/docs/` before using Next APIs.
 
----
-
-## 1. Core Principle: Everything Is Squircle
-All interactive and structural surfaces—cards, buttons, badges, modals, inputs, and containers—use **squircle geometry**:
-- Use `corner-shape: squircle;` alongside `border-radius` on all rounded surfaces (progressive enhancement for modern Chromium/WebKit, with smooth `border-radius` fallback everywhere else).
-- **Never** use sharp `0px` corners on cards, buttons, or badges.
-- **Never** mix `999px` full-circle pills with boxy cards—use the squircle radius scale below so every element shares the same continuous curvature.
-
-### Squircle Radius Scale
-| Token / Role | `border-radius` | `corner-shape` | Usage |
-| :--- | :--- | :--- | :--- |
-| `--radius-lg` (`20px`) | `20px` | `squircle` | Page cards, day cards, header, modals, sections |
-| `--radius-md` (`14px`) | `14px` | `squircle` | Event cards, staff cards, schedule boxes, modal options |
-| `--radius-sm` (`10px`) | `10px` | `squircle` | Buttons, nav tabs, inputs, copy buttons |
-| Badges / Chips | `8px` | `squircle` | Category badges, status badges, period/today tags |
-| Icon / Close Buttons | `12px` | `squircle` | Square icon buttons (e.g. modal close `✕`) |
+Contents: 1 Principles · 2 Concentric squircle geometry · 3 Spacing · 4 Typography (Poppins) · 5 Color palette · 6 Elevation · 7 Motion · 8 Components · 9 Checklist · 10 Redesign prompt
 
 ---
 
-## 2. Color Tokens (`src/app/globals.css`)
-Always use CSS variables from `globals.css` rather than hardcoded hex values:
-- **Surfaces**: `--bg-canvas`, `--bg-surface`, `--bg-subtle`, `--bg-today`
-- **Borders**: `--border-subtle`, `--border-strong`
-- **Text**: `--ink-primary`, `--ink-secondary`, `--ink-muted`
-- **Brand**: `--tilu-red`, `--tilu-red-soft`, `--tilu-red-border`
-- **Categories**:
-  - `exam`: `--cat-exam-accent`, `--cat-exam-bg`
-  - `abi`: `--cat-abi-accent`, `--cat-abi-bg`
-  - `holiday`: `--cat-holiday-accent`, `--cat-holiday-bg`
-  - `event`: `--cat-event-accent`, `--cat-event-bg`
-  - `general`: `--cat-general-accent`, `--cat-general-bg`
+## 1. Principles
+1. **Everything is a squircle.** Cards, buttons, badges, inputs, modals, banners, images and tooltips all use `border-radius` + `corner-shape: squircle`. Use the `.squircle` rule (§2.4), not hand-written pairs.
+2. **Nested surfaces are concentric.** Inner radius = outer radius − padding between them. Never pick a nested radius by eye.
+3. **Tokens only.** No raw `px` radii, no raw hex colors, no raw `font-weight`/`font-size` numbers in component CSS. The only exceptions are 1px borders and `50%` for circles (avatars, status dots).
+4. **One font, four weights.** Poppins 400/500/600/700, all loaded. Never use a weight that is not loaded.
+5. **Tilu red is the only brand accent.** Category colors are semantic and must never be confused with it.
+6. **Two surfaces, one system.** The student site (mobile first, fixed type scale) and the kiosk (`/live /viikko /kuukausi /kanslia`, fluid type scale) share every token. They differ only in the type and spacing scale they pick.
+7. **Never make kiosk UI dense.** Kiosk displays (`/live /viikko /kuukausi /kanslia`) must always be easy to look at from a distance — generous `--t-*` type steps, roomy `--s-*` spacing and row heights, max 2 columns on `/kanslia` staff cards, and minimal `QR_QUIET_ZONE = 2` so the QR code stays large and scannable.
 
 ---
 
-## 3. Motion & Micro-interactions
-- **Page / View Entry**: `animation: pageEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;`
-- **Week Turn**: `key={mondayKey}` with `animation: weekSlideIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;`
-- **Button Press**: `:active:not(:disabled) { transform: scale(0.97); }`
-- **Expandable Cards**: Smooth chevron rotation (`200ms cubic-bezier(0.22, 1, 0.36, 1)`) and CSS grid accordion (`grid-template-rows: 0fr -> 1fr`, `220ms cubic-bezier(0.22, 1, 0.36, 1)`).
-- **Modals**: `backdropFade` (`180ms`) + `modalPop` (`220ms cubic-bezier(0.22, 1, 0.36, 1)`).
-- **Footer Brand (`KtdLogo`)**: Default `ktdFadeIn` (`600ms ease-out both`).
+## 2. Concentric squircle geometry
+
+### 2.1 The rule
+```
+inner radius = max( outer radius − padding , --r-min )
+```
+`padding` is the distance from the outer edge to the inner box. That is the parent's padding, or the parent's padding plus border plus any gap you want to keep uniform. With this rule the gap between the two curves is constant all the way around the corner.
+
+**Squircle note.** `corner-shape: squircle` bulges toward the corner, so the curve looks larger than a circular arc of the same radius. The subtraction rule stays valid: both curves use the same shape, so they stay parallel. Don't "correct" it with extra offsets.
+
+When `outer radius ≤ padding`, the inner box would get a negative radius. Clamp it to `--r-min` (4px). If the clamp triggers, it means the padding is too large for that outer radius. Prefer reducing the padding or raising the outer radius.
+
+### 2.2 Radius tokens (`globals.css`)
+| Token | Value | Typical role |
+| :-- | :-- | :-- |
+| `--r-xl` | `28px` | Page panels, kiosk panels, modals, hero banners |
+| `--r-lg` | `20px` | Cards (day, staff, launcher tile), sheet sections |
+| `--r-md` | `14px` | Items inside cards (event row, contact row), segmented controls |
+| `--r-sm` | `10px` | Buttons, tabs, inputs, QR badge |
+| `--r-xs` | `6px` | Chips, badges, date pills, inner tags |
+| `--r-min` | `4px` | Floor for computed inner radii |
+
+The scale steps by the paddings the system uses (4, 6, 8), so every tier is "the previous tier minus a standard padding":
+`28 − 8 = 20` · `20 − 6 = 14` · `14 − 4 = 10` · `10 − 4 = 6`.
+
+### 2.3 Nesting recipe (depth-indexed variables)
+CSS custom properties can't reference themselves, so each nesting level has its own variable. A surface declares its radius and padding, and the next level reads them.
+
+```css
+/* globals.css */
+:root { --r-min: 4px; }
+
+/* Level 0: outermost surface */
+.panel {
+  --r0: var(--r-xl);
+  --p0: var(--s-2);                           /* 8px */
+  padding: var(--p0);
+  border-radius: var(--r0);
+}
+
+/* Level 1: surface directly inside .panel */
+.card {
+  --r1: max(calc(var(--r0) - var(--p0)), var(--r-min));   /* 28 − 8 = 20 */
+  --p1: var(--s-1_5);                                      /* 6px */
+  padding: var(--p1);
+  border-radius: var(--r1);
+}
+
+/* Level 2: surface inside .card */
+.row {
+  --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));   /* 20 − 6 = 14 */
+  border-radius: var(--r2);
+}
+```
+Rules:
+- A level reads only the previous level's `--rN` and `--pN`. It never hard-codes a token for its own radius.
+- If an element is nested in a flex or grid wrapper with its own padding, add that padding into the `calc()`.
+- A child that touches the parent's edge (no padding) simply inherits the parent's `--rN` and radius, so it uses `border-radius: var(--rN)` of the same level.
+- Only the outermost surface picks a token (`--r-xl` … `--r-xs`). Everything inside is computed.
+- Keep `--pN` on the standard paddings (`--s-1`, `--s-1_5`, `--s-2`, `--s-3`). Don't invent in-between values.
+
+**Worked example: event card inside a day panel**
+```
+panel   r=28  pad 8   →  card   r=20 (28−8)
+card    r=20  pad 6   →  row    r=14 (20−6)
+row     r=14  pad 4   →  badge  r=10 (14−4)
+```
+Pre-computed pairs live in the table below, so you can also use tokens directly when the pair appears in this table.
+
+| Outer | Padding | Inner |
+| :-- | :-- | :-- |
+| `--r-xl` 28 | `--s-2` 8 | `--r-lg` 20 |
+| `--r-xl` 28 | `--s-3` 12 | 16 → computed |
+| `--r-xl` 28 | `--s-4` 16 | 12 → computed |
+| `--r-lg` 20 | `--s-1` 4 | 16 → computed |
+| `--r-lg` 20 | `--s-1_5` 6 | `--r-md` 14 |
+| `--r-lg` 20 | `--s-2` 8 | 12 → computed |
+| `--r-lg` 20 | `--s-3` 12 | 8 → computed |
+| 16 | `--s-1` 4 | 12 → computed |
+| 16 | `--s-1_5` 6 | `--r-sm` 10 |
+| 16 | `--s-2` 8 | 8 → computed |
+| 16 | `--s-3` 12 | `--r-min` 4 → computed |
+| `--r-md` 14 | `--s-1` 4 | `--r-sm` 10 |
+| `--r-md` 14 | `--s-2` 8 | `--r-xs` 6 |
+| 12 | `--s-1_5` 6 | `--r-xs` 6 |
+| 12 | `--s-2` 8 | `--r-min` 4 → computed |
+| `--r-sm` 10 | `--s-1` 4 | `--r-xs` 6 |
+
+If a design needs a pair that is not in the table, use the computed form. Do not add an off-scale token.
+
+### 2.4 Squircle utility
+```css
+/* globals.css */
+.squircle,
+[data-squircle] { corner-shape: squircle; }   /* progressive enhancement; border-radius is the fallback */
+```
+Every element with a `border-radius` also gets `corner-shape: squircle`. Add a stylelint-style grep check (see §9). Also apply it to `overflow: hidden` clips, `::before`/`::after` overlays, focus rings (`outline` follows radius, so give rings the same radius) and image wrappers.
+
+**Focus ring:** `outline: 2px solid var(--red-500); outline-offset: 2px;` — with `outline-offset: 2px` the ring is concentric automatically, because browsers offset the radius by the same amount.
+
+**Borders:** a 1px border counts as padding. If a bordered surface has `padding: 12px`, its content sits at 13px from the outer edge. Use the 13 in the `calc()` when the difference matters, or use `box-shadow: inset 0 0 0 1px` for the border so it adds nothing to layout.
 
 ---
 
-## 4. Component Inventory
-- `StudentShell` (`src/components/StudentShell.tsx`): Shared mobile-first + desktop (`max-width: 1360px`) layout with `TiluLogo`, single-line squircle nav tabs (`Kalenteri`, `Henkilökunta`), and footer (`KtdLogo`, `hello@ktd.one`, `tikkurilanlukio@vantaa.fi`, subtle `/kiosk` link).
-- `StudentCalendarPage` (`src/components/StudentCalendarPage.tsx`): Interactive week calendar (`MIN_WEEK_OFFSET = -1`), clickable week-spanning banner strip for 3+ day all-day events, event cards opening `EventDetailModal`, and `SubscribeModal`.
-- `WeekBoard` & `LiveWeekBoard` (`src/components/WeekBoard.tsx`, `src/components/LiveWeekBoard.tsx`): Kiosk week views hoisting 3+ day all-day events into a compact `--radius-md` squircle **Week Banner Strip** (with `8px` squircle date pills) above the day columns.
-- `EventDetailModal` (`src/components/EventDetailModal.tsx`): Portal-rendered squircle modal displaying full event title, date/time, category, location, and untruncated multi-line description.
-- `SubscribeModal` (`src/components/SubscribeModal.tsx`): 1-tap `webcal://`, Google Calendar, and Copy ICS link modal.
-- `StaffDirectoryPage` (`src/components/StaffDirectoryPage.tsx`): Live kanslia open/closed status, normal & exam week hours, and staff contact cards with `mailto:`, `tel:`, and 1-tap `Kopioi`.
-- `DisplayHeader` & `HomeQrBadge` (`src/components/DisplayHeader.tsx`, `src/components/HomeQrBadge.tsx`): Kiosk top bar across all kiosk views (`/live`, `/viikko`, `/kuukausi`, `/kanslia`) with the QR-only `--radius-sm` squircle badge (`showHomeQr`, default `true`) positioned between the clock and `ktd.one` brand badge, automatically picking up `window.location.origin` and linking to `/`.
+## 3. Spacing
+4px grid. Tokens (`globals.css`):
+
+| Token | px | Token | px |
+| :-- | :-- | :-- | :-- |
+| `--s-0_5` | 2 | `--s-6` | 24 |
+| `--s-1` | 4 | `--s-8` | 32 |
+| `--s-1_5` | 6 | `--s-10` | 40 |
+| `--s-2` | 8 | `--s-12` | 48 |
+| `--s-3` | 12 | `--s-16` | 64 |
+| `--s-4` | 16 | | |
+| `--s-5` | 20 | | |
+
+Roles: panel padding `--s-2`…`--s-4` · card padding `--s-3`…`--s-4` · row/item padding `--s-2`…`--s-3` · component gap `--s-2`/`--s-3` · section gap `--s-6`. Kiosk frame tokens (`--kiosk-pad-*`, `--kiosk-gap`) are built from these and keep their orientation and viewport overrides.
+
+---
+
+## 4. Typography (Poppins)
+
+### 4.1 Loading
+```tsx
+// src/app/layout.tsx
+import { Poppins } from "next/font/google";
+
+const poppins = Poppins({
+  subsets: ["latin", "latin-ext"],       // latin-ext for ä ö å š ž
+  weight: ["400", "500", "600", "700"],  // Poppins has no variable font; list every weight used
+  style: ["normal"],
+  display: "swap",
+  variable: "--font-poppins",
+});
+// <html lang="fi" className={poppins.variable}>
+```
+Remove `Inter` and `Plus_Jakarta_Sans`. Remove all `--font-display` / `--font-sans` usages. Use only `var(--font)`:
+```css
+:root { --font: var(--font-poppins), system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; }   /* ICS URLs only */
+body { font-family: var(--font); font-weight: var(--w-regular); font-optical-sizing: auto; }
+```
+Verify that Finnish characters (ä, ö, å) render from Poppins, not the fallback, and that no weight outside 400/500/600/700 appears in the final CSS.
+
+### 4.2 Weight tokens and roles
+| Token | Weight | Use |
+| :-- | :-- | :-- |
+| `--w-regular` | 400 | Body text, descriptions, meta, timestamps, helper text |
+| `--w-medium` | 500 | Labels, nav tabs, buttons, badges, form inputs, table headers |
+| `--w-semibold` | 600 | Card titles, event titles, section headings, modal titles, staff names, kiosk clock |
+| `--w-bold` | 700 | Hero/page title, big numerals (date numbers, counts). Nothing else. |
+
+Never use 300, 800 or 900 (not loaded). Weight steps only by role; don't use bold for emphasis within body text (use 500 or 600).
+
+### 4.3 Size and line-height scale
+Poppins is wide and has a tall x-height. It needs more leading than Inter and less letter-spacing on titles.
+
+| Token | Student (fixed) | Kiosk (fluid) | Line-height | Letter-spacing | Typical role |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `--t-xs` | 12px | `clamp(0.75rem, 0.85vw, 0.9rem)` | 1.4 | `0.01em` | Badges, meta |
+| `--t-sm` | 14px | `clamp(0.85rem, 1vw, 1.05rem)` | 1.5 | 0 | Secondary text, buttons |
+| `--t-base` | 16px | `clamp(0.95rem, 1.15vw, 1.2rem)` | 1.5 | 0 | Body |
+| `--t-lg` | 18px | `clamp(1.05rem, 1.35vw, 1.4rem)` | 1.4 | `-0.005em` | Card titles |
+| `--t-xl` | 22px | `clamp(1.25rem, 1.8vw, 1.8rem)` | 1.3 | `-0.01em` | Section headings |
+| `--t-2xl` | 28px | `clamp(1.6rem, 2.4vw, 2.4rem)` | 1.2 | `-0.015em` | Page titles |
+| `--t-3xl` | 36px | `clamp(2rem, 3.4vw, 3.6rem)` | 1.1 | `-0.02em` | Kiosk clock, hero numerals |
+
+No other font sizes. Replace the ~40 ad-hoc values with the nearest token. Use `font-variant-numeric: tabular-nums` on times, dates and counts.
+
+**Kiosk fluid-type mechanism:** `:root` defines the fixed student `--t-*` tokens, and `globals.css` defines a `.kiosk` scope class that overrides `--t-xs`…`--t-3xl` with the fluid `clamp()` values above. `KioskFrame.tsx` applies `className="kiosk ..."` on `<main>`, so all four wall-display routes (`/live`, `/viikko`, `/kuukausi`, `/kanslia`) and shared components inside them automatically scale fluidly while student routes (`/`, `/henkilokunta`, `/kiosk`) and portaled modals (`ModalDialog` mounted on `document.body`) stay on the fixed scale.
+
+**Bilingual labels (`BilingualText`):** Sub-label sizing uses the `subSize?: "xs" | "sm" | "base" | "lg"` prop (default `"xs"`) mapped to `--t-xs`…`--t-lg` utility classes rather than `em` units.
+
+### 4.4 Badge / Pill / Chip Vertical Centering with Poppins
+Poppins has asymmetric ascender/descender metrics above cap height, so normal `line-height` boxes shift pills downward. All badges, pills, and chips (`Badge`, `WeekBannerStrip` `.bannerDatePill`, `MonthBoard` `.dayNum` / `.todayTag` / `.eventPill`, and kiosk clock) use:
+```css
+display: inline-flex;
+align-items: center;
+justify-content: center;
+line-height: 1;
+text-box: trim-both cap alphabetic;
+```
+paired with symmetric vertical padding (`--s-1` / `--s-1_5`). `BilingualText` propagates `line-height: inherit; text-box: inherit;` onto `.bilingual`, `.fi`, `.sep`, and `.en`, and badges/pills set `--bilingual-en-opacity: 1` (with `--bilingual-sep-opacity: 0.85`) so bilingual labels stay both optically centered and WCAG AA compliant.
+
+Minimum text size is 12px (student) and `--t-xs` fluid (kiosk). Kiosk body copy should be at least `--t-sm`, so it stays legible from a distance. Never make kiosk UI dense: kiosk views must always be easy to read from across a room with generous type, spacing, and minimum sizes.
+
+---
+
+## 5. Color palette (derived from Tilu red `#eb3b32`)
+
+### 5.1 Brand ramp
+| Token | Hex | Use |
+| :-- | :-- | :-- |
+| `--red-50` | `#fff1f0` | Today tint, soft backgrounds |
+| `--red-100` | `#ffe0dd` | Hover tint, selected row |
+| `--red-200` | `#ffc6c1` | Brand borders |
+| `--red-300` | `#ff9d95` | Disabled brand |
+| `--red-400` | `#f76e64` | Hover on dark surfaces |
+| **`--red-500`** | **`#eb3b32`** | **Tilu red: primary accent, links, active tab indicator, focus ring** |
+| `--red-600` | `#d12a22` | Pressed / hover on primary buttons |
+| `--red-700` | `#ae211b` | Text on red-50/100 (AA) |
+| `--red-800` | `#8c1f1a` | Dark accents |
+| `--red-900` | `#741f1b` | Deepest |
+
+Primary button: bg `--red-500`, text `--n-0`; hover `--red-600`. Red text on white must be `--red-600` (`--accent-strong`) or `--red-700` (`--accent-ink`) for AA (`--red-500` on white is 3.9:1, which is OK for ≥18px or bold text only). Small solid red pills/badges (`Badge` `variant="brandSolid"`, `--t-xs`) use `--red-600` background with `--n-0` text (`5.17:1` AA).
+
+### 5.2 Neutral ramp (red-tinted, so it sits well with the brand)
+| Token | Hex | Token | Hex |
+| :-- | :-- | :-- | :-- |
+| `--n-0` | `#ffffff` | `--n-500` | `#7d7474` |
+| `--n-50` | `#faf8f8` | `--n-600` | `#5c5454` |
+| `--n-100` | `#f3f0f0` | `--n-700` | `#433d3d` |
+| `--n-200` | `#e7e2e2` | `--n-800` | `#2b2727` |
+| `--n-300` | `#d4cdcd` | `--n-900` | `#181515` |
+| `--n-400` | `#a69d9d` | | |
+
+### 5.3 Semantic aliases (use these in components)
+| Token | → | Role |
+| :-- | :-- | :-- |
+| `--bg-canvas` | `--n-50` | Page background |
+| `--bg-surface` | `--n-0` | Cards, panels, modals |
+| `--bg-subtle` | `--n-100` | Inner rows, inputs, segmented control track |
+| `--bg-today` | `--red-50` | Today column / card |
+| `--border-subtle` | `--n-200` | Default borders |
+| `--border-strong` | `--n-300` | Hover/active borders |
+| `--ink-primary` | `--n-900` | Titles, body |
+| `--ink-secondary` | `--n-600` | Descriptions |
+| `--ink-muted` | `--n-500` | Meta, placeholders (≥14px only) |
+| `--accent` | `--red-500` | Brand accent |
+| `--accent-strong` | `--red-600` | Accent text on light backgrounds, button hover |
+| `--accent-soft` | `--red-50` | Accent backgrounds |
+| `--accent-border` | `--red-200` | Accent borders |
+
+### 5.4 Category colors
+Each has `accent` (text/dot/stripe), `bg`, `border`. Text on `bg` uses the `ink` column and must pass AA.
+
+| Category | Accent | Bg | Border | Ink (text on bg) |
+| :-- | :-- | :-- | :-- | :-- |
+| `exam` amber | `#d97706` | `#fffbeb` | `#fde68a` | `#92400e` |
+| `abi` indigo | `#4f46e5` | `#eef2ff` | `#c7d2fe` | `#3730a3` |
+| `holiday` emerald | `#059669` | `#ecfdf5` | `#a7f3d0` | `#065f46` |
+| `event` magenta | `#c026d3` | `#fdf4ff` | `#f5d0fe` | `#86198f` |
+| `general` sky | `#0284c7` | `#f0f9ff` | `#bae6fd` | `#075985` |
+
+Tokens: `--cat-{name}-accent|bg|border|ink`. The event category is magenta so that it never reads as the brand red. Red is reserved for brand, "today", destructive/closed status and focus.
+
+### 5.5 Status & Special Tokens
+- **Status:** `--ok` `#059669` (open; pair with `--cat-holiday-bg` / `--cat-holiday-ink` for AA text) · `--warn` `#d97706` (pair with `--cat-exam-bg` / `--cat-exam-ink`) · `--danger` `--red-600` (closed; pair with `--red-50` / `--red-700`).
+- **Scrim:** `--bg-scrim: rgb(24 21 21 / 0.45);` for modal backdrops.
+- **KTD Intro Gradient (`KioskFadeInOverlay`):** `--ktd-grad-1: #e96a35`, `--ktd-grad-2: #d95960`, `--ktd-grad-3: #cf4a74`, `--ktd-grad-4: #bd31a4`, `--ktd-grad-5: #ae15dc` live in `globals.css` so SVG stops never hard-code hexes outside `globals.css`.
+
+---
+
+## 6. Elevation
+```css
+--shadow-1: 0 1px 2px rgb(24 21 21 / .05), 0 2px 8px rgb(24 21 21 / .04);   /* cards */
+--shadow-2: 0 4px 16px rgb(24 21 21 / .08);                                   /* hover, sticky header */
+--shadow-3: 0 12px 40px rgb(24 21 21 / .16);                                  /* modals */
+```
+Inner surfaces (level ≥ 1) use a border, not a shadow. Shadows only on level 0 surfaces.
+
+---
+
+## 7. Motion
+Easing token `--ease: cubic-bezier(0.22, 1, 0.36, 1)`.
+- Page / view entry: `pageEnter 260ms var(--ease) both`
+- Week turn: `key={mondayKey}` + `weekSlideIn 240ms var(--ease) both`
+- Button press: `:active:not(:disabled) { transform: scale(0.97); }`
+- Accordion: chevron rotation `200ms var(--ease)`, grid `0fr → 1fr` `220ms var(--ease)`
+- Modal: `backdropFade 180ms` + `modalPop 220ms var(--ease)`
+- Footer brand (`KtdLogo`): `ktdFadeIn 600ms ease-out both`
+- Respect `prefers-reduced-motion: reduce` (disable transforms and slides, keep opacity).
+
+---
+
+## 8. Component inventory
+Radius column shows the chain: outer token (`--r0`, `--p0`) → inner computed (`--r1`…).
+
+| Component | File | Geometry |
+| :-- | :-- | :-- |
+| `calendar-ui` | `calendar-ui.ts` | Shared UI helpers (`CATEGORY_LABELS`, `formatOffsetBadgeLabel`, `translateRoleToEn`, `getStaffDensity`, `getEventStatuses`, `formatTimeLabel`) |
+| `Badge` | `Badge.tsx` | Unified squircle pill (`neutral`, `brand`, `brandSolid` `--red-600`, `inverse`, `ok`, `warn`, `danger`, `category`) with `line-height: 1; text-box: trim-both cap alphabetic;` + `--bilingual-en-opacity: 1`; `radiusLevel`: `xs` (`--r-xs`), `sm` (`--r-sm`), `r1`/`r2`/`r3` computed; `pulseDot` uses `50%` circle without `corner-shape` |
+| `SiteFooter` | `SiteFooter.tsx` | Shared footer (`student` & `launcher` variants) with `KtdLogo`, `hello@ktd.one`, `tikkurilanlukio@vantaa.fi`, `/kiosk` link (`--r-xs` focusable links) |
+| `ModalDialog` | `ModalDialog.tsx` | Shared portal modal (`Escape`, scroll lock, focus restore); `--r0: var(--r-xl)` (pad `--s-4`) → `--r1` (12) `.closeBtn` |
+| `WeekBannerStrip` | `WeekBannerStrip.tsx` | Interactive ≥3-day all-day event strip; `--r0: var(--r-md)` (pad `--s-2`) → `--r1` (`--r-xs` 6) cap-trimmed `.bannerDatePill` |
+| `EventCard` | `EventCard.tsx` | Shared interactive `<button>` card used across student & kiosk week views; reads `--r0`/`--p0` → `--r1` (14 student / 16 kiosk), `--p1: var(--s-2)` → `--r2` (`Badge` `6` / `8`); supports `descriptionMode` (`none` / `snippet` / `expandable`) |
+| `DayCard` | `DayCard.tsx` | Shared day card/column; `surface="student"` (`--r-lg` 20, pad `--s-1_5` → `--r1` 14, header `--p1: var(--s-2)` → `Badge r2` = 6) or `surface="kiosk"` (`--kiosk-panel-radius` 28, pad `--s-3` → `--r1` 16, header `--p1: var(--p0)` → `Badge r2` = 4), optional `AutoScrollList` |
+| `KansliaCards` | `KansliaCards.tsx` | Shared `KansliaStatusCard`, `KansliaScheduleCard`, `StaffContactCard`; reads `--r0: var(--r-xl)` (28), `--p0: var(--s-3)` (12) → `--r1` (16); student `.statusCard`/`.staffCard` (`--p1: var(--s-1_5)` 6 → `--r2` 10, `--p2: var(--s-1)` 4 → `--r3` 6 copy button) and `.scheduleBox` (`--p1: var(--s-3)` 12 → `Badge r2` = 4); `surface="kiosk"` scales up (`--t-2xl`/`--t-xl` staff names, `--t-lg` contact values, `--t-sm` labels, `--t-2xl` schedule hours, `--t-base` status detail, `--s-12` contact rows, `.staffCard` `--p1: var(--s-2)` 8 → `--r2` 8, `.scheduleBox` `--p1: var(--s-4)` 16 → `Badge r2` = 4); `.statusDot` uses `50%` circle without `corner-shape` |
+| `StudentShell` | `StudentShell.tsx` | Header `--r0: var(--r-xl)` (28), `--p0: var(--s-3)` (12) → `.brandLink`/`.nav` `--r1` (16), `--p1: var(--s-1)` (4) → `.navTab` `--r2` (12); uses `SiteFooter` |
+| `StudentCalendarPage` | `StudentCalendarPage.tsx` | Toolbar `--r0: var(--r-xl)` (28), `--p0: var(--s-4)` (16) → buttons `--r1` (12); composes `WeekBannerStrip`, `DayCard`, `EventCard`, `EventDetailModal`, `SubscribeModal` |
+| `StaffDirectoryPage` | `StaffDirectoryPage.tsx` | Status/staff panels `--r0: var(--r-xl)` (28), `--p0: var(--s-3)` (12) → search input & `KansliaCards` `--r1` (16) → rows `--r2` (10) → copy `--r3` (6) |
+| `HomeLauncher` | `HomeLauncher.tsx` | Hero/sections `--r0: var(--r-xl)` (28), `--p0: var(--s-3)` (12) → `.navCard`/`.liveCard` (`--r1` 16, `--p1: var(--s-3)` 12 → `Badge r2` = 4) and `.todayItem`/`.liveGenerator` (`--r1` 16, `--p1: var(--s-2)` 8 → `--r2` 8); uses `SiteFooter` |
+| `WeekBoard`, `LiveWeekBoard` | `WeekBoard.tsx`, `LiveWeekBoard.tsx` | Composes `KioskFrame`, `WeekBannerStrip`, `DayCard` (kiosk + `AutoScrollList`), `EventCard` + `EventDetailModal`; `LiveWeekBoard` bounds inactive layer to `--s-4` (`16px`) with `inert` and insets `.progressTrack` by `--kiosk-safe-border` |
+| `MonthBoard` | `MonthBoard.tsx` | `.calendarShell` `--r0: var(--kiosk-panel-radius)` (28) `overflow: hidden` clips corner grid cells; interior cells `border-radius: 0`; cap-trimmed `.dayNum`/`.eventPill` `--r-xs` (6); interactive `.eventPill` opens `EventDetailModal`; stacked vertical day agenda `<768px` |
+| `KansliaBoard` | `KansliaBoard.tsx` | Omits `periodLabel` from `DisplayHeader`; panels `--r0: var(--kiosk-panel-radius)` (28), `--p0: var(--s-3)` (12) → `KansliaCards` (`surface="kiosk"`, `--r1` 16 → `--r2` 8 / `Badge r2` = 4); limits `.secretaryList` to 1–2 roomy columns (never 3 dense columns) inside `AutoScrollList` |
+| `DisplayHeader`, `HomeQrBadge` | `DisplayHeader.tsx`, `HomeQrBadge.tsx` | Header `--r0: var(--r-xl)` (28), `--p0: var(--s-2)` (8) → `--r1` (20), `min-height: clamp(82px, 9.4dvh, 106px)` (portrait `clamp(88px, 5.8dvh, 108px)`); `.brandBadge`/`.qrCard` `--r1` (20), TV-scannable `HomeQrBadge` (`clamp(72px, 8.2dvh, 90px)` landscape, `clamp(76px, 5.0dvh, 92px)` portrait) with thinner `--p1: var(--s-1)` (4) → `.qrInner` (`--r2` 16 squircle white frame wrapping `<svg>` with `QR_QUIET_ZONE = 2` modules); `.timeCluster` places the single-line bilingual date (`.todayText` in `.clockMeta`) to the left of the cap-trimmed `--t-3xl` / `--w-semibold` (`600`) clock on one horizontal row, vertically centered beside `HomeQrBadge` and the KTD brand (stacking right-aligned in portrait) |
+| `KioskFrame` | `KioskFrame.tsx` | Applies `.kiosk` fluid-type scope, `--kiosk-safe-border` (`?border=`), `--kiosk-pad-*`, `--kiosk-gap`, `DisplayHeader` |
+| `EventDetailModal` | `EventDetailModal.tsx` | Uses `ModalDialog` (`--r0: var(--r-xl)`, `--p0: var(--s-4)`) → `.infoBlock` (`--r1` 12, `--p1: var(--s-2)` 8 → `Badge r2` = 4), `.categoryDot` `--r-min` (4) |
+| `SubscribeModal` | `SubscribeModal.tsx` | Uses `ModalDialog` (`--r0: var(--r-xl)`, `--p0: var(--s-4)`) → `.optionBtn` `--r1` (12), `--p1: var(--s-1_5)` (6) → `.optionIcon` `--r2` (6) |
+| `TiluLogo`, `KtdLogo` | `TiluLogo.tsx`, `KtdLogo.tsx` | Brand wordmarks; no radius |
+| `AutoScrollList`, `BilingualText`, `KioskFadeInOverlay` | `*.tsx` | Auto-scroll utility, `BilingualText` (`subSize` `--t-*` mapping), `?fadein` curtain using `--n-0` and `--ktd-grad-1`..`5` |
+
+Keep this table in sync when a component is added or changed.
+
+---
+
+## 9. Checklist and audits
+Before merging any UI change, check:
+- [ ] Every `border-radius` uses a `--r-*` token or a `calc()` from `--rN`/`--pN` (grep: `border-radius:\s*\d` must return nothing, except `50%`).
+- [ ] Every `border-radius` has `corner-shape: squircle` (or the element has `.squircle`).
+- [ ] Nested surfaces: radius = parent radius − parent padding (clamped to `--r-min`).
+- [ ] No `font-family` other than `var(--font)` / `var(--font-mono)`; no `Inter`, no `Plus Jakarta`.
+- [ ] `font-weight` uses `--w-*` only; no 800, 300 or 900.
+- [ ] `font-size` uses `--t-*` only.
+- [ ] No raw hex outside `globals.css`.
+- [ ] Padding/margin/gap use `--s-*`.
+- [ ] Contrast AA on text; focus ring visible; `prefers-reduced-motion` honoured.
+- [ ] Looks right at 360px, 768px, 1920×1080 and portrait kiosk.
+
+Quick audit commands:
+```bash
+cd src
+grep -rnE "border-radius:" --include=*.css . | grep -vE "var\(--r|var\(--kiosk-panel-radius|calc\(|50%|0\s*;"
+grep -rnE "font-weight:" --include=*.css . | grep -vE "var\(--w"
+grep -rnE "font-size:" --include=*.css . | grep -v "var(--t"
+grep -rnE "#[0-9a-fA-F]{3,8}\b" --include=*.css --include=*.tsx --include=*.ts components app | grep -v globals.css
+grep -rnE "\bInter\b|Plus_Jakarta|--font-display|--font-sans" .
+grep -rn "!important" --include=*.css .
+# Per-rule corner-shape: squircle check: every CSS rule with border-radius (except 50% circles and 0) must declare corner-shape: squircle
+```
+
+---
+
+## 10. Massive redesign prompt
+
+Copy everything inside the block below into a new agent session at the repo root.
+
+````text
+ROLE
+You are a senior front-end engineer and design-systems specialist. You are performing a full UI refactor and redesign of "Tilu Info" (Next.js 16 App Router, React 19, CSS Modules, no Tailwind) in /home/ktd/Documents/tilu-info. The site serves two audiences with one design system: (a) a mobile-first student site (/, /henkilokunta) and (b) wall-mounted kiosk screens (/live, /viikko, /kuukausi, /kanslia, /kiosk). The UI is bilingual FI/EN.
+
+READ FIRST (mandatory)
+1. AGENTS.md. This is NOT the Next.js you know: read the relevant guides in node_modules/next/dist/docs/ before writing Next code (especially next/font and CSS handling).
+2. UI.md, entirely. It is the spec; sections 2 to 7 are normative. If this prompt and UI.md disagree, UI.md wins, and you update UI.md in the same change if you find that the spec is wrong.
+3. src/app/globals.css, src/app/layout.tsx and every *.module.css under src/components.
+
+GOALS
+G1. Concentric squircles: every nested surface has radius = parent radius − parent padding (clamped to --r-min 4px), via the depth-indexed variable recipe in UI.md §2.3. Every rounded element also has corner-shape: squircle.
+G2. Poppins only (next/font/google, weights 400/500/600/700, subsets latin + latin-ext), replacing Inter and Plus Jakarta Sans. Weights follow UI.md §4.2 exactly. No weight 800/300/900.
+G3. A single type scale (UI.md §4.3): student site fixed sizes, kiosk fluid clamp() sizes. Collapse the ~40 ad-hoc font sizes to the --t-* tokens.
+G4. A single spacing scale on the 4px grid (--s-*), replacing raw paddings, margins and gaps.
+G5. The new palette (UI.md §5): red ramp from #eb3b32, red-tinted neutral ramp, semantic aliases, category colors with an `ink` text color; the event category becomes magenta so it is never confused with brand red.
+G6. Keep all behavior, data flow, routes, ICS/kanslia logic, kiosk query params (fadein, border, QR badge), animations and accessibility. This is a visual refactor, not a functional one.
+
+NON-GOALS
+No new features, no dependency changes besides next/font usage, no dark mode, no changes under src/lib except if a type import must be adjusted. Do not touch public/ assets.
+
+PHASES (do them in order; after each phase run `npm run lint` and `npm run build`, and fix anything that fails before moving on; run `npm test` at the end)
+
+PHASE 0: Baseline
+- Run `npm run build` and `npm test` and record they pass.
+- Start `npm run dev`. Capture baseline screenshots of /, /henkilokunta, /live, /viikko, /kuukausi, /kanslia at 360×800, 768×1024, 1920×1080 and 1080×1920 (portrait kiosk). Store them in /tmp/tilu-before/.
+- Run the audit commands in UI.md §9 and save the counts.
+
+PHASE 1: Foundations
+1. layout.tsx: replace Inter and Plus_Jakarta_Sans with Poppins ({ subsets:["latin","latin-ext"], weight:["400","500","600","700"], display:"swap", variable:"--font-poppins" }). Update the <html> className. Update viewport themeColor to the new --bg-canvas (#faf8f8).
+2. globals.css: replace the :root block with the full token set from UI.md: --red-50..900, --n-0..900, semantic aliases, --cat-*-accent|bg|border|ink, status colors, --r-xl|lg|md|sm|xs|min, --s-*, --t-* (student) and kiosk fluid values chosen through a `.kiosk`-scoped or media-query-scoped override (decide the cleanest mechanism; document it in UI.md), --w-*, --font, --font-mono, shadows, --ease. Keep --kiosk-pad-*, --kiosk-gap and --kiosk-safe-border, rebuilt from --s-* tokens, with --kiosk-panel-radius = var(--r-xl).
+3. Add the global squircle rule and a base reset: body font, weights, tabular-nums utility, :focus-visible ring (outline 2px solid var(--red-500), offset 2px), prefers-reduced-motion block.
+4. Keep legacy aliases (--radius-sm|md|lg, --ink-*, --bg-*, --tilu-red*, old --space-*) temporarily, pointing to the new tokens, so the build stays green while components migrate. They must be REMOVED in Phase 6.
+
+PHASE 2: Shared shell and overlays
+Files: StudentShell, TiluLogo, KtdLogo, EventDetailModal, SubscribeModal, HomeQrBadge, DisplayHeader, KioskFrame, KioskFadeInOverlay, BilingualText.
+For each file:
+- Draw its nesting tree (outermost surface → every nested surface) on paper (a comment in the PR, not in code).
+- Assign the outermost surface a --r-* token and a --pN; assign every nested level computed radii with the recipe in UI.md §2.3. Add pairs to the UI.md §2.3 table if a new standard pair appears.
+- Replace every font-family / font-weight / font-size / color / spacing literal with tokens.
+- Verify that the focus ring and overflow:hidden clips match the radius. Images and QR codes inside rounded wrappers get the computed inner radius.
+- Weights: headings 600, labels/buttons/nav 500, body 400, hero/clock/numerals 700.
+
+PHASE 3: Student pages
+Files: StudentCalendarPage, StaffDirectoryPage, HomeLauncher (+ page.tsx files under src/app if they have styling).
+- Day card → event row → badge chain must be concentric (see worked example in UI.md §2.3).
+- Week banner strip: pill dates use --r-xs inside a --r-md strip with correct padding math.
+- Staff cards: card → contact row → copy button concentric; status card for open/closed uses --ok/--danger with soft backgrounds.
+- Category stripes/dots use --cat-*-accent; text on category backgrounds uses --cat-*-ink.
+- "Today" uses --bg-today and --red-* accents only.
+- Mobile first: verify at 360px that nothing overflows with Poppins's wider glyphs (Finnish compound words!). Fix with hyphens:auto, overflow-wrap:anywhere or tighter clamp, not by reducing below the type scale.
+
+PHASE 4: Kiosk views
+Files: WeekBoard, LiveWeekBoard, MonthBoard, KansliaBoard, AutoScrollList (+ app/live, viikko, kuukausi, kanslia, kiosk page styles).
+- Use kiosk fluid type tokens; minimum body size --t-sm fluid.
+- Day column (--kiosk-panel-radius) → event card → badge: concentric.
+- Preserve the Week Banner Strip behavior, auto-scroll, clocks and safe-border handling.
+- Check that nothing is clipped at 1920×1080 and 1080×1920, and with ?border=120 safe-border.
+
+PHASE 5: Sweep
+- Run every audit in UI.md §9; each must return 0 offending lines (except 50% on circles).
+- Search for stray `999px`, `50%` on non-circles, `calc(var(--radius-lg) + 4px)`, `7px`, `6px`, `4px` radii, and replace with tokens/computed values.
+- Confirm that only weights 400/500/600/700 are used and that all four are loaded in the network tab (no synthesized bold). Check "ä ö å" render in Poppins.
+- Contrast check: ink on category bg, ink-muted on surface, red text on red-50.
+
+PHASE 6: Cleanup and docs
+- Remove legacy aliases from Phase 1; fix any fallout.
+- Update UI.md: the final token values if you tuned any, the component table (§8) with the real radius chains, any new pair in §2.3, notes on the kiosk fluid-type mechanism.
+- Update README.md only if it references fonts or the design system.
+
+PHASE 7: Verification and report
+- `npm run lint`, `npm run build`, `npm test` all pass.
+- Capture "after" screenshots to /tmp/tilu-after/ with the same matrix as Phase 0 and compare them with the baseline. Specifically zoom into three nested-corner areas (day card, modal, staff card) and confirm the gap between curves is uniform.
+- Final report: list of files changed, before/after audit counts, a table of every nested chain with radii, deviations from UI.md with reasons, and anything you could not verify.
+
+QUALITY BAR AND RULES
+- Never hard-code a nested radius. If you are tempted to, you have the wrong padding value: fix the padding or the outer token.
+- Don't add new off-scale tokens to fix a one-off. Pick the nearest scale value.
+- Do not use `!important`.
+- Keep class names; keep CSS Modules; keep component APIs.
+- Commit in logical steps per phase if git is in use.
+- If a choice is ambiguous, prefer consistency with UI.md over local visual preference, and note it in the final report.
+````
+
+### Reconciliation Notes (Implemented Architecture)
+- **Shared Modular Consolidation:** Duplicated card, banner, footer, modal, and badge markup across student and kiosk views was consolidated into `calendar-ui.ts`, `Badge`, `SiteFooter`, `ModalDialog`, `WeekBannerStrip`, `EventCard`, `DayCard`, and `KansliaCards`. Kiosk views (`/viikko`, `/live`, `/kuukausi`, `/kanslia`) share the exact same interactive card and detail-modal components as student views.
+- **Kiosk Fluid Scale Scope:** `KioskFrame.tsx` applies `.kiosk` to `<main>` to override `--t-xs`…`--t-3xl` with fluid `clamp()` tokens while keeping portaled `ModalDialog` instances on the fixed scale.
+- **AA Contrast & `themeColor`:** `Viewport.themeColor` in `src/app/layout.tsx` uses `"#faf8f8"` (the only hex outside `globals.css`, matching `--bg-canvas` for `<meta name="theme-color">`), and `brandSolid` badges (`--t-xs`) use `--red-600` (`#d12a22`) + `--n-0` (`5.17:1` AA). True circular status dots (`pulseDot`, `.statusDot`) use `border-radius: 50%` without `corner-shape: squircle`.

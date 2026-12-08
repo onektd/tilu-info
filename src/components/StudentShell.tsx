@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { KtdLogo } from "./KtdLogo";
+import { SiteFooter } from "./SiteFooter";
 import { TiluLogo } from "./TiluLogo";
 import styles from "./StudentShell.module.css";
 
@@ -22,7 +22,11 @@ export function StudentShell({ children, headerAction }: StudentShellProps) {
       <div className={styles.container}>
         <header className={styles.header}>
           <div className={styles.brandRow}>
-            <Link href="/" className={styles.brandLink} aria-label="Tikkurilan lukio etusivu">
+            <Link
+              href="/"
+              className={styles.brandLink}
+              aria-label="Tikkurilan lukio etusivu"
+            >
               <TiluLogo size="sm" />
             </Link>
             {headerAction ? (
@@ -33,7 +37,9 @@ export function StudentShell({ children, headerAction }: StudentShellProps) {
           <nav className={styles.nav} aria-label="Päävalikko">
             <Link
               href="/"
-              className={`${styles.navTab} ${isCalendar ? styles.navTabActive : ""}`}
+              className={`${styles.navTab} ${
+                isCalendar ? styles.navTabActive : ""
+              }`}
               aria-current={isCalendar ? "page" : undefined}
             >
               Kalenteri
@@ -50,40 +56,7 @@ export function StudentShell({ children, headerAction }: StudentShellProps) {
 
         <main className={styles.main}>{children}</main>
 
-        <footer className={styles.footer}>
-          <div className={styles.footerTop}>
-            <a
-              href="https://ktd.one"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.footerBrandLink}
-              aria-label="ktd.one"
-            >
-              <KtdLogo size="md" />
-            </a>
-
-            <div className={styles.footerContacts}>
-              <a href="mailto:hello@ktd.one" className={styles.footerLink}>
-                hello@ktd.one
-              </a>
-              <span className={styles.footerDot} aria-hidden="true">
-                ·
-              </span>
-              <a
-                href="mailto:tikkurilanlukio@vantaa.fi"
-                className={styles.footerLink}
-              >
-                tikkurilanlukio@vantaa.fi
-              </a>
-            </div>
-          </div>
-
-          <div className={styles.footerBottom}>
-            <Link href="/kiosk" className={styles.kioskLink}>
-              Kiosk-näkymä
-            </Link>
-          </div>
-        </footer>
+        <SiteFooter variant="student" />
       </div>
     </div>
   );

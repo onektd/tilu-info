@@ -270,11 +270,11 @@ export function KioskFadeInOverlay({ speed = 1.0 }: KioskFadeInOverlayProps) {
             x2="766"
             y2="262"
           >
-            <stop offset="0" stopColor="#e96a35" />
-            <stop offset="0.18" stopColor="#d95960" />
-            <stop offset="0.44" stopColor="#cf4a74" />
-            <stop offset="0.70" stopColor="#bd31a4" />
-            <stop offset="1" stopColor="#ae15dc" />
+            <stop offset="0" stopColor="var(--ktd-grad-1)" />
+            <stop offset="0.18" stopColor="var(--ktd-grad-2)" />
+            <stop offset="0.44" stopColor="var(--ktd-grad-3)" />
+            <stop offset="0.70" stopColor="var(--ktd-grad-4)" />
+            <stop offset="1" stopColor="var(--ktd-grad-5)" />
           </linearGradient>
         </defs>
 

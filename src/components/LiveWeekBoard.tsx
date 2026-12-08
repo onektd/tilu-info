@@ -20,7 +20,6 @@ import {
   formatPeriodLabelEn,
   formatWeekRangeLabel,
   getEnglishWeekdayFullName,
-  getEventDayTimeInfo,
   getIsoWeekInfo,
   getPeriodLabelForRange,
   getWeekdayFullName,
@@ -28,12 +27,15 @@ import {
   getWeekStartDateKey,
   hasWeekendEventsInWeek,
   partitionWeekEvents,
-  type HelsinkiParts,
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
-import { AutoScrollList } from "./AutoScrollList";
 import { BilingualText } from "./BilingualText";
+import { getEventStatuses } from "./calendar-ui";
+import { DayCard } from "./DayCard";
+import { EventCard } from "./EventCard";
+import { EventDetailModal } from "./EventDetailModal";
 import { KioskFrame } from "./KioskFrame";
+import { WeekBannerStrip } from "./WeekBannerStrip";
 import styles from "./LiveWeekBoard.module.css";
 
 interface LiveWeekBoardProps {
@@ -44,14 +46,6 @@ const BASE_CYCLE_DURATION_MS = 30000;
 const BASE_OVERVIEW_END_MS = 3500;
 const BASE_OTHER_DAYS_END_MS = 22500;
 const BASE_NEXT_WEEK_AT_MS = 23200;
-
-const CATEGORY_LABELS: Record<EventCategory, { fi: string; en: string }> = {
-  exam: { fi: "Koe / Arviointi", en: "Exam" },
-  abi: { fi: "Abit", en: "Seniors" },
-  holiday: { fi: "Loma / Vapaa", en: "Holiday" },
-  event: { fi: "Tapahtuma", en: "Event" },
-  general: { fi: "Yleinen", en: "General" },
-};
 
 interface DayViewModel {
   idx: number;
@@ -109,62 +103,6 @@ function getTimelineState(
     return { isNextWeek: false, focusedOtherIdx: null };
   }
   return { isNextWeek: true, focusedOtherIdx: null };
-}
-
-function parseMinutes(hhmm: string | null): number | null {
-  if (!hhmm) return null;
-  const match = /^(\d{2}):(\d{2})$/.exec(hhmm);
-  if (!match) return null;
-  return Number(match[1]) * 60 + Number(match[2]);
-}
-
-type EventLiveStatus = "ongoing" | "upcoming" | "ended" | null;
-
-function getEventStatuses(
-  events: CalendarEvent[],
-  isToday: boolean,
-  nowParts: HelsinkiParts
-): Map<string, EventLiveStatus> {
-  const result = new Map<string, EventLiveStatus>();
-  if (!isToday) return result;
-
-  const todayKey = nowParts.dateKey;
-  const nowMinutes = nowParts.hour * 60 + nowParts.minute;
-  let foundNextUpcoming = false;
-
-  for (const ev of events) {
-    if (ev.allDay) {
-      result.set(ev.id, null);
-      continue;
-    }
-
-    const startMin =
-      ev.startDateKey < todayKey ? 0 : parseMinutes(ev.startTimeLabel);
-    const rawEndMin =
-      ev.endDateKey > todayKey ? 24 * 60 : parseMinutes(ev.endTimeLabel);
-    const endMin =
-      rawEndMin ?? (startMin !== null ? Math.min(24 * 60, startMin + 60) : null);
-
-    if (startMin === null) {
-      result.set(ev.id, null);
-      continue;
-    }
-
-    if (endMin !== null && nowMinutes >= startMin && nowMinutes < endMin) {
-      result.set(ev.id, "ongoing");
-    } else if (nowMinutes < startMin) {
-      if (!foundNextUpcoming) {
-        result.set(ev.id, "upcoming");
-        foundNextUpcoming = true;
-      } else {
-        result.set(ev.id, null);
-      }
-    } else {
-      result.set(ev.id, "ended");
-    }
-  }
-
-  return result;
 }
 
 function buildWeekViewModel(
@@ -470,6 +408,12 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
     [isDemo, payload, nowParts.dateKey]
   );
   const progressRef = useRef<HTMLDivElement | null>(null);
+  const elapsedRef = useRef(0);
+  const [selectedEvent, setSelectedEvent] = useState<{
+    event: CalendarEvent;
+    dateKey: string;
+  } | null>(null);
+  const isPaused = selectedEvent !== null;
 
   const currentWeek = useMemo(
     () => buildWeekViewModel(effectivePayload, nowParts.dateKey, 0),
@@ -498,12 +442,18 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
   });
 
   useEffect(() => {
+    if (isPaused) return;
+
     let rafId = 0;
-    const startTime = performance.now();
+    let lastNow = performance.now();
     const otherCount = otherDaysToExpand.length;
 
     const tick = (now: number) => {
-      const elapsed = (now - startTime) % cycleDurationMs;
+      const delta = Math.max(0, now - lastNow);
+      lastNow = now;
+      elapsedRef.current = (elapsedRef.current + delta) % cycleDurationMs;
+      const elapsed = elapsedRef.current;
+
       const nextState = getTimelineState(elapsed, otherCount, cycleDurationMs);
 
       setTimeline((prev) =>
@@ -524,7 +474,7 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [otherDaysToExpand.length, cycleDurationMs]);
+  }, [otherDaysToExpand.length, cycleDurationMs, isPaused]);
 
   const focusedOtherDay =
     !timeline.isNextWeek && timeline.focusedOtherIdx !== null
@@ -557,228 +507,86 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
           isActiveLayer ? styles.weekLayerActive : styles.weekLayerInactive,
         ].join(" ")}
         aria-hidden={!isActiveLayer}
+        inert={isActiveLayer ? undefined : true}
         aria-label={`Viikon ${weekModel.week} tapahtumat / Week ${weekModel.week} events`}
       >
-        {weekModel.spanningEvents.length > 0 ? (
-          <div
-            className={styles.weekBanners}
-            aria-label="Koko viikon tapahtumat / Week-spanning events"
-          >
-            {weekModel.spanningEvents.map((ev) => {
-              const coversFullWeek =
-                ev.startDateKey <= weekModel.mondayKey &&
-                ev.endDateKey >= weekModel.weekEndKey;
-              const dateRange = formatDateRangeLabel(ev.startDateKey, ev.endDateKey);
-              return (
-                <div
-                  key={ev.id}
-                  className={styles.weekBannerItem}
-                  data-category={ev.category}
-                >
-                  <span className={`${styles.bannerDatePill} tabular-nums`}>
-                    {coversFullWeek ? (
-                      <>
-                        <BilingualText fi="Koko viikko" en="All week" />
-                        {" · "}
-                        {dateRange}
-                      </>
-                    ) : (
-                      dateRange
-                    )}
-                  </span>
-                  <span className={styles.bannerTitle}>{ev.title}</span>
-                  {ev.location ? (
-                    <span className={styles.bannerLocation}>{ev.location}</span>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-        ) : null}
+        <WeekBannerStrip
+          spanningEvents={weekModel.spanningEvents}
+          mondayKey={weekModel.mondayKey}
+          weekEndKey={weekModel.weekEndKey}
+          bilingual
+          onSelectEvent={(event, dateKey) =>
+            setSelectedEvent({ event, dateKey })
+          }
+        />
 
         <div className={styles.daysRow}>
-        {weekModel.days.map((day) => {
-          const isFocusedOther =
-            isActiveLayer &&
-            focusedOtherDay !== null &&
-            day.dateKey === focusedOtherDay.dateKey;
-          // Today stays expanded at its default larger size; other non-focused days gently narrow
-          const isCompressed =
-            hasFocusedOther && !day.isToday && !isFocusedOther;
-          const showDetails = day.isToday || isFocusedOther;
+          {weekModel.days.map((day) => {
+            const isFocusedOther =
+              isActiveLayer &&
+              focusedOtherDay !== null &&
+              day.dateKey === focusedOtherDay.dateKey;
+            const isCompressed =
+              hasFocusedOther && !day.isToday && !isFocusedOther;
+            const showDetails = day.isToday || isFocusedOther;
 
-          const statusMap = getEventStatuses(
-            day.events,
-            day.isToday,
-            nowParts
-          );
+            const statusMap = getEventStatuses(
+              day.events,
+              day.isToday,
+              nowParts
+            );
 
-          return (
-            <article
-              key={day.dateKey}
-              className={[
-                styles.dayColumn,
-                day.isToday ? styles.dayToday : "",
-                day.isPast ? styles.dayPast : "",
-                day.isWeekend ? styles.dayWeekend : "",
-                isFocusedOther ? styles.dayOtherExpanded : "",
-                isCompressed ? styles.dayCompressed : "",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-            >
-              <header className={styles.dayHeader}>
-                <div className={styles.dayTitleGroup}>
-                  <span className={styles.dayName}>
-                    <BilingualText fi={day.fiName} en={day.enName} />
-                  </span>
-                  <span className={`${styles.dayDate} tabular-nums`}>
-                    {day.shortDate}
-                  </span>
-                </div>
-                {day.isToday ? (
-                  <span className={styles.todayPill}>
-                    <BilingualText fi="Tänään" en="Today" />
-                  </span>
-                ) : isFocusedOther ? (
-                  <span className={styles.focusPill}>
-                    <BilingualText fi="Nosto" en="Spotlight" />
-                  </span>
-                ) : null}
-              </header>
-
-              <AutoScrollList
-                className={styles.eventsList}
-                resetKey={day.dateKey}
-                topHoldMs={700}
-                scrollDurationMs={2600}
-                bottomHoldMs={1200}
+            return (
+              <DayCard
+                key={day.dateKey}
+                surface="kiosk"
+                dayName={day.fiName}
+                dayNameEn={day.enName}
+                shortDate={day.shortDate}
+                isToday={day.isToday}
+                isPast={day.isPast}
+                isWeekend={day.isWeekend}
+                focusState={
+                  isFocusedOther
+                    ? "focused"
+                    : isCompressed
+                    ? "compressed"
+                    : "default"
+                }
+                bilingual
+                autoScroll={{
+                  resetKey: day.dateKey,
+                  topHoldMs: 700,
+                  scrollDurationMs: 2600,
+                  bottomHoldMs: 1200,
+                }}
+                isEmpty={day.events.length === 0}
+                emptyText={
+                  day.isToday ? (
+                    <BilingualText
+                      fi="Ei merkittyjä tapahtumia tänään"
+                      en="No scheduled events today"
+                    />
+                  ) : undefined
+                }
               >
-                {day.events.length === 0 ? (
-                  <div className={styles.emptyDay}>
-                    {day.isToday ? (
-                      <BilingualText
-                        fi="Ei merkittyjä tapahtumia tänään"
-                        en="No scheduled events today"
-                      />
-                    ) : (
-                      <BilingualText
-                        fi="Ei merkittyjä tapahtumia"
-                        en="No scheduled events"
-                      />
-                    )}
-                  </div>
-                ) : (
-                  day.events.map((ev) => {
-                    const liveStatus = statusMap.get(ev.id) ?? null;
-                    const extraDesc =
-                      ev.descriptionFull ?? ev.descriptionSnippet;
-                    const timeInfo = getEventDayTimeInfo(ev, day.dateKey);
-
-                    return (
-                      <div
-                        key={`${day.dateKey}-${ev.id}`}
-                        className={[
-                          styles.eventCard,
-                          showDetails ? styles.eventCardExpanded : "",
-                        ]
-                          .filter(Boolean)
-                          .join(" ")}
-                        data-category={ev.category}
-                      >
-                        <div className={styles.eventTopRow}>
-                          <span
-                            className={`${styles.eventTime} ${
-                              timeInfo.isAllDayForDay
-                                ? styles.eventAllDay
-                                : "tabular-nums"
-                            }`}
-                          >
-                            {timeInfo.isAllDayForDay ? (
-                              <BilingualText fi="Koko päivä" en="All day" />
-                            ) : (
-                              timeInfo.timeLabel
-                            )}
-                          </span>
-                          {ev.location ? (
-                            <span className={styles.eventLocation}>
-                              {ev.location}
-                            </span>
-                          ) : null}
-                        </div>
-
-                        <div className={styles.eventTitle}>{ev.title}</div>
-
-                        {ev.descriptionSnippet ? (
-                          <p
-                            className={[
-                              styles.eventDescCompact,
-                              showDetails ? styles.eventDescHidden : "",
-                            ]
-                              .filter(Boolean)
-                              .join(" ")}
-                          >
-                            {ev.descriptionSnippet}
-                          </p>
-                        ) : null}
-
-                        <div
-                          className={[
-                            styles.expandableWrap,
-                            showDetails ? styles.expandableOpen : "",
-                          ]
-                            .filter(Boolean)
-                            .join(" ")}
-                        >
-                          <div className={styles.expandableInner}>
-                            <div className={styles.expandedMeta}>
-                              <span
-                                className={styles.categoryBadge}
-                                data-category={ev.category}
-                              >
-                                <BilingualText
-                                  fi={CATEGORY_LABELS[ev.category].fi}
-                                  en={CATEGORY_LABELS[ev.category].en}
-                                />
-                              </span>
-                              {liveStatus === "ongoing" ? (
-                                <span className={styles.statusOngoing}>
-                                  <BilingualText
-                                    fi="Käynnissä nyt"
-                                    en="Happening now"
-                                  />
-                                </span>
-                              ) : liveStatus === "upcoming" ? (
-                                <span className={styles.statusUpcoming}>
-                                  <BilingualText
-                                    fi="Seuraavaksi"
-                                    en="Up next"
-                                  />
-                                </span>
-                              ) : liveStatus === "ended" ? (
-                                <span className={styles.statusEnded}>
-                                  <BilingualText
-                                    fi="Päättynyt"
-                                    en="Ended"
-                                  />
-                                </span>
-                              ) : null}
-                            </div>
-                            {extraDesc ? (
-                              <p className={styles.eventDescFull}>
-                                {extraDesc}
-                              </p>
-                            ) : null}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </AutoScrollList>
-            </article>
-          );
-        })}
+                {day.events.map((ev) => (
+                  <EventCard
+                    key={`${day.dateKey}-${ev.id}`}
+                    event={ev}
+                    dateKey={day.dateKey}
+                    bilingual
+                    descriptionMode="expandable"
+                    expanded={showDetails}
+                    liveStatus={statusMap.get(ev.id) ?? null}
+                    onSelect={(event, dateKey) =>
+                      setSelectedEvent({ event, dateKey })
+                    }
+                  />
+                ))}
+              </DayCard>
+            );
+          })}
         </div>
       </section>
     );
@@ -816,6 +624,13 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
         {renderWeekLayer(currentWeek, !timeline.isNextWeek)}
         {renderWeekLayer(nextWeek, timeline.isNextWeek)}
       </div>
+
+      <EventDetailModal
+        event={selectedEvent?.event ?? null}
+        dateKey={selectedEvent?.dateKey ?? null}
+        bilingual
+        onClose={() => setSelectedEvent(null)}
+      />
     </KioskFrame>
   );
 }

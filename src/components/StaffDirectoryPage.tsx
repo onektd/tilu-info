@@ -2,9 +2,16 @@
 
 import { useEffect, useState } from "react";
 import type { CalendarPayload } from "@/lib/calendar-types";
-import { getHelsinkiParts } from "@/lib/date-utils";
+import { getHelsinkiParts, getWeekStartDateKey } from "@/lib/date-utils";
 import { getKansliaOpenStatus, isExamWeek } from "@/lib/kanslia-parser";
 import type { KansliaPayload } from "@/lib/kanslia-types";
+import { Badge } from "./Badge";
+import { getStaffDensity } from "./calendar-ui";
+import {
+  KansliaScheduleCard,
+  KansliaStatusCard,
+  StaffContactCard,
+} from "./KansliaCards";
 import { StudentShell } from "./StudentShell";
 import styles from "./StaffDirectoryPage.module.css";
 
@@ -15,6 +22,7 @@ interface StaffDirectoryPageProps {
 
 export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProps) {
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
   const [nowParts, setNowParts] = useState(() =>
     getHelsinkiParts(new Date(calendar.generatedAtIso))
   );
@@ -29,13 +37,34 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
     };
   }, []);
 
-  const examWeek = isExamWeek(calendar.events, nowParts.dateKey);
+  const mondayKey = getWeekStartDateKey(nowParts.dateKey, 0);
+  const examWeek = isExamWeek(calendar.events, mondayKey);
   const openStatus = getKansliaOpenStatus(
     kanslia,
     nowParts,
     examWeek,
     calendar.events
   );
+
+  const normalWindowsText = kanslia.normalHours.windows
+    .map((w) => w.label)
+    .join(", ");
+  const examWindowsText = kanslia.examWeekHours.windows
+    .map((w) => w.label)
+    .join(" & ");
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredSecretaries = normalizedQuery
+    ? kanslia.secretaries.filter((person) => {
+        const haystack = [person.name, person.role, person.email, person.phone]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(normalizedQuery);
+      })
+    : kanslia.secretaries;
+
+  const staffDensity = getStaffDensity(filteredSecretaries.length);
 
   const handleCopyEmail = async (email: string) => {
     try {
@@ -53,42 +82,41 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
     <StudentShell>
       <section className={styles.hoursCard} aria-label="Kanslian aukioloajat">
         <div className={styles.hoursHeader}>
-          <div>
-            <h2 className={styles.sectionTitle}>Kanslian aukioloajat</h2>
-            {openStatus.isExamWeek ? (
-              <p className={styles.examNotice}>Koeviikon aukioloajat voimassa</p>
-            ) : null}
-          </div>
-          <span
-            className={`${styles.statusBadge} ${
-              openStatus.isOpen ? styles.statusOpen : styles.statusClosed
-            }`}
-          >
-            {openStatus.isOpen ? "Avoinna nyt" : "Suljettu"}
-          </span>
+          <h2 className={styles.sectionTitle}>Kanslian aukioloajat</h2>
+          {openStatus.isExamWeek ? (
+            <Badge variant="warn" size="xs" radiusLevel="r1">
+              Koeviikon aukioloajat voimassa
+            </Badge>
+          ) : null}
         </div>
 
+        <KansliaStatusCard status={openStatus} />
+
         <div className={styles.hoursGrid}>
-          <div className={styles.scheduleBox}>
-            <span className={styles.scheduleLabel}>Normaali aukiolo</span>
-            <p className={styles.scheduleText}>{kanslia.normalHours.rawText}</p>
-          </div>
-          <div className={styles.scheduleBox}>
-            <span className={styles.scheduleLabel}>Koeviikko</span>
-            <p className={styles.scheduleText}>{kanslia.examWeekHours.rawText}</p>
-          </div>
+          <KansliaScheduleCard
+            labelFi="Normaali aukiolo"
+            daysLabelFi={kanslia.normalHours.daysLabelFi}
+            hoursText={normalWindowsText || kanslia.normalHours.rawText}
+            isActive={!openStatus.isExamWeek}
+          />
+          <KansliaScheduleCard
+            labelFi="Koeviikko"
+            daysLabelFi={kanslia.examWeekHours.daysLabelFi}
+            hoursText={examWindowsText || kanslia.examWeekHours.rawText}
+            isActive={openStatus.isExamWeek}
+          />
         </div>
 
         {kanslia.visitingAddress.length > 0 || kanslia.generalEmail ? (
           <div className={styles.metaRow}>
             {kanslia.visitingAddress.length > 0 ? (
-              <div className={styles.metaItem}>
+              <div className={styles.metaItem} lang="fi">
                 <span className={styles.metaLabel}>Käyntiosoite:</span>{" "}
                 <span>{kanslia.visitingAddress.join(", ")}</span>
               </div>
             ) : null}
             {kanslia.generalEmail ? (
-              <div className={styles.metaItem}>
+              <div className={styles.metaItem} lang="fi">
                 <span className={styles.metaLabel}>Yleinen sähköposti:</span>{" "}
                 <a href={`mailto:${kanslia.generalEmail}`} className={styles.inlineLink}>
                   {kanslia.generalEmail}
@@ -101,50 +129,45 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
 
       <section className={styles.staffSection} aria-label="Henkilökunta ja yhteystiedot">
         <div className={styles.staffHeader}>
-          <h2 className={styles.sectionTitle}>Henkilökunta</h2>
+          <div className={styles.staffTitleRow}>
+            <h2 className={styles.sectionTitle}>Henkilökunta</h2>
+            <Badge variant="neutral" size="xs" radiusLevel="r1">
+              <span className="tabular-nums">{filteredSecretaries.length}</span>
+            </Badge>
+          </div>
+
+          <div className={styles.searchWrap}>
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Hae nimellä tai tehtävällä..."
+              aria-label="Hae henkilökuntaa"
+              className={styles.searchInput}
+            />
+          </div>
         </div>
 
-        <div className={styles.staffGrid}>
-          {kanslia.secretaries.map((person) => {
-              const isCopied = person.email !== null && copiedEmail === person.email;
-              return (
-                <article key={`${person.name}-${person.role}`} className={styles.staffCard}>
-                  <div className={styles.staffInfo}>
-                    <h3 className={styles.staffName}>{person.name}</h3>
-                    <p className={styles.staffRole}>{person.role}</p>
-                  </div>
-
-                  <div className={styles.contactActions}>
-                    {person.email ? (
-                      <div className={styles.emailRow}>
-                        <a
-                          href={`mailto:${person.email}`}
-                          className={styles.emailLink}
-                        >
-                          {person.email}
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyEmail(person.email!)}
-                          className={`${styles.copyBtn} ${
-                            isCopied ? styles.copyBtnDone : ""
-                          }`}
-                        >
-                          {isCopied ? "Kopioitu!" : "Kopioi"}
-                        </button>
-                      </div>
-                    ) : null}
-
-                    {person.phone ? (
-                      <a href={`tel:${person.phone.replace(/\s+/g, "")}`} className={styles.phoneLink}>
-                        {person.phone}
-                      </a>
-                    ) : null}
-                  </div>
-                </article>
-              );
-            })}
-        </div>
+        {filteredSecretaries.length === 0 ? (
+          <p className={styles.emptyState}>
+            {normalizedQuery
+              ? "Hakuehdoilla ei löytynyt henkilöitä."
+              : "Yhteystietoja ei voitu hakea juuri nyt."}
+          </p>
+        ) : (
+          <div className={styles.staffGrid}>
+            {filteredSecretaries.map((person) => (
+              <StaffContactCard
+                key={`${person.name}-${person.role}-${person.email ?? ""}`}
+                person={person}
+                density={staffDensity}
+                showCopyEmail
+                copiedEmail={copiedEmail}
+                onCopyEmail={handleCopyEmail}
+              />
+            ))}
+          </div>
+        )}
       </section>
     </StudentShell>
   );

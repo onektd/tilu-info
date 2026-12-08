@@ -1,0 +1,134 @@
+import type { CalendarEvent, EventCategory } from "@/lib/calendar-types";
+import { getEventDayTimeInfo, type HelsinkiParts } from "@/lib/date-utils";
+
+export const CATEGORY_LABELS: Record<EventCategory, { fi: string; en: string }> = {
+  exam: { fi: "Koe / Arviointi", en: "Exam" },
+  abi: { fi: "Abi", en: "Seniors" },
+  holiday: { fi: "Loma", en: "Holiday" },
+  event: { fi: "Tapahtuma", en: "Event" },
+  general: { fi: "Yleinen", en: "General" },
+};
+
+export const CATEGORY_LABELS_FI: Record<EventCategory, string> = {
+  exam: CATEGORY_LABELS.exam.fi,
+  abi: CATEGORY_LABELS.abi.fi,
+  holiday: CATEGORY_LABELS.holiday.fi,
+  event: CATEGORY_LABELS.event.fi,
+  general: CATEGORY_LABELS.general.fi,
+};
+
+export function formatOffsetBadgeLabel(
+  unit: "week" | "month",
+  offset: number
+): { fi: string; en: string } | null {
+  if (offset <= 0) return null;
+  if (unit === "week") {
+    if (offset === 1) {
+      return { fi: "Seuraava viikko (#2)", en: "Next week (#2)" };
+    }
+    return {
+      fi: `+${offset} viikkoa (#${offset + 1})`,
+      en: `+${offset} weeks (#${offset + 1})`,
+    };
+  }
+  if (offset === 1) {
+    return { fi: "Seuraava kuukausi (#2)", en: "Next month (#2)" };
+  }
+  return {
+    fi: `+${offset} kuukautta (#${offset + 1})`,
+    en: `+${offset} months (#${offset + 1})`,
+  };
+}
+
+export function translateRoleToEn(role: string): string {
+  const lower = role.trim().toLowerCase();
+  if (lower.includes("lukiosihteeri")) return "School Secretary";
+  if (lower.includes("koulusihteeri")) return "School Secretary";
+  if (lower.includes("toimistosihteeri")) return "Office Secretary";
+  if (lower.includes("apulaisrehtori")) return "Vice Principal";
+  if (lower.includes("vararehtori")) return "Deputy Principal";
+  if (lower.includes("rehtori")) return "Principal";
+  if (lower.includes("sihteeri")) return "Secretary";
+  return "Staff";
+}
+
+export type StaffDensity = "single" | "pair" | "quad" | "six" | "dense";
+
+export function getStaffDensity(count: number): StaffDensity {
+  if (count <= 1) return "single";
+  if (count === 2) return "pair";
+  if (count <= 4) return "quad";
+  if (count <= 6) return "six";
+  return "dense";
+}
+
+export type EventLiveStatus = "ongoing" | "upcoming" | "ended" | null;
+
+function parseMinutes(hhmm: string | null): number | null {
+  if (!hhmm) return null;
+  const match = /^(\d{2}):(\d{2})$/.exec(hhmm);
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
+export function getEventStatuses(
+  events: CalendarEvent[],
+  isToday: boolean,
+  nowParts: HelsinkiParts
+): Map<string, EventLiveStatus> {
+  const result = new Map<string, EventLiveStatus>();
+  if (!isToday) return result;
+
+  const todayKey = nowParts.dateKey;
+  const nowMinutes = nowParts.hour * 60 + nowParts.minute;
+  let foundNextUpcoming = false;
+
+  for (const ev of events) {
+    if (ev.allDay) {
+      result.set(ev.id, null);
+      continue;
+    }
+
+    const startMin =
+      ev.startDateKey < todayKey ? 0 : parseMinutes(ev.startTimeLabel);
+    const rawEndMin =
+      ev.endDateKey > todayKey ? 24 * 60 : parseMinutes(ev.endTimeLabel);
+    const endMin =
+      rawEndMin ?? (startMin !== null ? Math.min(24 * 60, startMin + 60) : null);
+
+    if (startMin === null) {
+      result.set(ev.id, null);
+      continue;
+    }
+
+    if (endMin !== null && nowMinutes >= startMin && nowMinutes < endMin) {
+      result.set(ev.id, "ongoing");
+    } else if (nowMinutes < startMin) {
+      if (!foundNextUpcoming) {
+        result.set(ev.id, "upcoming");
+        foundNextUpcoming = true;
+      } else {
+        result.set(ev.id, null);
+      }
+    } else {
+      result.set(ev.id, "ended");
+    }
+  }
+
+  return result;
+}
+
+export function formatTimeLabel(
+  event: CalendarEvent,
+  dateKey: string
+): { isAllDay: boolean; fi: string; en: string } {
+  const timeInfo = getEventDayTimeInfo(event, dateKey);
+  if (timeInfo.isAllDayForDay || !timeInfo.timeLabel) {
+    return { isAllDay: true, fi: "Koko päivä", en: "All day" };
+  }
+  return {
+    isAllDay: false,
+    fi: timeInfo.timeLabel,
+    en: timeInfo.timeLabel,
+  };
+}

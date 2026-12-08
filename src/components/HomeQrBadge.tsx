@@ -5,6 +5,8 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import styles from "./HomeQrBadge.module.css";
 
+const QR_QUIET_ZONE = 2;
+
 function subscribeNoop() {
   return () => {};
 }
@@ -56,19 +58,23 @@ export function HomeQrBadge() {
       }
       title={targetUrl || undefined}
     >
-      {qrSvg ? (
-        <svg
-          className={styles.qrSvg}
-          viewBox={`0 0 ${qrSvg.size} ${qrSvg.size}`}
-          shapeRendering="crispEdges"
-          focusable="false"
-          aria-hidden="true"
-        >
-          <path d={qrSvg.path} fill="currentColor" />
-        </svg>
-      ) : (
-        <span className={styles.qrPlaceholder} aria-hidden="true" />
-      )}
+      <span className={styles.qrInner}>
+        {qrSvg ? (
+          <svg
+            className={styles.qrSvg}
+            viewBox={`${-QR_QUIET_ZONE} ${-QR_QUIET_ZONE} ${
+              qrSvg.size + QR_QUIET_ZONE * 2
+            } ${qrSvg.size + QR_QUIET_ZONE * 2}`}
+            shapeRendering="crispEdges"
+            focusable="false"
+            aria-hidden="true"
+          >
+            <path d={qrSvg.path} fill="currentColor" />
+          </svg>
+        ) : (
+          <span className={styles.qrPlaceholder} aria-hidden="true" />
+        )}
+      </span>
     </Link>
   );
 }

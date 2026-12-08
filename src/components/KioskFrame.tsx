@@ -44,7 +44,7 @@ export function KioskFrame({
   }, [safeBorderPx]);
 
   return (
-    <main className={styles.viewport}>
+    <main className={`kiosk ${styles.viewport}`}>
       <DisplayHeader
         title={title}
         subtitle={subtitle}

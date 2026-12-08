@@ -22,7 +22,9 @@ import {
   MIN_LIVE_CYCLE_SECONDS,
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
-import { KtdLogo } from "./KtdLogo";
+import { Badge } from "./Badge";
+import { formatTimeLabel } from "./calendar-ui";
+import { SiteFooter } from "./SiteFooter";
 import { TiluLogo } from "./TiluLogo";
 import styles from "./HomeLauncher.module.css";
 
@@ -48,7 +50,7 @@ function clampCycle(raw: string): number {
   }
   return Math.min(
     Math.max(parsed, MIN_LIVE_CYCLE_SECONDS),
-    MAX_LIVE_CYCLE_SECONDS,
+    MAX_LIVE_CYCLE_SECONDS
   );
 }
 
@@ -71,7 +73,7 @@ function BorderControlField({
         <span>
           Border (<code>border</code>)
         </span>
-        <span className={styles.generatorRange}>0–240 px</span>
+        <span className={`${styles.generatorRange} tabular-nums`}>0–240 px</span>
       </label>
       <div className={styles.generatorControlRow}>
         <div className={styles.generatorInputWrap}>
@@ -84,7 +86,7 @@ function BorderControlField({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onBlur={() => onChange(String(effectivePx))}
-            className={styles.generatorInput}
+            className={`${styles.generatorInput} tabular-nums`}
           />
           <span className={styles.generatorUnit}>px</span>
         </div>
@@ -95,7 +97,7 @@ function BorderControlField({
               type="button"
               className={`${styles.presetBtn} ${
                 effectivePx === preset ? styles.presetBtnActive : ""
-              }`}
+              } tabular-nums`}
               onClick={() => onChange(String(preset))}
             >
               {preset} px
@@ -158,7 +160,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
   const [borderInput, setBorderInput] = useState("0");
   const [cycleInput, setCycleInput] = useState(
-    String(DEFAULT_LIVE_CYCLE_SECONDS),
+    String(DEFAULT_LIVE_CYCLE_SECONDS)
   );
   const [liveFadeIn, setLiveFadeIn] = useState(false);
   const [weekBorderInput, setWeekBorderInput] = useState("0");
@@ -176,16 +178,16 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
   const liveHref = buildLiveUrl(
     effectiveBorderPx,
     effectiveCycleSeconds,
-    liveFadeIn,
+    liveFadeIn
   );
   const kansliaHref = buildKansliaUrl(effectiveKansliaBorderPx, kansliaFadeIn);
 
   const todayEvents = getEventsForDateKey(payload.events, nowParts.dateKey);
   const upcomingEventsCount = payload.events.filter(
-    (ev) => ev.endDateKey >= nowParts.dateKey,
+    (ev) => ev.endDateKey >= nowParts.dateKey
   ).length;
   const todayWeekday = getEnglishWeekdayFullName(
-    getWeekdayIndexMondayFirst(nowParts.dateKey),
+    getWeekdayIndexMondayFirst(nowParts.dateKey)
   );
 
   const handleCopy = async (path: string) => {
@@ -209,7 +211,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
           <div className={styles.heroText}>
             <h1 className={styles.heading}>Adaptive Info Display System</h1>
             <p className={styles.lead}>
-              <strong>
+              <strong className={`${styles.leadDate} tabular-nums`}>
                 {todayWeekday} {formatFinnishFullDate(nowParts.dateKey)}
               </strong>
               {" · "}
@@ -232,7 +234,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             <h2 id="live-heading" className={styles.sectionTitle}>
               Live View
             </h2>
-            <span className={styles.sectionHint}>
+            <span className={`${styles.sectionHint} tabular-nums`}>
               Kiosk route: <code>{liveHref}</code> · {effectiveCycleSeconds} s
               cycle
             </span>
@@ -258,7 +260,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   <span>
                     Cycle duration (<code>cycle</code>)
                   </span>
-                  <span className={styles.generatorRange}>
+                  <span className={`${styles.generatorRange} tabular-nums`}>
                     {MIN_LIVE_CYCLE_SECONDS}–{MAX_LIVE_CYCLE_SECONDS} s
                   </span>
                 </label>
@@ -275,7 +277,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                       onBlur={() =>
                         setCycleInput(String(effectiveCycleSeconds))
                       }
-                      className={styles.generatorInput}
+                      className={`${styles.generatorInput} tabular-nums`}
                     />
                     <span className={styles.generatorUnit}>s</span>
                   </div>
@@ -288,7 +290,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                           effectiveCycleSeconds === preset
                             ? styles.presetBtnActive
                             : ""
-                        }`}
+                        } tabular-nums`}
                         onClick={() => setCycleInput(String(preset))}
                       >
                         {preset} s
@@ -307,13 +309,15 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             <div className={styles.liveCard}>
               <Link href={liveHref} className={styles.liveLink}>
                 <div className={styles.liveMeta}>
-                  <span className={styles.liveBadge}>Animated Kiosk View</span>
+                  <Badge variant="brandSolid" size="xs" radiusLevel="r2">
+                    Animated Kiosk View
+                  </Badge>
                   <span className={styles.routeTag}>{liveHref}</span>
                 </div>
                 <div className={styles.liveTitle}>
                   Current week, today&apos;s spotlight, and next week
                 </div>
-                <p className={styles.liveDesc}>
+                <p className={`${styles.liveDesc} tabular-nums`}>
                   Highlights today, cycles through the rest of the week with
                   extra details, and transitions to next week every{" "}
                   {effectiveCycleSeconds} seconds.
@@ -343,7 +347,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   "/viikko",
                   0,
                   effectiveWeekBorderPx,
-                  weekFadeIn,
+                  weekFadeIn
                 )}
               </code>
               ,{" "}
@@ -352,7 +356,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   "/viikko",
                   1,
                   effectiveWeekBorderPx,
-                  weekFadeIn,
+                  weekFadeIn
                 )}
               </code>
               …
@@ -382,14 +386,14 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                 const { week } = getIsoWeekInfo(mondayKey);
                 const includeWeekend = hasWeekendEventsInWeek(
                   payload.events,
-                  mondayKey,
+                  mondayKey
                 );
                 const range = formatWeekRangeLabel(mondayKey, includeWeekend);
                 const href = buildOffsetKioskUrl(
                   "/viikko",
                   offset,
                   effectiveWeekBorderPx,
-                  weekFadeIn,
+                  weekFadeIn
                 );
                 const label =
                   offset === 0
@@ -402,16 +406,18 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   <div key={href} className={styles.navCard}>
                     <Link href={href} className={styles.navLink}>
                       <div className={styles.cardTop}>
-                        <span
-                          className={`${styles.cardBadge} ${
-                            offset === 0 ? styles.cardBadgePrimary : ""
-                          }`}
+                        <Badge
+                          variant={offset === 0 ? "brand" : "neutral"}
+                          size="xs"
+                          radiusLevel="r2"
                         >
                           {label}
-                        </span>
+                        </Badge>
                         <span className={styles.routeTag}>{href}</span>
                       </div>
-                      <div className={styles.cardTitle}>Week {week}</div>
+                      <div className={`${styles.cardTitle} tabular-nums`}>
+                        Week {week}
+                      </div>
                       <div className={`${styles.cardSub} tabular-nums`}>
                         {range}
                       </div>
@@ -443,7 +449,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   "/kuukausi",
                   0,
                   effectiveMonthBorderPx,
-                  monthFadeIn,
+                  monthFadeIn
                 )}
               </code>
               ,{" "}
@@ -452,7 +458,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   "/kuukausi",
                   1,
                   effectiveMonthBorderPx,
-                  monthFadeIn,
+                  monthFadeIn
                 )}
               </code>
               …
@@ -480,14 +486,14 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               {MONTH_OFFSETS.map((offset) => {
                 const { year, month } = getTargetYearMonth(
                   nowParts.dateKey,
-                  offset,
+                  offset
                 );
                 const monthName = getEnglishMonthName(month);
                 const href = buildOffsetKioskUrl(
                   "/kuukausi",
                   offset,
                   effectiveMonthBorderPx,
-                  monthFadeIn,
+                  monthFadeIn
                 );
                 const label =
                   offset === 0
@@ -500,13 +506,13 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   <div key={href} className={styles.navCard}>
                     <Link href={href} className={styles.navLink}>
                       <div className={styles.cardTop}>
-                        <span
-                          className={`${styles.cardBadge} ${
-                            offset === 0 ? styles.cardBadgePrimary : ""
-                          }`}
+                        <Badge
+                          variant={offset === 0 ? "brand" : "neutral"}
+                          size="xs"
+                          radiusLevel="r2"
                         >
                           {label}
-                        </span>
+                        </Badge>
                         <span className={styles.routeTag}>{href}</span>
                       </div>
                       <div className={styles.cardTitle}>{monthName}</div>
@@ -559,7 +565,9 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             <div className={styles.liveCard}>
               <Link href={kansliaHref} className={styles.liveLink}>
                 <div className={styles.liveMeta}>
-                  <span className={styles.liveBadge}>Auto-Updated Info</span>
+                  <Badge variant="brandSolid" size="xs" radiusLevel="r2">
+                    Auto-Updated Info
+                  </Badge>
                   <span className={styles.routeTag}>{kansliaHref}</span>
                 </div>
                 <div className={styles.liveTitle}>
@@ -591,7 +599,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             <h2 id="today-heading" className={styles.sectionTitle}>
               Today on the Calendar
             </h2>
-            <span className={styles.sectionHint}>
+            <span className={`${styles.sectionHint} tabular-nums`}>
               Cache (15 min) · {upcomingEventsCount} upcoming events
             </span>
           </div>
@@ -602,46 +610,37 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             </p>
           ) : (
             <ul className={styles.todayList}>
-              {todayEvents.map((ev) => (
-                <li key={ev.id} className={styles.todayItem}>
-                  <span className={`${styles.todayTime} tabular-nums`}>
-                    {ev.allDay
-                      ? "All day"
-                      : ev.endTimeLabel
-                        ? `${ev.startTimeLabel}–${ev.endTimeLabel}`
-                        : ev.startTimeLabel}
-                  </span>
-                  <span className={styles.todayTitle}>{ev.title}</span>
-                  {ev.location ? (
-                    <span className={styles.todayLoc}>{ev.location}</span>
-                  ) : null}
-                </li>
-              ))}
+              {todayEvents.map((ev) => {
+                const time = formatTimeLabel(ev, nowParts.dateKey);
+                return (
+                  <li key={ev.id} className={styles.todayItem}>
+                    {time.isAllDay ? (
+                      <span className={styles.todayTimeWrap}>
+                        <Badge variant="neutral" size="xs" radiusLevel="r2">
+                          {time.en}
+                        </Badge>
+                      </span>
+                    ) : (
+                      <span className={`${styles.todayTime} tabular-nums`}>
+                        {time.en}
+                      </span>
+                    )}
+                    <span className={styles.todayTitle} lang="fi">
+                      {ev.title}
+                    </span>
+                    {ev.location ? (
+                      <span className={styles.todayLoc} lang="fi">
+                        {ev.location}
+                      </span>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>
 
-        <footer className={styles.footer}>
-          <div className={styles.footerBrand}>
-            <a
-              href="https://ktd.one"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.footerBrandLink}
-              aria-label="ktd.one"
-            >
-              <KtdLogo size="md" />
-            </a>
-          </div>
-          <div className={styles.footerLinks}>
-            <span className={styles.footerContactLabel}>
-              In case of issues, contact:
-            </span>
-            <a href="mailto:hello@ktd.one" className={styles.footerLink}>
-              hello@ktd.one
-            </a>
-          </div>
-        </footer>
+        <SiteFooter variant="launcher" />
       </div>
     </main>
   );

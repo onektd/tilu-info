@@ -1,15 +1,13 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
-import type { CalendarPayload } from "@/lib/calendar-types";
+import { useState, type CSSProperties } from "react";
+import type { CalendarEvent, CalendarPayload } from "@/lib/calendar-types";
 import {
   addDaysToDateKey,
-  formatDateRangeLabel,
   formatFinnishShortDate,
   formatPeriodLabelEn,
   formatWeekRangeLabel,
   getEnglishWeekdayFullName,
-  getEventDayTimeInfo,
   getIsoWeekInfo,
   getPeriodLabelForRange,
   getWeekdayFullName,
@@ -18,30 +16,25 @@ import {
   partitionWeekEvents,
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
-import { AutoScrollList } from "./AutoScrollList";
 import { BilingualText } from "./BilingualText";
+import { formatOffsetBadgeLabel } from "./calendar-ui";
+import { DayCard } from "./DayCard";
+import { EventCard } from "./EventCard";
+import { EventDetailModal } from "./EventDetailModal";
 import { KioskFrame } from "./KioskFrame";
+import { WeekBannerStrip } from "./WeekBannerStrip";
 import styles from "./WeekBoard.module.css";
 
 interface WeekBoardProps {
   payload: CalendarPayload;
 }
 
-function formatOffsetBadge(offset: number): ReactNode {
-  if (offset <= 0) return null;
-  if (offset === 1) {
-    return <BilingualText fi="Seuraava viikko (#2)" en="Next week (#2)" />;
-  }
-  return (
-    <BilingualText
-      fi={`+${offset} viikkoa (#${offset + 1})`}
-      en={`+${offset} weeks (#${offset + 1})`}
-    />
-  );
-}
-
 export function WeekBoard({ payload }: WeekBoardProps) {
   const { offset, safeBorderPx, nowParts } = useKioskState(payload.generatedAtIso);
+  const [selectedEvent, setSelectedEvent] = useState<{
+    event: CalendarEvent;
+    dateKey: string;
+  } | null>(null);
 
   const mondayKey = getWeekStartDateKey(nowParts.dateKey, offset);
   const { week } = getIsoWeekInfo(mondayKey);
@@ -78,6 +71,7 @@ export function WeekBoard({ payload }: WeekBoardProps) {
   });
 
   const rangeLabel = formatWeekRangeLabel(mondayKey, hasWeekendEvents);
+  const offsetBadge = formatOffsetBadgeLabel("week", offset);
   const gridStyle = { "--day-count": dayCount } as CSSProperties;
 
   return (
@@ -93,136 +87,68 @@ export function WeekBoard({ payload }: WeekBoardProps) {
           />
         ) : null
       }
-      badgeText={formatOffsetBadge(offset)}
+      badgeText={
+        offsetBadge ? (
+          <BilingualText fi={offsetBadge.fi} en={offsetBadge.en} />
+        ) : null
+      }
       nowParts={nowParts}
       usedFallbackCache={payload.usedFallbackCache}
       showHomeQr
     >
       <div className={styles.boardWrap}>
-        {spanningEvents.length > 0 ? (
-          <div
-            className={styles.weekBanners}
-            aria-label="Koko viikon tapahtumat / Week-spanning events"
-          >
-            {spanningEvents.map((ev) => {
-              const coversFullWeek =
-                ev.startDateKey <= mondayKey && ev.endDateKey >= weekEndKey;
-              const dateRange = formatDateRangeLabel(ev.startDateKey, ev.endDateKey);
-              return (
-                <div
-                  key={ev.id}
-                  className={styles.weekBannerItem}
-                  data-category={ev.category}
-                >
-                  <span className={`${styles.bannerDatePill} tabular-nums`}>
-                    {coversFullWeek ? (
-                      <>
-                        <BilingualText fi="Koko viikko" en="All week" />
-                        {" · "}
-                        {dateRange}
-                      </>
-                    ) : (
-                      dateRange
-                    )}
-                  </span>
-                  <span className={styles.bannerTitle}>{ev.title}</span>
-                  {ev.location ? (
-                    <span className={styles.bannerLocation}>{ev.location}</span>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-        ) : null}
+        <WeekBannerStrip
+          spanningEvents={spanningEvents}
+          mondayKey={mondayKey}
+          weekEndKey={weekEndKey}
+          bilingual
+          onSelectEvent={(event, dateKey) =>
+            setSelectedEvent({ event, dateKey })
+          }
+        />
 
         <section
           className={styles.grid}
           style={gridStyle}
           aria-label={`Viikon ${week} tapahtumat / Week ${week} events`}
         >
-        {days.map((day) => (
-          <article
-            key={day.dateKey}
-            className={[
-              styles.dayColumn,
-              day.isToday ? styles.dayToday : "",
-              day.isPast ? styles.dayPast : "",
-              day.isWeekend ? styles.dayWeekend : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          >
-            <header className={styles.dayHeader}>
-              <div className={styles.dayTitleGroup}>
-                <span className={styles.dayName}>
-                  <BilingualText fi={day.fiName} en={day.enName} />
-                </span>
-                <span className={`${styles.dayDate} tabular-nums`}>
-                  {day.shortDate}
-                </span>
-              </div>
-              {day.isToday ? (
-                <span className={styles.todayPill}>
-                  <BilingualText fi="Tänään" en="Today" />
-                </span>
-              ) : null}
-            </header>
-
-            <AutoScrollList
-              className={styles.eventsList}
-              resetKey={`${day.dateKey}-${offset}`}
+          {days.map((day) => (
+            <DayCard
+              key={day.dateKey}
+              surface="kiosk"
+              dayName={day.fiName}
+              dayNameEn={day.enName}
+              shortDate={day.shortDate}
+              isToday={day.isToday}
+              isPast={day.isPast}
+              isWeekend={day.isWeekend}
+              bilingual
+              autoScroll={{ resetKey: `${day.dateKey}-${offset}` }}
+              isEmpty={day.events.length === 0}
             >
-              {day.events.length === 0 ? (
-                <div className={styles.emptyDay}>
-                  <BilingualText
-                    fi="Ei merkittyjä tapahtumia"
-                    en="No scheduled events"
-                  />
-                </div>
-              ) : (
-                day.events.map((ev) => {
-                  const timeInfo = getEventDayTimeInfo(ev, day.dateKey);
-                  return (
-                    <div
-                      key={`${day.dateKey}-${ev.id}`}
-                      className={styles.eventCard}
-                      data-category={ev.category}
-                    >
-                      <div className={styles.eventTopRow}>
-                        <span
-                          className={`${styles.eventTime} ${
-                            timeInfo.isAllDayForDay
-                              ? styles.eventAllDay
-                              : "tabular-nums"
-                          }`}
-                        >
-                          {timeInfo.isAllDayForDay ? (
-                            <BilingualText fi="Koko päivä" en="All day" />
-                          ) : (
-                            timeInfo.timeLabel
-                          )}
-                        </span>
-                        {ev.location ? (
-                          <span className={styles.eventLocation}>
-                            {ev.location}
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className={styles.eventTitle}>{ev.title}</div>
-                      {ev.descriptionSnippet ? (
-                        <p className={styles.eventDesc}>
-                          {ev.descriptionSnippet}
-                        </p>
-                      ) : null}
-                    </div>
-                  );
-                })
-              )}
-            </AutoScrollList>
-          </article>
-        ))}
-      </section>
+              {day.events.map((ev) => (
+                <EventCard
+                  key={`${day.dateKey}-${ev.id}`}
+                  event={ev}
+                  dateKey={day.dateKey}
+                  bilingual
+                  descriptionMode="snippet"
+                  onSelect={(event, dateKey) =>
+                    setSelectedEvent({ event, dateKey })
+                  }
+                />
+              ))}
+            </DayCard>
+          ))}
+        </section>
       </div>
+
+      <EventDetailModal
+        event={selectedEvent?.event ?? null}
+        dateKey={selectedEvent?.dateKey ?? null}
+        bilingual
+        onClose={() => setSelectedEvent(null)}
+      />
     </KioskFrame>
   );
 }

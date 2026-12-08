@@ -75,7 +75,7 @@ Henkilökunnan suodatusta hallitaan tiedostossa `src/lib/kanslia-parser.ts`:
      /apulaisrehtori/i,
    ];
    ```
-   *(Valinnainen)* Jos haluat lisätä myös englanninkielisen käännöksen uudelle nimikkeelle, tarkista `translateRoleToEn()`-funktio tiedostossa `src/components/KansliaBoard.tsx`.
+   *(Valinnainen)* Jos haluat lisätä myös englanninkielisen käännöksen uudelle nimikkeelle, tarkista `translateRoleToEn()`-funktio tiedostossa `src/components/calendar-ui.ts`.
 
 2. **Yksittäisen henkilön piilottaminen** (esim. `Apulaisrehtori Marianne`):
    Lisää henkilön nimi tai rooli + nimi -yhdistelmä `EXCLUDED_PEOPLE`-listaan (kirjainkoolla ei ole väliä):

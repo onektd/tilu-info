@@ -4,7 +4,7 @@
   z-index: 9999;
   display: grid;
   place-items: center;
-  background-color: #ffffff;
+  background-color: var(--n-0);
   pointer-events: none;
   opacity: 1;
   will-change: opacity;

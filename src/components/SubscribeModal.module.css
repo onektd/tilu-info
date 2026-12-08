@@ -1,138 +1,85 @@
-@keyframes backdropFade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes modalPop {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-3);
-  animation: backdropFade 180ms ease-out both;
-}
-
-.modal {
-  width: 100%;
-  max-width: 440px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  corner-shape: squircle;
-  box-shadow: var(--shadow-elevated);
-  padding: var(--space-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  animation: modalPop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.title {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 800;
-  color: var(--ink-primary);
-}
-
-.subtitle {
-  margin: var(--space-1) 0 0;
-  font-size: 0.875rem;
-  color: var(--ink-muted);
-}
-
-.closeBtn {
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  corner-shape: squircle;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-subtle);
-  color: var(--ink-secondary);
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.closeBtn:hover {
-  background: var(--border-subtle);
-  color: var(--ink-primary);
-}
-
 .actions {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--s-2);
 }
 
 .optionBtn {
+  --r1: max(calc(var(--r0, var(--r-xl)) - var(--p0, var(--s-4))), var(--r-min));
+  --p1: var(--s-1_5);
+  --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--p1) var(--s-3) var(--p1) var(--p1);
+  border-radius: var(--r1);
   corner-shape: squircle;
   border: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
   text-decoration: none;
   text-align: left;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease, transform 120ms ease;
+  transition:
+    border-color 150ms var(--ease),
+    background-color 150ms var(--ease),
+    transform 120ms var(--ease);
 }
 
 .optionBtn:hover {
-  border-color: var(--tilu-red);
+  border-color: var(--accent-border);
   background: var(--bg-today);
-  transform: translateY(-1px);
+}
+
+.optionBtn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .optionCopied {
-  border-color: var(--cat-holiday-accent);
+  border-color: var(--cat-holiday-border);
   background: var(--cat-holiday-bg);
 }
 
+.optionCopied:hover {
+  border-color: var(--cat-holiday-border);
+  background: var(--cat-holiday-bg);
+}
+
+.optionIcon {
+  width: var(--s-10);
+  height: var(--s-10);
+  border-radius: var(--r2);
+  corner-shape: squircle;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--accent-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.optionCopied .optionIcon {
+  color: var(--cat-holiday-ink);
+  border-color: var(--cat-holiday-border);
+}
+
+.optionText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-0_5);
+  min-width: 0;
+}
+
 .optionTitle {
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: var(--t-base);
+  font-weight: var(--w-semibold);
+  line-height: 1.3;
   color: var(--ink-primary);
 }
 
 .optionDesc {
-  font-size: 0.8rem;
-  color: var(--ink-muted);
-}
-
-@media (min-width: 640px) {
-  .backdrop {
-    align-items: center;
-  }
+  font-size: var(--t-xs);
+  font-weight: var(--w-regular);
+  line-height: 1.4;
+  color: var(--ink-secondary);
 }

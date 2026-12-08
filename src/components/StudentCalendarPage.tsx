@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import type { CalendarEvent, CalendarPayload, EventCategory } from "@/lib/calendar-types";
+import type { CalendarEvent, CalendarPayload } from "@/lib/calendar-types";
 import {
   addDaysToDateKey,
-  formatDateRangeLabel,
   formatFinnishShortDate,
   formatWeekRangeLabel,
-  getEventDayTimeInfo,
   getHelsinkiParts,
   getIsoWeekInfo,
   getPeriodLabelForRange,
@@ -16,59 +14,19 @@ import {
   hasWeekendEventsInWeek,
   partitionWeekEvents,
 } from "@/lib/date-utils";
+import { Badge } from "./Badge";
+import { CATEGORY_LABELS_FI } from "./calendar-ui";
+import { DayCard } from "./DayCard";
+import { EventCard } from "./EventCard";
 import { EventDetailModal } from "./EventDetailModal";
 import { StudentShell } from "./StudentShell";
 import { SubscribeModal } from "./SubscribeModal";
+import { WeekBannerStrip } from "./WeekBannerStrip";
 import styles from "./StudentCalendarPage.module.css";
 
 interface StudentCalendarPageProps {
   payload: CalendarPayload;
   icsUrl: string;
-}
-
-const CATEGORY_LABELS: Record<EventCategory, string> = {
-  exam: "Koe / Arviointi",
-  abi: "Abi",
-  holiday: "Loma",
-  event: "Tapahtuma",
-  general: "Yleinen",
-};
-
-function renderEventCard(
-  event: CalendarEvent,
-  dateKey: string,
-  onSelect: (event: CalendarEvent, dateKey: string) => void
-) {
-  const uniqueKey = `${dateKey}::${event.id}`;
-  const timeInfo = getEventDayTimeInfo(event, dateKey);
-
-  return (
-    <div
-      key={uniqueKey}
-      className={`${styles.eventCard} ${styles[`cat_${event.category}`]}`}
-    >
-      <button
-        type="button"
-        className={styles.eventButton}
-        onClick={() => onSelect(event, dateKey)}
-      >
-        <div className={styles.eventTopRow}>
-          <span className={styles.eventTime}>
-            {timeInfo.isAllDayForDay || !timeInfo.timeLabel
-              ? "Koko päivä"
-              : timeInfo.timeLabel}
-          </span>
-          <span className={styles.eventChevron} aria-hidden="true">
-            ›
-          </span>
-        </div>
-        <div className={styles.eventTitle}>{event.title}</div>
-        {event.location ? (
-          <div className={styles.eventLocationPreview}>{event.location}</div>
-        ) : null}
-      </button>
-    </div>
-  );
 }
 
 const MIN_WEEK_OFFSET = -1;
@@ -133,6 +91,7 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
       shortDate: formatFinnishShortDate(dateKey),
       isToday: dateKey === todayKey,
       isPast: dateKey < todayKey,
+      isWeekend: idx >= 5,
       events: getDayEvents(dateKey),
     };
   });
@@ -144,12 +103,14 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
       <section className={styles.toolbar} aria-label="Viikkonavigaatio">
         <div className={styles.weekMeta}>
           <div className={styles.weekHeadingRow}>
-            <h2 className={styles.weekTitle}>Viikko {week}</h2>
+            <h2 className={`${styles.weekTitle} tabular-nums`}>Viikko {week}</h2>
             {periodLabel ? (
-              <span className={styles.periodBadge}>{periodLabel}</span>
+              <Badge variant="brand" size="xs" radiusLevel="r1">
+                {periodLabel}
+              </Badge>
             ) : null}
           </div>
-          <p className={styles.weekRange}>{rangeLabel}</p>
+          <p className={`${styles.weekRange} tabular-nums`}>{rangeLabel}</p>
         </div>
 
         <div className={styles.controls}>
@@ -192,43 +153,14 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
         </div>
       </section>
 
-      {spanningEvents.length > 0 ? (
-        <section
-          key={`banners-${mondayKey}`}
-          className={styles.weekBanners}
-          aria-label="Koko viikon tapahtumat"
-        >
-          {spanningEvents.map((event) => {
-            const coversFullWeek =
-              event.startDateKey <= mondayKey && event.endDateKey >= weekEndKey;
-            const dateRange = formatDateRangeLabel(
-              event.startDateKey,
-              event.endDateKey
-            );
-            return (
-              <button
-                key={event.id}
-                type="button"
-                className={`${styles.weekBannerBtn} ${styles[`cat_${event.category}`]}`}
-                onClick={() =>
-                  setSelectedEvent({ event, dateKey: event.startDateKey })
-                }
-              >
-                <span className={`${styles.bannerDatePill} tabular-nums`}>
-                  {coversFullWeek ? `Koko viikko · ${dateRange}` : dateRange}
-                </span>
-                <span className={styles.bannerTitle}>{event.title}</span>
-                {event.location ? (
-                  <span className={styles.bannerLocation}>{event.location}</span>
-                ) : null}
-                <span className={styles.eventChevron} aria-hidden="true">
-                  ›
-                </span>
-              </button>
-            );
-          })}
-        </section>
-      ) : null}
+      <WeekBannerStrip
+        key={`banners-${mondayKey}`}
+        spanningEvents={spanningEvents}
+        mondayKey={mondayKey}
+        weekEndKey={weekEndKey}
+        animated
+        onSelectEvent={(event, dateKey) => setSelectedEvent({ event, dateKey })}
+      />
 
       <section
         key={mondayKey}
@@ -237,39 +169,34 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
         aria-label="Viikon tapahtumat"
       >
         {days.map((day) => (
-          <article
+          <DayCard
             key={day.dateKey}
-            className={`${styles.dayCard} ${day.isToday ? styles.dayToday : ""} ${
-              day.isPast ? styles.dayPast : ""
-            }`}
+            surface="student"
+            dayName={day.name}
+            shortDate={day.shortDate}
+            isToday={day.isToday}
+            isPast={day.isPast}
+            isWeekend={day.isWeekend}
+            isEmpty={day.events.length === 0}
           >
-            <header className={styles.dayHeader}>
-              <div className={styles.dayNameRow}>
-                <h3 className={styles.dayName}>{day.name}</h3>
-                {day.isToday ? <span className={styles.todayBadge}>Tänään</span> : null}
-              </div>
-              <span className={styles.dayDate}>{day.shortDate}</span>
-            </header>
-
-            <div className={styles.eventsList}>
-              {day.events.length === 0 ? (
-                <p className={styles.emptyDay}>Ei merkittyjä tapahtumia</p>
-              ) : (
-                day.events.map((event) =>
-                  renderEventCard(event, day.dateKey, (ev, dk) =>
-                    setSelectedEvent({ event: ev, dateKey: dk })
-                  )
-                )
-              )}
-            </div>
-          </article>
+            {day.events.map((event) => (
+              <EventCard
+                key={`${day.dateKey}::${event.id}`}
+                event={event}
+                dateKey={day.dateKey}
+                descriptionMode="none"
+                showChevron
+                onSelect={(ev, dk) => setSelectedEvent({ event: ev, dateKey: dk })}
+              />
+            ))}
+          </DayCard>
         ))}
       </section>
 
       <EventDetailModal
         event={selectedEvent?.event ?? null}
         dateKey={selectedEvent?.dateKey ?? null}
-        categoryLabels={CATEGORY_LABELS}
+        categoryLabels={CATEGORY_LABELS_FI}
         onClose={() => setSelectedEvent(null)}
       />
 

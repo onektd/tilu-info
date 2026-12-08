@@ -2,21 +2,25 @@
   flex: 1 1 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: var(--kiosk-gap);
 }
 
 .panel {
+  --r0: var(--kiosk-panel-radius);
+  --p0: var(--s-3);
+  --r1: max(calc(var(--r0) - var(--p0)), var(--r-min));
   display: flex;
   flex-direction: column;
   min-height: 0;
-  gap: var(--space-4);
+  min-width: 0;
+  gap: var(--s-4);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--kiosk-panel-radius);
+  border-radius: var(--r0);
   corner-shape: squircle;
-  box-shadow: var(--shadow-card);
-  padding: var(--space-5) var(--space-6);
+  box-shadow: var(--shadow-1);
+  padding: var(--p0);
   overflow: hidden;
 }
 
@@ -24,18 +28,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding-bottom: var(--space-3);
+  gap: var(--s-3);
+  padding: var(--s-1) var(--s-2) var(--s-3);
   border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
 }
 
 .panelTitle {
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(1.1rem, 1.35vw, 1.35rem);
-  font-weight: 700;
+  margin: 0;
+  font-size: var(--t-xl);
+  font-weight: var(--w-semibold);
   color: var(--ink-primary);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
   white-space: nowrap;
 }
 
@@ -55,177 +60,25 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: var(--space-4);
+  gap: var(--s-4);
 }
 
 .secretaryList[data-density="pair"],
-.secretaryList[data-density="quad"] {
+.secretaryList[data-density="quad"],
+.secretaryList[data-density="six"],
+.secretaryList[data-density="dense"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.secretaryList[data-density="six"],
-.secretaryList[data-density="dense"] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
-.secretaryList[data-density="quad"] {
-  gap: var(--space-3);
-}
-
-.secretaryCard {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  min-width: 0;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  border-radius: var(--radius-md);
-  corner-shape: squircle;
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-subtle);
-}
-
-.secretaryList[data-density="quad"] .secretaryCard {
-  gap: 6px;
-  padding: var(--space-3);
-}
-
-.secretaryList[data-density="six"] .secretaryCard,
-.secretaryList[data-density="dense"] .secretaryCard {
-  gap: 5px;
-  padding: 10px var(--space-3);
-}
-
-.rolePill {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  max-width: 100%;
-  padding: 5px 12px;
-  border-radius: 12px;
-  corner-shape: squircle;
-  background: var(--tilu-red-soft);
-  color: var(--tilu-red);
-  border: 1px solid var(--tilu-red-border);
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.secretaryList[data-density="quad"] .rolePill,
-.secretaryList[data-density="six"] .rolePill,
-.secretaryList[data-density="dense"] .rolePill {
-  padding: 3px 9px;
-  font-size: 0.72rem;
-}
-
-.secretaryName {
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(1.45rem, 2.1vw, 2.1rem);
-  font-weight: 700;
-  color: var(--ink-primary);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.secretaryList[data-density="quad"] .secretaryName {
-  font-size: clamp(1.1rem, 1.45vw, 1.45rem);
-}
-
-.secretaryList[data-density="six"] .secretaryName,
-.secretaryList[data-density="dense"] .secretaryName {
-  font-size: clamp(0.98rem, 1.15vw, 1.2rem);
-}
-
-.contactRows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin-top: var(--space-1);
-}
-
-.secretaryList[data-density="quad"] .contactRows,
-.secretaryList[data-density="six"] .contactRows,
-.secretaryList[data-density="dense"] .contactRows {
-  gap: 4px;
-  margin-top: 0;
-}
-
-.contactLink {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
-  corner-shape: squircle;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  color: var(--ink-primary);
-  text-decoration: none;
-  font-size: clamp(1rem, 1.25vw, 1.25rem);
-  font-weight: 600;
-  transition: border-color 140ms ease, background 140ms ease;
-}
-
-.secretaryList[data-density="quad"] .contactLink {
-  gap: var(--space-2);
-  padding: 5px 10px;
-  font-size: clamp(0.84rem, 0.94vw, 0.96rem);
-}
-
-.secretaryList[data-density="six"] .contactLink,
-.secretaryList[data-density="dense"] .contactLink {
-  gap: var(--space-2);
-  padding: 5px 9px;
-  font-size: clamp(0.76rem, 0.85vw, 0.88rem);
-}
-
-.contactLink:hover {
-  border-color: var(--tilu-red);
-  background: var(--bg-today);
-}
-
-.contactLabel {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--ink-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  min-width: 98px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.secretaryList[data-density="quad"] .contactLabel {
-  min-width: 88px;
-  font-size: 0.7rem;
-}
-
-.secretaryList[data-density="six"] .contactLabel,
-.secretaryList[data-density="dense"] .contactLabel {
-  min-width: 78px;
-  font-size: 0.66rem;
-}
-
-.contactValue {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  line-height: 1.2;
-}
-
 .emptyNotice {
-  padding: var(--space-5);
-  border-radius: var(--radius-md);
+  padding: var(--s-4);
+  border-radius: var(--r1);
   corner-shape: squircle;
+  border: 1px solid var(--border-subtle);
   background: var(--bg-subtle);
   color: var(--ink-secondary);
-  font-size: 1rem;
+  font-size: var(--t-base);
+  font-weight: var(--w-regular);
 }
 
 .hoursPanel {
@@ -235,156 +88,26 @@
 .scheduleSection {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding-top: var(--space-2);
+  gap: var(--s-3);
+  padding-top: var(--s-1);
 }
 
 .scheduleSectionTitle {
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(1.1rem, 1.35vw, 1.35rem);
-  font-weight: 700;
+  margin: 0;
+  font-size: var(--t-xl);
+  font-weight: var(--w-semibold);
   color: var(--ink-primary);
-  letter-spacing: -0.015em;
-  padding-bottom: var(--space-3);
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+  padding: 0 var(--s-2) var(--s-2);
   border-bottom: 1px solid var(--border-subtle);
-}
-
-.statusCard {
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-md);
-  corner-shape: squircle;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-canvas);
-  flex-shrink: 0;
-}
-
-.statusCardOpen {
-  background: var(--cat-holiday-bg);
-  border-color: var(--cat-holiday-border);
-}
-
-.statusCardClosed {
-  background: var(--bg-subtle);
-  border-color: var(--border-strong);
-}
-
-.statusTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.statusBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 6px 14px;
-  border-radius: 12px;
-  corner-shape: squircle;
-  font-size: clamp(0.92rem, 1.05vw, 1.08rem);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.statusOpen {
-  background: #ffffff;
-  color: var(--cat-holiday-accent);
-  border: 1px solid var(--cat-holiday-border);
-}
-
-.statusClosed {
-  background: #ffffff;
-  color: var(--ink-secondary);
-  border: 1px solid var(--border-strong);
-}
-
-.statusDot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.statusDetail {
-  font-size: clamp(0.95rem, 1.08vw, 1.1rem);
-  color: var(--ink-primary);
-  font-weight: 600;
 }
 
 .scheduleGrid {
   display: grid;
   grid-template-columns: 1fr;
   align-content: start;
-  gap: var(--space-3);
-}
-
-.scheduleBox {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-md);
-  corner-shape: squircle;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-canvas);
-  opacity: 0.76;
-}
-
-.scheduleBoxActive {
-  opacity: 1;
-  background: var(--bg-today);
-  border-color: var(--tilu-red);
-  box-shadow: 0 0 0 1px rgba(235, 59, 50, 0.12);
-}
-
-.scheduleTitleRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.scheduleTitle {
-  font-size: clamp(0.88rem, 0.98vw, 0.98rem);
-  font-weight: 700;
-  color: var(--ink-secondary);
-  white-space: nowrap;
-}
-
-.activeTag {
-  padding: 2px 9px;
-  border-radius: 8px;
-  corner-shape: squircle;
-  background: var(--tilu-red-soft);
-  border: 1px solid var(--tilu-red-border);
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--tilu-red);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-.scheduleTime {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  font-size: clamp(1.15rem, 1.45vw, 1.45rem);
-  font-weight: 700;
-  color: var(--ink-primary);
-  line-height: 1.25;
-}
-
-.scheduleDays {
-  color: var(--ink-secondary);
-  font-size: 0.92em;
+  gap: var(--s-3);
 }
 
 /* Portrait Kiosk layout (9:16, 1080x1920) */
@@ -395,37 +118,18 @@
     gap: var(--kiosk-gap);
   }
 
-  .panelTitle {
-    font-size: clamp(1.15rem, 2.6vw, 1.4rem);
+  .secretaryList[data-density="pair"] {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .secretaryName {
-    font-size: clamp(1.6rem, 4vw, 2.2rem);
-  }
-
-  .contactLink {
-    font-size: clamp(1.05rem, 2.5vw, 1.3rem);
-  }
-
+  .secretaryList[data-density="quad"],
   .secretaryList[data-density="six"],
   .secretaryList[data-density="dense"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .secretaryList[data-density="quad"] .secretaryName {
-    font-size: clamp(1.15rem, 2.6vw, 1.5rem);
-  }
-
-  .secretaryList[data-density="quad"] .contactLink {
-    font-size: clamp(0.88rem, 2vw, 1.05rem);
-  }
-
-  .scheduleTime {
-    font-size: clamp(1.2rem, 2.8vw, 1.5rem);
-  }
 }
 
-/* Mobile student viewport (<= 768px) */
+/* Mobile viewport (<= 768px) */
 @media (max-width: 768px) {
   .layout {
     display: flex;
@@ -437,13 +141,11 @@
   .panel {
     flex: 0 0 auto;
     min-height: auto;
-    padding: var(--space-4);
     overflow: visible;
   }
 
   .panelTitle,
   .scheduleSectionTitle {
-    font-size: 1.08rem;
     white-space: normal;
   }
 
@@ -459,41 +161,6 @@
   .secretaryList[data-density="six"],
   .secretaryList[data-density="dense"] {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
-  }
-
-  .secretaryCard {
-    padding: var(--space-4);
-    gap: var(--space-2);
-  }
-
-  .rolePill {
-    font-size: 0.72rem;
-    padding: 4px 10px;
-    white-space: normal;
-  }
-
-  .secretaryName {
-    font-size: 1.35rem;
-  }
-
-  .contactLink {
-    font-size: 0.92rem;
-    padding: var(--space-2) var(--space-3);
-    gap: var(--space-2);
-  }
-
-  .contactLabel {
-    min-width: 84px;
-    font-size: 0.68rem;
-  }
-
-  .statusCard,
-  .scheduleBox {
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .scheduleTime {
-    font-size: 1.1rem;
+    gap: var(--s-3);
   }
 }

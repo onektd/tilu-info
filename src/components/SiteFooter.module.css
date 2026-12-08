@@ -1,0 +1,101 @@
+@keyframes ktdFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--s-1));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.footer {
+  margin-top: var(--s-4);
+  padding: var(--s-4) var(--s-2) var(--s-2);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.footerLauncher {
+  margin-top: var(--s-2);
+}
+
+.footerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.footerBrandLink {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  border-radius: var(--r-xs);
+  corner-shape: squircle;
+  transition: color 150ms var(--ease);
+  animation: ktdFadeIn 600ms ease-out both;
+}
+
+.footerBrandLink:hover {
+  color: var(--ink-primary);
+}
+
+.footerContacts {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  font-size: var(--t-sm);
+}
+
+.footerContactLabel {
+  color: var(--ink-secondary);
+  font-weight: var(--w-regular);
+}
+
+.footerLink {
+  color: var(--ink-secondary);
+  text-decoration: none;
+  font-weight: var(--w-medium);
+  overflow-wrap: anywhere;
+  transition: color 150ms var(--ease);
+}
+
+.footerLink:hover {
+  color: var(--accent-strong);
+  text-decoration: underline;
+}
+
+.footerDot {
+  color: var(--ink-secondary);
+}
+
+.footerBottom {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.kioskLink {
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-secondary);
+  text-decoration: none;
+  border-radius: var(--r-xs);
+  corner-shape: squircle;
+  transition: color 150ms var(--ease);
+}
+
+.kioskLink:hover {
+  color: var(--ink-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footerBrandLink {
+    animation: none;
+  }
+}

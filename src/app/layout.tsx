@@ -1,19 +1,15 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Poppins } from "next/font/google";
 import { KioskFadeInOverlay } from "@/components/KioskFadeInOverlay";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["600", "700"],
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  weight: ["400", "500", "600"],
+const poppins = Poppins({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal"],
+  display: "swap",
+  variable: "--font-poppins",
 });
 
 export const metadata: Metadata = {
@@ -65,7 +61,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#F4F6F9",
+  themeColor: "#faf8f8",
 };
 
 export default function RootLayout({
@@ -76,7 +72,7 @@ export default function RootLayout({
   return (
     <html
       lang="fi"
-      className={`${plusJakarta.variable} ${inter.variable}`}
+      className={poppins.variable}
       suppressHydrationWarning
     >
       <head>

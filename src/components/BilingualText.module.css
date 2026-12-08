@@ -1,11 +1,37 @@
+.bilingual,
+.fi,
+.sep,
+.en {
+  line-height: inherit;
+  text-box: inherit;
+}
+
 .sep {
-  opacity: 0.45;
-  font-size: 0.86em;
-  font-weight: 400;
+  opacity: var(--bilingual-sep-opacity, 0.55);
+  font-weight: var(--w-regular);
 }
 
 .en {
-  font-size: 0.8em;
-  font-weight: 500;
-  opacity: 0.76;
+  font-weight: var(--w-medium);
+  opacity: var(--bilingual-en-opacity, 0.85);
+}
+
+.sub_xs .sep,
+.sub_xs .en {
+  font-size: var(--t-xs);
+}
+
+.sub_sm .sep,
+.sub_sm .en {
+  font-size: var(--t-sm);
+}
+
+.sub_base .sep,
+.sub_base .en {
+  font-size: var(--t-base);
+}
+
+.sub_lg .sep,
+.sub_lg .en {
+  font-size: var(--t-lg);
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { CalendarEvent, CalendarPayload } from "@/lib/calendar-types";
 import {
   buildMonthGrid,
@@ -16,24 +16,13 @@ import {
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
 import { BilingualText } from "./BilingualText";
+import { formatOffsetBadgeLabel } from "./calendar-ui";
+import { EventDetailModal } from "./EventDetailModal";
 import { KioskFrame } from "./KioskFrame";
 import styles from "./MonthBoard.module.css";
 
 interface MonthBoardProps {
   payload: CalendarPayload;
-}
-
-function formatMonthOffsetBadge(offset: number): ReactNode {
-  if (offset <= 0) return null;
-  if (offset === 1) {
-    return <BilingualText fi="Seuraava kuukausi (#2)" en="Next month (#2)" />;
-  }
-  return (
-    <BilingualText
-      fi={`+${offset} kuukautta (#${offset + 1})`}
-      en={`+${offset} months (#${offset + 1})`}
-    />
-  );
 }
 
 function subscribePortrait(callback: () => void): () => void {
@@ -53,6 +42,10 @@ export function MonthBoard({ payload }: MonthBoardProps) {
     getPortraitSnapshot,
     () => false
   );
+  const [selectedEvent, setSelectedEvent] = useState<{
+    event: CalendarEvent;
+    dateKey: string;
+  } | null>(null);
 
   const target = getTargetYearMonth(nowParts.dateKey, offset);
   const monthName = getMonthNameNominative(target.month);
@@ -76,6 +69,7 @@ export function MonthBoard({ payload }: MonthBoardProps) {
     ? 3
     : 4;
 
+  const offsetBadge = formatOffsetBadgeLabel("month", offset);
   const gridStyle = { "--week-rows": weeks.length } as CSSProperties;
 
   return (
@@ -98,12 +92,15 @@ export function MonthBoard({ payload }: MonthBoardProps) {
           />
         ) : null
       }
-      badgeText={formatMonthOffsetBadge(offset)}
+      badgeText={
+        offsetBadge ? (
+          <BilingualText fi={offsetBadge.fi} en={offsetBadge.en} />
+        ) : null
+      }
       nowParts={nowParts}
       usedFallbackCache={payload.usedFallbackCache}
       showHomeQr
     >
-
       <section
         className={styles.calendarShell}
         style={gridStyle}
@@ -132,7 +129,10 @@ export function MonthBoard({ payload }: MonthBoardProps) {
           {weeks.map((week) => (
             <div key={week.days[0].dateKey} className={styles.weekRow}>
               <div className={`${styles.weekNumberCell} tabular-nums`}>
-                {week.isoWeek}
+                <span className={styles.mobileWeekPrefix}>
+                  <BilingualText fi="Viikko" en="Week" />
+                </span>{" "}
+                <span>{week.isoWeek}</span>
               </div>
 
               {week.days.map((day) => {
@@ -158,13 +158,21 @@ export function MonthBoard({ payload }: MonthBoardProps) {
                       .join(" ")}
                   >
                     <div className={styles.dayCellTop}>
-                      <span
-                        className={`${styles.dayNum} tabular-nums ${
-                          isToday ? styles.dayNumToday : ""
-                        }`}
-                      >
-                        {day.dayOfMonth}
-                      </span>
+                      <div className={styles.dayLabelGroup}>
+                        <span
+                          className={`${styles.dayNum} tabular-nums ${
+                            isToday ? styles.dayNumToday : ""
+                          }`}
+                        >
+                          {day.dayOfMonth}
+                        </span>
+                        <span className={styles.mobileWeekday}>
+                          <BilingualText
+                            fi={getWeekdayShortName(day.weekdayIdx)}
+                            en={getEnglishWeekdayShortName(day.weekdayIdx)}
+                          />
+                        </span>
+                      </div>
                       {isToday ? (
                         <span className={styles.todayTag}>
                           <BilingualText fi="Tänään" en="Today" />
@@ -174,22 +182,28 @@ export function MonthBoard({ payload }: MonthBoardProps) {
 
                     <div className={styles.cellEvents}>
                       {visible.map((ev) => (
-                        <div
+                        <button
                           key={`${day.dateKey}-${ev.id}`}
+                          type="button"
                           className={styles.eventPill}
                           data-category={ev.category}
+                          onClick={() =>
+                            setSelectedEvent({ event: ev, dateKey: day.dateKey })
+                          }
                         >
                           {!ev.allDay && ev.startTimeLabel ? (
                             <span className={`${styles.pillTime} tabular-nums`}>
                               {ev.startTimeLabel}
                             </span>
                           ) : null}
-                          <span className={styles.pillTitle}>{ev.title}</span>
-                        </div>
+                          <span className={styles.pillTitle} lang="fi">
+                            {ev.title}
+                          </span>
+                        </button>
                       ))}
 
                       {hiddenCount > 0 ? (
-                        <div className={styles.moreCount}>
+                        <div className={`${styles.moreCount} tabular-nums`}>
                           <BilingualText
                             fi={`+${hiddenCount} lisää`}
                             en={`+${hiddenCount} more`}
@@ -204,6 +218,13 @@ export function MonthBoard({ payload }: MonthBoardProps) {
           ))}
         </div>
       </section>
+
+      <EventDetailModal
+        event={selectedEvent?.event ?? null}
+        dateKey={selectedEvent?.dateKey ?? null}
+        bilingual
+        onClose={() => setSelectedEvent(null)}
+      />
     </KioskFrame>
   );
 }
