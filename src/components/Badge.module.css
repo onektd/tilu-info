@@ -47,17 +47,17 @@
 }
 
 .radius_r1 {
-  border-radius: max(calc(var(--r0, var(--r-lg)) - var(--p0, var(--s-2))), var(--r-min));
+  border-radius: max(calc(var(--r0, var(--r-lg)) - var(--p0, var(--s-2))), var(--r-sm));
   corner-shape: squircle;
 }
 
 .radius_r2 {
-  border-radius: max(calc(var(--r1, var(--r-md)) - var(--p1, var(--s-2))), var(--r-min));
+  border-radius: max(calc(var(--r1, var(--r-md)) - var(--p1, var(--s-2))), var(--r-sm));
   corner-shape: squircle;
 }
 
 .radius_r3 {
-  border-radius: max(calc(var(--r2, var(--r-sm)) - var(--p2, var(--s-1))), var(--r-min));
+  border-radius: max(calc(var(--r2, var(--r-sm)) - var(--p2, var(--s-1))), var(--r-sm));
   corner-shape: squircle;
 }
 

@@ -300,7 +300,7 @@ Radius column shows the chain: outer token (`--r0`, `--p0`) → inner computed (
 | Component | File | Geometry |
 | :-- | :-- | :-- |
 | `calendar-ui` | `calendar-ui.ts` | Shared UI helpers (`CATEGORY_LABELS`, `formatOffsetBadgeLabel`, `translateRoleToEn`, `getStaffDensity`, `getEventStatuses`, `formatTimeLabel`) |
-| `Badge` | `Badge.tsx` | Unified squircle pill (`neutral`, `brand`, `brandSolid` `--red-600`, `inverse`, `ok`, `warn`, `danger`, `category`) with `line-height: 1; text-box: trim-both cap alphabetic;` + `--bilingual-en-opacity: 1`; `radiusLevel`: `xs` (`--r-xs`), `sm` (`--r-sm`), `r1`/`r2`/`r3` computed; `pulseDot` uses `50%` circle without `corner-shape` |
+| `Badge` | `Badge.tsx` | Unified squircle pill (`neutral`, `brand`, `brandSolid` `--red-600`, `inverse`, `ok`, `warn`, `danger`, `category`) with `line-height: 1; text-box: trim-both cap alphabetic;` + `--bilingual-en-opacity: 1`; `radiusLevel`: `xs` (`--r-xs`), `sm` (`--r-sm`), `r1`/`r2`/`r3` computed (floored at `--r-sm` 10px so badges stay visibly rounded); `pulseDot` uses `50%` circle without `corner-shape` |
 | `SiteFooter` | `SiteFooter.tsx` | Shared footer (`student` & `launcher` variants) with `KtdLogo`, `hello@ktd.one`, `tikkurilanlukio@vantaa.fi`, `/kiosk` link (`--r-xs` focusable links) |
 | `ModalDialog` | `ModalDialog.tsx` | Shared portal modal (`Escape`, scroll lock, focus restore); `--r0: var(--r-xl)` (pad `--s-4`) → `--r1` (12) `.closeBtn` |
 | `WeekBannerStrip` | `WeekBannerStrip.tsx` | Interactive ≥3-day all-day event strip; `--r0: var(--r-md)` (pad `--s-2`) → `--r1` (`--r-xs` 6) cap-trimmed `.bannerDatePill` |
