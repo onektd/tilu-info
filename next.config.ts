@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.0.109", "10.210.46.45"],
   cacheComponents: true,
   partialPrefetching: true,
+  serverExternalPackages: ["pdfjs-dist"],
   async headers() {
     return [
       {
