@@ -1,8 +1,10 @@
 import type { RuokavuorotSchedule } from "./calendar-types";
+import { extractGoogleDriveFileId } from "./google-drive";
 import type { RuokavuorotResolvedData } from "./ruokavuorot-service";
 
 const STORAGE_PREFIX = "tilu:ruokavuorot:v1:";
 export const RUOKAVUOROT_CLIENT_TTL_MS = 604_800 * 1000; // 7 days
+const MAX_MEMORY_CACHE_ENTRIES = 10;
 
 interface StoredRuokavuorotEntry {
   cachedAt: number;
@@ -11,23 +13,22 @@ interface StoredRuokavuorotEntry {
 
 const memoryCache = new Map<string, StoredRuokavuorotEntry>();
 
-function extractDriveId(url: string): string | null {
-  const fileMatch = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
-  if (fileMatch?.[1]) return fileMatch[1];
-
-  const openMatch = url.match(/drive\.google\.com\/open\?id=([^&#]+)/i);
-  if (openMatch?.[1]) return openMatch[1];
-
-  const ucMatch = url.match(/drive\.google\.com\/uc\?(?:.*&)?id=([^&#]+)/i);
-  if (ucMatch?.[1]) return ucMatch[1];
-
-  return null;
+function setMemoryCacheEntry(key: string, entry: StoredRuokavuorotEntry): void {
+  if (memoryCache.has(key)) {
+    memoryCache.delete(key);
+  }
+  while (memoryCache.size >= MAX_MEMORY_CACHE_ENTRIES) {
+    const oldest = memoryCache.keys().next().value;
+    if (oldest === undefined) break;
+    memoryCache.delete(oldest);
+  }
+  memoryCache.set(key, entry);
 }
 
 export function buildRuokavuorotStorageKey(
   schedule: Pick<RuokavuorotSchedule, "url">
 ): string {
-  const driveId = extractDriveId(schedule.url);
+  const driveId = extractGoogleDriveFileId(schedule.url);
   return `${STORAGE_PREFIX}${driveId ?? schedule.url}`;
 }
 
@@ -60,7 +61,7 @@ export function readRuokavuorotClientCache(
       window.localStorage.removeItem(key);
       return null;
     }
-    memoryCache.set(key, parsed);
+    setMemoryCacheEntry(key, parsed);
     return parsed.data;
   } catch {
     return null;
@@ -81,7 +82,7 @@ export function writeRuokavuorotClientCache(
     data,
   };
 
-  memoryCache.set(key, entry);
+  setMemoryCacheEntry(key, entry);
 
   if (typeof window === "undefined") return;
   try {

@@ -506,3 +506,39 @@ test("parseIcsTextToPayload selects active Ruokavuorot schedule by DTSTART", () 
   );
   assert.equal(earlyPayload.ruokavuorot?.eventId, "ruoka-p2");
 });
+
+test("parseIcsTextToPayload breaks same-date Ruokavuorot ties by LAST-MODIFIED / DTSTAMP descending", () => {
+  const sampleIcs = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "BEGIN:VEVENT",
+    "UID:ruoka-old",
+    "DTSTART;VALUE=DATE:20261209",
+    "DTEND;VALUE=DATE:20261210",
+    "DTSTAMP:20261201T080000Z",
+    "LAST-MODIFIED:20261201T080000Z",
+    "SUMMARY:Ruokavuorot periodissa 3 (vanha)",
+    'ATTACH;FILENAME="Ruokavuorot_old.pdf";FMTTYPE=application/pdf:https://drive.google.com/file/d/oldSameDay/view',
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:ruoka-new",
+    "DTSTART;VALUE=DATE:20261209",
+    "DTEND;VALUE=DATE:20261210",
+    "DTSTAMP:20261208T090000Z",
+    "LAST-MODIFIED:20261209T073000Z",
+    "SUMMARY:Ruokavuorot periodissa 3 (korjattu)",
+    'ATTACH;FILENAME="Ruokavuorot_new.pdf";FMTTYPE=application/pdf:https://drive.google.com/file/d/newSameDay/view',
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  const payload = parseIcsTextToPayload(
+    sampleIcs,
+    new Date("2026-12-09T10:00:00Z")
+  );
+  assert.equal(payload.ruokavuorot?.eventId, "ruoka-new");
+  assert.equal(
+    payload.ruokavuorot?.url,
+    "https://drive.google.com/file/d/newSameDay/view"
+  );
+});

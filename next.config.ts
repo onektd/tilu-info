@@ -31,16 +31,25 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "Cache-Control",
-            value: "public, s-maxage=86400, stale-while-revalidate=604800",
+            value: "public, s-maxage=600, stale-while-revalidate=86400",
           },
         ],
       },
       {
-        source: "/(|kiosk|live|viikko|kuukausi|kanslia|henkilokunta)",
+        source: "/(|kiosk|live|viikko|kuukausi|kanslia)",
         headers: [
           {
             key: "Cache-Control",
-            value: "public, s-maxage=600, stale-while-revalidate=3600",
+            value: "public, s-maxage=600, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source: "/henkilokunta",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, s-maxage=1800, stale-while-revalidate=86400",
           },
         ],
       },

@@ -14,6 +14,10 @@ import {
   hasWeekendEventsInWeek,
   partitionWeekEvents,
 } from "@/lib/date-utils";
+import {
+  readCalendarClientCache,
+  writeCalendarClientCache,
+} from "@/lib/student-client-cache";
 import { Badge } from "./Badge";
 import { CATEGORY_LABELS_FI } from "./calendar-ui";
 import { DayCard } from "./DayCard";
@@ -38,9 +42,29 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
     dateKey: string;
   } | null>(null);
   const [isSubscribeOpen, setIsSubscribeOpen] = useState(false);
+  const [cachedFallback, setCachedFallback] = useState<CalendarPayload | null>(null);
   const [todayKey, setTodayKey] = useState(
     () => getHelsinkiParts(new Date(payload.generatedAtIso)).dateKey
   );
+
+  useEffect(() => {
+    if (!payload.usedFallbackCache && payload.events.length > 0) {
+      writeCalendarClientCache(payload);
+      return;
+    }
+    const cached = readCalendarClientCache();
+    if (cached) {
+      const cacheTimer = window.setTimeout(() => {
+        setCachedFallback({ ...cached, usedFallbackCache: true });
+      }, 0);
+      return () => window.clearTimeout(cacheTimer);
+    }
+  }, [payload]);
+
+  const effectivePayload =
+    !payload.usedFallbackCache && payload.events.length > 0
+      ? payload
+      : (cachedFallback ?? payload);
 
   useEffect(() => {
     const sync = () => setTodayKey(getHelsinkiParts(new Date()).dateKey);
@@ -54,11 +78,11 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
 
   const mondayKey = getWeekStartDateKey(todayKey, weekOffset);
   const { week } = getIsoWeekInfo(mondayKey);
-  const hasWeekend = hasWeekendEventsInWeek(payload.events, mondayKey);
+  const hasWeekend = hasWeekendEventsInWeek(effectivePayload.events, mondayKey);
   const dayCount = hasWeekend ? 7 : 5;
   const weekEndKey = addDaysToDateKey(mondayKey, dayCount - 1);
   const rangeLabel = formatWeekRangeLabel(mondayKey, hasWeekend);
-  const periodLabel = getPeriodLabelForRange(payload.periods, mondayKey, weekEndKey);
+  const periodLabel = getPeriodLabelForRange(effectivePayload.periods, mondayKey, weekEndKey);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -78,7 +102,7 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
   }, [isSubscribeOpen, selectedEvent]);
 
   const { spanningEvents, getDayEvents } = partitionWeekEvents(
-    payload.events,
+    effectivePayload.events,
     mondayKey,
     dayCount
   );

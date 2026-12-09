@@ -184,6 +184,14 @@ function extractAttachments(vevent: VEvent): EventAttachment[] {
   return attachments;
 }
 
+function extractLastModifiedIso(vevent: VEvent): string | undefined {
+  const raw = vevent.lastmodified ?? vevent.dtstamp;
+  if (raw instanceof Date && !Number.isNaN(raw.getTime())) {
+    return raw.toISOString();
+  }
+  return undefined;
+}
+
 function normalizeInstance(
   id: string,
   summary: string,
@@ -192,7 +200,8 @@ function normalizeInstance(
   isFullDay: boolean,
   locationRaw: string,
   descriptionRaw: string,
-  attachments: EventAttachment[] = []
+  attachments: EventAttachment[] = [],
+  lastModifiedIso?: string
 ): CalendarEvent | null {
   const title = summary.trim() || "(Nimetön tapahtuma)";
   const effectiveEnd = end && end.getTime() >= start.getTime() ? end : start;
@@ -249,6 +258,7 @@ function normalizeInstance(
     endIso: isFullDay
       ? `${endDateKey}T23:59:59.999Z`
       : effectiveEnd.toISOString(),
+    ...(lastModifiedIso ? { lastModifiedIso } : {}),
     startTimeLabel,
     endTimeLabel,
     allDay: isFullDay,
@@ -314,11 +324,19 @@ export function selectActiveRuokavuorotEvent(
 
   const started = matching
     .filter((ev) => ev.startDateKey <= todayDateKey)
-    .sort((a, b) => b.startIso.localeCompare(a.startIso));
+    .sort((a, b) => {
+      const startCmp = b.startIso.localeCompare(a.startIso);
+      if (startCmp !== 0) return startCmp;
+      return (b.lastModifiedIso ?? "").localeCompare(a.lastModifiedIso ?? "");
+    });
 
   const upcoming = matching
     .filter((ev) => ev.startDateKey > todayDateKey)
-    .sort((a, b) => a.startIso.localeCompare(b.startIso));
+    .sort((a, b) => {
+      const startCmp = a.startIso.localeCompare(b.startIso);
+      if (startCmp !== 0) return startCmp;
+      return (b.lastModifiedIso ?? "").localeCompare(a.lastModifiedIso ?? "");
+    });
 
   const chosen = started[0] ?? upcoming[0];
   if (!chosen || !chosen.attachments) return null;
@@ -416,7 +434,8 @@ export function parseIcsTextToPayload(
             inst.isFullDay,
             extractParamText(srcEvent.location),
             extractParamText(srcEvent.description),
-            extractAttachments(srcEvent)
+            extractAttachments(srcEvent),
+            extractLastModifiedIso(srcEvent)
           );
           pushNormalized(ev);
         }
@@ -431,7 +450,8 @@ export function parseIcsTextToPayload(
           isFullDay,
           extractParamText(vevent.location),
           extractParamText(vevent.description),
-          extractAttachments(vevent)
+          extractAttachments(vevent),
+          extractLastModifiedIso(vevent)
         );
         pushNormalized(ev);
       }
@@ -448,7 +468,8 @@ export function parseIcsTextToPayload(
       isFullDay,
       extractParamText(vevent.location),
       extractParamText(vevent.description),
-      extractAttachments(vevent)
+      extractAttachments(vevent),
+      extractLastModifiedIso(vevent)
     );
 
     pushNormalized(ev);

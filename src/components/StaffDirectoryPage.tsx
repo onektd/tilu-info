@@ -4,6 +4,12 @@ import { useEffect, useState } from "react";
 import type { CalendarPayload } from "@/lib/calendar-types";
 import { getHelsinkiParts, getWeekStartDateKey } from "@/lib/date-utils";
 import { getKansliaOpenStatus, isExamWeek } from "@/lib/kanslia-parser";
+import {
+  readCalendarClientCache,
+  readKansliaClientCache,
+  writeCalendarClientCache,
+  writeKansliaClientCache,
+} from "@/lib/student-client-cache";
 import type { KansliaPayload } from "@/lib/kanslia-types";
 import { Badge } from "./Badge";
 import { getStaffDensity } from "./calendar-ui";
@@ -23,9 +29,48 @@ interface StaffDirectoryPageProps {
 export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProps) {
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [cachedKanslia, setCachedKanslia] = useState<KansliaPayload | null>(null);
+  const [cachedCalendar, setCachedCalendar] = useState<CalendarPayload | null>(null);
   const [nowParts, setNowParts] = useState(() =>
     getHelsinkiParts(new Date(calendar.generatedAtIso))
   );
+
+  useEffect(() => {
+    if (!kanslia.usedFallbackCache && kanslia.secretaries.length > 0) {
+      writeKansliaClientCache(kanslia);
+    } else {
+      const cached = readKansliaClientCache();
+      if (cached) {
+        const t = window.setTimeout(() => {
+          setCachedKanslia({ ...cached, usedFallbackCache: true });
+        }, 0);
+        return () => window.clearTimeout(t);
+      }
+    }
+  }, [kanslia]);
+
+  useEffect(() => {
+    if (!calendar.usedFallbackCache && calendar.events.length > 0) {
+      writeCalendarClientCache(calendar);
+    } else {
+      const cached = readCalendarClientCache();
+      if (cached) {
+        const t = window.setTimeout(() => {
+          setCachedCalendar({ ...cached, usedFallbackCache: true });
+        }, 0);
+        return () => window.clearTimeout(t);
+      }
+    }
+  }, [calendar]);
+
+  const effectiveKanslia =
+    !kanslia.usedFallbackCache && kanslia.secretaries.length > 0
+      ? kanslia
+      : (cachedKanslia ?? kanslia);
+  const effectiveCalendar =
+    !calendar.usedFallbackCache && calendar.events.length > 0
+      ? calendar
+      : (cachedCalendar ?? calendar);
 
   useEffect(() => {
     const sync = () => setNowParts(getHelsinkiParts(new Date()));
@@ -38,31 +83,31 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
   }, []);
 
   const mondayKey = getWeekStartDateKey(nowParts.dateKey, 0);
-  const examWeek = isExamWeek(calendar.events, mondayKey);
+  const examWeek = isExamWeek(effectiveCalendar.events, mondayKey);
   const openStatus = getKansliaOpenStatus(
-    kanslia,
+    effectiveKanslia,
     nowParts,
     examWeek,
-    calendar.events
+    effectiveCalendar.events
   );
 
-  const normalWindowsText = kanslia.normalHours.windows
+  const normalWindowsText = effectiveKanslia.normalHours.windows
     .map((w) => w.label)
     .join(", ");
-  const examWindowsText = kanslia.examWeekHours.windows
+  const examWindowsText = effectiveKanslia.examWeekHours.windows
     .map((w) => w.label)
     .join(" & ");
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredSecretaries = normalizedQuery
-    ? kanslia.secretaries.filter((person) => {
+    ? effectiveKanslia.secretaries.filter((person) => {
         const haystack = [person.name, person.role, person.email, person.phone]
           .filter(Boolean)
           .join(" ")
           .toLowerCase();
         return haystack.includes(normalizedQuery);
       })
-    : kanslia.secretaries;
+    : effectiveKanslia.secretaries;
 
   const staffDensity = getStaffDensity(filteredSecretaries.length);
 
@@ -95,31 +140,31 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
         <div className={styles.hoursGrid}>
           <KansliaScheduleCard
             labelFi="Normaali aukiolo"
-            daysLabelFi={kanslia.normalHours.daysLabelFi}
-            hoursText={normalWindowsText || kanslia.normalHours.rawText}
+            daysLabelFi={effectiveKanslia.normalHours.daysLabelFi}
+            hoursText={normalWindowsText || effectiveKanslia.normalHours.rawText}
             isActive={!openStatus.isExamWeek}
           />
           <KansliaScheduleCard
             labelFi="Koeviikko"
-            daysLabelFi={kanslia.examWeekHours.daysLabelFi}
-            hoursText={examWindowsText || kanslia.examWeekHours.rawText}
+            daysLabelFi={effectiveKanslia.examWeekHours.daysLabelFi}
+            hoursText={examWindowsText || effectiveKanslia.examWeekHours.rawText}
             isActive={openStatus.isExamWeek}
           />
         </div>
 
-        {kanslia.visitingAddress.length > 0 || kanslia.generalEmail ? (
+        {effectiveKanslia.visitingAddress.length > 0 || effectiveKanslia.generalEmail ? (
           <div className={styles.metaRow}>
-            {kanslia.visitingAddress.length > 0 ? (
+            {effectiveKanslia.visitingAddress.length > 0 ? (
               <div className={styles.metaItem} lang="fi">
                 <span className={styles.metaLabel}>Käyntiosoite:</span>{" "}
-                <span>{kanslia.visitingAddress.join(", ")}</span>
+                <span>{effectiveKanslia.visitingAddress.join(", ")}</span>
               </div>
             ) : null}
-            {kanslia.generalEmail ? (
+            {effectiveKanslia.generalEmail ? (
               <div className={styles.metaItem} lang="fi">
                 <span className={styles.metaLabel}>Yleinen sähköposti:</span>{" "}
-                <a href={`mailto:${kanslia.generalEmail}`} className={styles.inlineLink}>
-                  {kanslia.generalEmail}
+                <a href={`mailto:${effectiveKanslia.generalEmail}`} className={styles.inlineLink}>
+                  {effectiveKanslia.generalEmail}
                 </a>
               </div>
             ) : null}

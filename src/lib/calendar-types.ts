@@ -21,6 +21,8 @@ export interface CalendarEvent {
   startIso: string;
   /** End instant in ISO-8601 UTC */
   endIso: string;
+  /** Last modified / DTSTAMP instant in ISO-8601 UTC, used for tie-breaking */
+  lastModifiedIso?: string;
   /** Formatted HH:MM in Europe/Helsinki, or null for all-day events */
   startTimeLabel: string | null;
   /** Formatted HH:MM in Europe/Helsinki, or null when same/missing/all-day */

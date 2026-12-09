@@ -63,6 +63,8 @@
   text-decoration: none;
   font-weight: var(--w-medium);
   overflow-wrap: anywhere;
+  border-radius: var(--r-xs);
+  corner-shape: squircle;
   transition: color 150ms var(--ease);
 }
 
@@ -77,7 +79,46 @@
 
 .footerBottom {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.footerLegalRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.footerSummary {
+  margin: 0;
+  font-size: var(--t-xs);
+  font-weight: var(--w-regular);
+  color: var(--ink-secondary);
+}
+
+.noticeBtn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: var(--s-0_5) var(--s-1);
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-secondary);
+  text-decoration: underline;
+  text-underline-offset: var(--s-0_5);
+  cursor: pointer;
+  border-radius: var(--r-xs);
+  corner-shape: squircle;
+  transition: color 150ms var(--ease);
+}
+
+.noticeBtn:hover {
+  color: var(--accent-strong);
 }
 
 .kioskLink {
@@ -92,6 +133,57 @@
 
 .kioskLink:hover {
   color: var(--ink-primary);
+}
+
+.noticeSections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.noticeCard {
+  --r1: max(calc(var(--r0, var(--r-xl)) - var(--p0, var(--s-4))), var(--r-min));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1_5);
+  padding: var(--s-3);
+  border-radius: var(--r1);
+  corner-shape: squircle;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+}
+
+.noticeHeading {
+  margin: 0;
+  font-size: var(--t-base);
+  font-weight: var(--w-semibold);
+  color: var(--ink-primary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+
+.noticeHeadingEn {
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--ink-secondary);
+}
+
+.noticeText {
+  margin: 0;
+  font-size: var(--t-sm);
+  font-weight: var(--w-regular);
+  line-height: 1.5;
+  color: var(--ink-primary);
+}
+
+.noticeTextEn {
+  margin: 0;
+  font-size: var(--t-xs);
+  font-weight: var(--w-regular);
+  line-height: 1.5;
+  color: var(--ink-secondary);
 }
 
 @media (prefers-reduced-motion: reduce) {
