@@ -12,8 +12,17 @@ interface StudentShellProps {
   headerAction?: ReactNode;
 }
 
+function normalizePathname(pathname: string | null | undefined): string {
+  if (!pathname) return "/";
+  let normalized = pathname.replace(/\/index\.html$/i, "");
+  if (normalized.length > 1 && normalized.endsWith("/")) {
+    normalized = normalized.slice(0, -1);
+  }
+  return normalized || "/";
+}
+
 export function StudentShell({ children, headerAction }: StudentShellProps) {
-  const pathname = usePathname();
+  const pathname = normalizePathname(usePathname());
   const isCalendar = pathname === "/";
   const isRuokavuorot = pathname === "/ruokavuorot";
   const isStaff = pathname === "/henkilokunta";
