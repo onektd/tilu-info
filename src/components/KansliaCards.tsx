@@ -128,10 +128,10 @@ export function KansliaScheduleCard({
             labelFi
           )}
         </span>
-        {isActive ? (
+        {isActive && surface !== "kiosk" ? (
           <Badge
             variant="brand"
-            size={surface === "kiosk" ? "sm" : "xs"}
+            size="xs"
             radiusLevel="r2"
           >
             {bilingual ? (

@@ -44,7 +44,7 @@
   justify-content: center;
   gap: var(--s-2);
   padding: var(--s-1_5) var(--s-3);
-  border-radius: var(--r2);
+  border-radius: max(var(--r2), var(--r-sm));
   corner-shape: squircle;
   font-size: var(--t-sm);
   font-weight: var(--w-medium);
@@ -260,7 +260,7 @@
   min-width: 0;
   gap: var(--s-2);
   padding: var(--p2) var(--s-2);
-  border-radius: var(--r2);
+  border-radius: max(var(--r2), var(--r-sm));
   corner-shape: squircle;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
