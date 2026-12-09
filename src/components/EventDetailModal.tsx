@@ -55,6 +55,8 @@ export function EventDetailModal({
   const weekdayIdx = getWeekdayIndexMondayFirst(dateKey);
   const shortDate = formatFinnishShortDate(dateKey);
   const fullDesc = event.descriptionFull ?? event.descriptionSnippet;
+  const attachments = event.attachments ?? [];
+  const hasDetails = Boolean(fullDesc) || attachments.length > 0;
 
   const subtitleNode = (
     <span className="tabular-nums">
@@ -137,10 +139,46 @@ export function EventDetailModal({
         ) : null}
       </div>
 
-      {fullDesc ? (
-        <p className={styles.description} lang="fi">
-          {fullDesc}
-        </p>
+      {hasDetails ? (
+        <div className={styles.detailsSection}>
+          {fullDesc ? (
+            <p className={styles.description} lang="fi">
+              {fullDesc}
+            </p>
+          ) : null}
+
+          {attachments.length > 0 ? (
+            <ul className={styles.attachmentList} aria-label={bilingual ? "Liitteet / Attachments" : "Liitteet"}>
+              {attachments.map((att, idx) => (
+                <li key={`${att.url}-${idx}`}>
+                  <a
+                    href={att.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.attachmentLink}
+                  >
+                    <svg
+                      className={styles.attachmentIcon}
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M11.5 2.5H5.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5V7l-4.5-4.5Z" />
+                      <path d="M11.5 2.5V7H16" />
+                    </svg>
+                    <span className={styles.attachmentName} lang="fi">
+                      {att.filename}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       ) : (
         <p className={styles.emptyDesc}>
           {bilingual ? (

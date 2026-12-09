@@ -6,8 +6,10 @@ import ical, {
 import type {
   CalendarEvent,
   CalendarPayload,
+  EventAttachment,
   EventCategory,
   PeriodSpan,
+  RuokavuorotSchedule,
 } from "./calendar-types";
 import {
   addDaysToDateKey,
@@ -123,6 +125,65 @@ function formatTimeHHMM(hour: number, minute: number): string {
   return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }
 
+function extractAttachments(vevent: VEvent): EventAttachment[] {
+  const rawAttach = (vevent as unknown as Record<string, unknown>).attach;
+  if (!rawAttach) return [];
+
+  const items = Array.isArray(rawAttach) ? rawAttach : [rawAttach];
+  const attachments: EventAttachment[] = [];
+
+  for (const item of items) {
+    let url = "";
+    let params: Record<string, unknown> = {};
+
+    if (typeof item === "string") {
+      url = item.trim();
+    } else if (
+      item &&
+      typeof item === "object" &&
+      "val" in item &&
+      typeof item.val === "string"
+    ) {
+      url = item.val.trim();
+      if ("params" in item && item.params && typeof item.params === "object") {
+        params = item.params as Record<string, unknown>;
+      }
+    }
+
+    if (String(params.VALUE ?? "").toUpperCase() === "BINARY") {
+      continue;
+    }
+    if (!/^https?:\/\//i.test(url)) {
+      continue;
+    }
+
+    let filename =
+      typeof params.FILENAME === "string" ? params.FILENAME.trim() : "";
+    filename = filename.replace(/^["']+|["']+$/g, "").trim();
+    if (filename) {
+      try {
+        filename = decodeURIComponent(filename);
+      } catch {
+        // Keep original filename if percent-encoding is malformed
+      }
+    }
+    if (!filename) {
+      filename = "Liite";
+    }
+
+    const rawMime =
+      typeof params.FMTTYPE === "string" ? params.FMTTYPE.trim() : "";
+
+    attachments.push({
+      url,
+      filename,
+      ...(rawMime ? { mimeType: rawMime } : {}),
+    });
+  }
+
+  return attachments;
+}
+
 function normalizeInstance(
   id: string,
   summary: string,
@@ -130,7 +191,8 @@ function normalizeInstance(
   end: DateWithTimeZone | undefined,
   isFullDay: boolean,
   locationRaw: string,
-  descriptionRaw: string
+  descriptionRaw: string,
+  attachments: EventAttachment[] = []
 ): CalendarEvent | null {
   const title = summary.trim() || "(Nimetön tapahtuma)";
   const effectiveEnd = end && end.getTime() >= start.getTime() ? end : start;
@@ -193,12 +255,86 @@ function normalizeInstance(
     location,
     descriptionSnippet,
     descriptionFull,
+    ...(attachments.length > 0 ? { attachments } : {}),
     category,
   };
 }
 
 function isPeriodBannerEvent(ev: CalendarEvent): boolean {
   return ev.allDay && /^periodi\s+[1-5]$/i.test(ev.title.trim());
+}
+
+export function toGoogleDrivePreviewUrl(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    if (
+      parsed.hostname === "drive.google.com" ||
+      parsed.hostname.endsWith(".drive.google.com")
+    ) {
+      const fileMatch = parsed.pathname.match(/\/file\/d\/([^/]+)/);
+      if (fileMatch?.[1]) {
+        return `https://drive.google.com/file/d/${fileMatch[1]}/preview`;
+      }
+      const idParam = parsed.searchParams.get("id");
+      if (idParam) {
+        return `https://drive.google.com/file/d/${encodeURIComponent(idParam)}/preview`;
+      }
+    }
+  } catch {
+    // Keep rawUrl if URL parsing fails
+  }
+  return rawUrl;
+}
+
+function pickPrimaryAttachment(attachments: EventAttachment[]): EventAttachment | null {
+  if (attachments.length === 0) return null;
+  const pdfAttachment = attachments.find(
+    (att) =>
+      att.mimeType?.toLowerCase() === "application/pdf" ||
+      /\.pdf$/i.test(att.filename) ||
+      /\.pdf(?:$|\?)/i.test(att.url)
+  );
+  return pdfAttachment ?? attachments[0];
+}
+
+export function selectActiveRuokavuorotEvent(
+  events: CalendarEvent[],
+  now: Date = new Date()
+): RuokavuorotSchedule | null {
+  const todayDateKey = getHelsinkiParts(now).dateKey;
+
+  const matching = events.filter(
+    (ev) =>
+      /ruokavuoro/i.test(ev.title) &&
+      Array.isArray(ev.attachments) &&
+      ev.attachments.length > 0
+  );
+
+  if (matching.length === 0) return null;
+
+  const started = matching
+    .filter((ev) => ev.startDateKey <= todayDateKey)
+    .sort((a, b) => b.startIso.localeCompare(a.startIso));
+
+  const upcoming = matching
+    .filter((ev) => ev.startDateKey > todayDateKey)
+    .sort((a, b) => a.startIso.localeCompare(b.startIso));
+
+  const chosen = started[0] ?? upcoming[0];
+  if (!chosen || !chosen.attachments) return null;
+
+  const attachment = pickPrimaryAttachment(chosen.attachments);
+  if (!attachment) return null;
+
+  return {
+    eventId: chosen.id,
+    title: chosen.title,
+    startDateKey: chosen.startDateKey,
+    filename: attachment.filename,
+    url: attachment.url,
+    previewUrl: toGoogleDrivePreviewUrl(attachment.url),
+    ...(attachment.mimeType ? { mimeType: attachment.mimeType } : {}),
+  };
 }
 
 export function parseIcsTextToPayload(
@@ -224,9 +360,14 @@ export function parseIcsTextToPayload(
 
   const periods: PeriodSpan[] = [];
   const events: CalendarEvent[] = [];
+  const ruokavuorotCandidates: CalendarEvent[] = [];
 
   const pushNormalized = (ev: CalendarEvent | null) => {
-    if (!ev || ev.endDateKey < fromDateKey || ev.startDateKey > toDateKey) {
+    if (!ev) return;
+    if (/ruokavuoro/i.test(ev.title) && ev.attachments && ev.attachments.length > 0) {
+      ruokavuorotCandidates.push(ev);
+    }
+    if (ev.endDateKey < fromDateKey || ev.startDateKey > toDateKey) {
       return;
     }
     if (isPeriodBannerEvent(ev)) {
@@ -274,7 +415,8 @@ export function parseIcsTextToPayload(
             inst.end,
             inst.isFullDay,
             extractParamText(srcEvent.location),
-            extractParamText(srcEvent.description)
+            extractParamText(srcEvent.description),
+            extractAttachments(srcEvent)
           );
           pushNormalized(ev);
         }
@@ -288,7 +430,8 @@ export function parseIcsTextToPayload(
           vevent.end,
           isFullDay,
           extractParamText(vevent.location),
-          extractParamText(vevent.description)
+          extractParamText(vevent.description),
+          extractAttachments(vevent)
         );
         pushNormalized(ev);
       }
@@ -304,7 +447,8 @@ export function parseIcsTextToPayload(
       vevent.end,
       isFullDay,
       extractParamText(vevent.location),
-      extractParamText(vevent.description)
+      extractParamText(vevent.description),
+      extractAttachments(vevent)
     );
 
     pushNormalized(ev);
@@ -329,6 +473,7 @@ export function parseIcsTextToPayload(
     toDateKey,
     periods,
     events,
+    ruokavuorot: selectActiveRuokavuorotEvent(ruokavuorotCandidates, now),
     usedFallbackCache: false,
   };
 }

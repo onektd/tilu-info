@@ -22,6 +22,7 @@ import {
   categorizeEvent,
   cleanDescriptionToSnippet,
   parseIcsTextToPayload,
+  toGoogleDrivePreviewUrl,
 } from "../ics-parser";
 
 test("parseHashOffset maps #1 to 0, #2 to 1, and handles invalid inputs", () => {
@@ -391,4 +392,117 @@ test("partitionWeekEvents hoists 3+ day all-day events and keeps short/timed eve
 
   const { hasWeekendEventsInWeek } = await import("../date-utils");
   assert.equal(hasWeekendEventsInWeek(payload.events, "2027-01-11"), false);
+});
+
+test("parseIcsTextToPayload extracts ATTACH URLs, filenames, and mimeTypes while ignoring binary values", () => {
+  const sampleIcs = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "BEGIN:VEVENT",
+    "UID:attach-test",
+    "DTSTART:20270112T080000Z",
+    "DTEND:20270112T090000Z",
+    "SUMMARY:Ruokailuinfo",
+    'ATTACH;FILENAME="Ruokavuorot%20periodissa%203.pdf";FMTTYPE=application/pdf:https://drive.google.com/file/d/123/view',
+    "ATTACH;FILENAME=Ohje.docx:https://drive.google.com/file/d/45",
+    " 6/view",
+    "ATTACH:https://example.com/plain.pdf",
+    "ATTACH;VALUE=BINARY;ENCODING=BASE64:SGVsbG8=",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  const payload = parseIcsTextToPayload(
+    sampleIcs,
+    new Date("2027-01-11T08:00:00Z")
+  );
+
+  assert.equal(payload.events.length, 1);
+  assert.deepEqual(payload.events[0].attachments, [
+    {
+      url: "https://drive.google.com/file/d/123/view",
+      filename: "Ruokavuorot periodissa 3.pdf",
+      mimeType: "application/pdf",
+    },
+    {
+      url: "https://drive.google.com/file/d/456/view",
+      filename: "Ohje.docx",
+    },
+    {
+      url: "https://example.com/plain.pdf",
+      filename: "Liite",
+    },
+  ]);
+});
+
+test("toGoogleDrivePreviewUrl converts Drive view and open URLs to preview URLs", () => {
+  assert.equal(
+    toGoogleDrivePreviewUrl("https://drive.google.com/file/d/1AbC_123/view?usp=sharing"),
+    "https://drive.google.com/file/d/1AbC_123/preview"
+  );
+  assert.equal(
+    toGoogleDrivePreviewUrl("https://drive.google.com/open?id=9XyZ-456"),
+    "https://drive.google.com/file/d/9XyZ-456/preview"
+  );
+  assert.equal(
+    toGoogleDrivePreviewUrl("https://example.com/schedule.pdf"),
+    "https://example.com/schedule.pdf"
+  );
+});
+
+test("parseIcsTextToPayload selects active Ruokavuorot schedule by DTSTART", () => {
+  const sampleIcs = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "BEGIN:VEVENT",
+    "UID:ruoka-p2",
+    "DTSTART;VALUE=DATE:20261015",
+    "DTEND;VALUE=DATE:20261016",
+    "SUMMARY:Ruokavuorot periodissa 2",
+    'ATTACH;FILENAME="Ruokavuorot_P2.pdf";FMTTYPE=application/pdf:https://drive.google.com/file/d/oldP2/view',
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:ruoka-p3",
+    "DTSTART;VALUE=DATE:20261120",
+    "DTEND;VALUE=DATE:20261121",
+    "SUMMARY:Ruokavuorot periodissa 3",
+    'ATTACH;FILENAME="Ruokavuorot_P3.pdf";FMTTYPE=application/pdf:https://drive.google.com/file/d/activeP3/view',
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:ruoka-p4",
+    "DTSTART;VALUE=DATE:20270201",
+    "DTEND;VALUE=DATE:20270202",
+    "SUMMARY:Ruokavuorot periodissa 4",
+    'ATTACH;FILENAME="Ruokavuorot_P4.pdf";FMTTYPE=application/pdf:https://drive.google.com/file/d/futureP4/view',
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:ruoka-no-attach",
+    "DTSTART;VALUE=DATE:20261201",
+    "DTEND;VALUE=DATE:20261202",
+    "SUMMARY:Ruokavuorot muutos",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  // On 2026-12-09, Period 3 (2026-11-20, even >14 days old) is active over Period 2 and Period 4
+  const payload = parseIcsTextToPayload(
+    sampleIcs,
+    new Date("2026-12-09T10:00:00Z")
+  );
+  assert.deepEqual(payload.ruokavuorot, {
+    eventId: "ruoka-p3",
+    title: "Ruokavuorot periodissa 3",
+    startDateKey: "2026-11-20",
+    filename: "Ruokavuorot_P3.pdf",
+    url: "https://drive.google.com/file/d/activeP3/view",
+    previewUrl: "https://drive.google.com/file/d/activeP3/preview",
+    mimeType: "application/pdf",
+  });
+
+  // Before any have started (2026-10-01), falls back to nearest upcoming (Period 2)
+  const earlyPayload = parseIcsTextToPayload(
+    sampleIcs,
+    new Date("2026-10-01T10:00:00Z")
+  );
+  assert.equal(earlyPayload.ruokavuorot?.eventId, "ruoka-p2");
 });

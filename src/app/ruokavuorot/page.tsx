@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import { RuokavuorotPage } from "@/components/RuokavuorotPage";
+import { getCalendarPayload } from "@/lib/ics-service";
+
+export const metadata: Metadata = {
+  title: "Ruokavuorot — Tikkurilan lukio",
+  description: "Tikkurilan lukion ajankohtaiset ruokavuorot.",
+};
+
+export default async function RuokavuorotRoute() {
+  const payload = await getCalendarPayload();
+  return <RuokavuorotPage schedule={payload.ruokavuorot ?? null} />;
+}

@@ -1,5 +1,11 @@
 export type EventCategory = "exam" | "abi" | "holiday" | "event" | "general";
 
+export interface EventAttachment {
+  url: string;
+  filename: string;
+  mimeType?: string;
+}
+
 export interface CalendarEvent {
   id: string;
   title: string;
@@ -23,7 +29,18 @@ export interface CalendarEvent {
   location: string | null;
   descriptionSnippet: string | null;
   descriptionFull: string | null;
+  attachments?: EventAttachment[];
   category: EventCategory;
+}
+
+export interface RuokavuorotSchedule {
+  eventId: string;
+  title: string;
+  startDateKey: string;
+  filename: string;
+  url: string;
+  previewUrl: string;
+  mimeType?: string;
 }
 
 export interface PeriodSpan {
@@ -41,5 +58,6 @@ export interface CalendarPayload {
   toDateKey: string;
   periods: PeriodSpan[];
   events: CalendarEvent[];
+  ruokavuorot?: RuokavuorotSchedule | null;
   usedFallbackCache: boolean;
 }

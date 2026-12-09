@@ -15,6 +15,7 @@ interface StudentShellProps {
 export function StudentShell({ children, headerAction }: StudentShellProps) {
   const pathname = usePathname();
   const isCalendar = pathname === "/";
+  const isRuokavuorot = pathname === "/ruokavuorot";
   const isStaff = pathname === "/henkilokunta";
 
   return (
@@ -43,6 +44,15 @@ export function StudentShell({ children, headerAction }: StudentShellProps) {
               aria-current={isCalendar ? "page" : undefined}
             >
               Kalenteri
+            </Link>
+            <Link
+              href="/ruokavuorot"
+              className={`${styles.navTab} ${
+                isRuokavuorot ? styles.navTabActive : ""
+              }`}
+              aria-current={isRuokavuorot ? "page" : undefined}
+            >
+              Ruokavuorot
             </Link>
             <Link
               href="/henkilokunta"
