@@ -4,6 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import type { RuokavuorotSchedule } from "@/lib/calendar-types";
 import { getHelsinkiParts } from "@/lib/date-utils";
 import type { WeekdayKey } from "@/lib/ruokavuorot-parser";
+import {
+  readRuokavuorotClientCache,
+  writeRuokavuorotClientCache,
+} from "@/lib/ruokavuorot-client-cache";
 import type { RuokavuorotResolvedData } from "@/lib/ruokavuorot-service";
 import { StudentShell } from "./StudentShell";
 import styles from "./RuokavuorotPage.module.css";
@@ -48,6 +52,24 @@ export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
   const [query, setQuery] = useState("");
   const [imageError, setImageError] = useState(false);
   const [selectedDay, setSelectedDay] = useState<WeekdayKey>("maanantai");
+  const [cachedFallback, setCachedFallback] =
+    useState<RuokavuorotResolvedData | null>(null);
+
+  useEffect(() => {
+    if (schedule) {
+      if (resolved.kind !== "fallback") {
+        writeRuokavuorotClientCache(schedule, resolved);
+      } else {
+        const cached = readRuokavuorotClientCache(schedule);
+        if (cached) {
+          const cacheTimer = window.setTimeout(() => {
+            setCachedFallback(cached);
+          }, 0);
+          return () => window.clearTimeout(cacheTimer);
+        }
+      }
+    }
+  }, [schedule, resolved]);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -56,10 +78,13 @@ export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
     return () => window.clearTimeout(id);
   }, []);
 
+  const effectiveResolved =
+    resolved.kind !== "fallback" ? resolved : (cachedFallback ?? resolved);
+
   const normalizedQuery = normalizeSearchToken(query);
   const hasQuery = normalizedQuery.length > 0;
 
-  const parsedTable = resolved.parsedTable;
+  const parsedTable = effectiveResolved.parsedTable;
 
   // Pre-normalize course codes once per parsed table for instant search
   const normalizedRows = useMemo(() => {
@@ -219,7 +244,7 @@ export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
           <div className={styles.emptyState}>
             <p className={styles.emptyText}>Ruokavuoroja ei löytynyt.</p>
           </div>
-        ) : resolved.kind === "pdf" && parsedTable ? (
+        ) : effectiveResolved.kind === "pdf" && parsedTable ? (
           <div className={styles.tableContainer}>
             <div className={styles.searchBar}>
               <div className={styles.searchInputWrap}>
@@ -515,11 +540,13 @@ export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
               </div>
             </div>
           </div>
-        ) : resolved.kind === "image" && resolved.imageUrl && !imageError ? (
+        ) : effectiveResolved.kind === "image" &&
+          effectiveResolved.imageUrl &&
+          !imageError ? (
           <div className={styles.imageWrap}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={resolved.imageUrl}
+              src={effectiveResolved.imageUrl}
               alt={
                 schedule.filename !== "Liite"
                   ? schedule.filename

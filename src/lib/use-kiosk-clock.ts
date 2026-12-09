@@ -87,6 +87,7 @@ function startClockTicker() {
   }, 0);
 
   clockTimer = window.setInterval(() => {
+    if (document.visibilityState === "hidden") return;
     clockSnapshot = new Date().toISOString();
     clockListeners.forEach((cb) => cb());
   }, CLOCK_TICK_INTERVAL_MS);
@@ -139,10 +140,31 @@ export function useKioskState(initialIso: string): {
   );
 
   useEffect(() => {
+    let pendingReload = false;
+
     const reloadTimer = window.setInterval(() => {
+      if (document.visibilityState === "hidden") {
+        pendingReload = true;
+        return;
+      }
       window.location.reload();
     }, SOFT_RELOAD_INTERVAL_MS);
-    return () => window.clearInterval(reloadTimer);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== "visible") return;
+      clockSnapshot = new Date().toISOString();
+      clockListeners.forEach((cb) => cb());
+      if (pendingReload) {
+        pendingReload = false;
+        window.location.reload();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.clearInterval(reloadTimer);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, []);
 
   const nowParts = useMemo(() => getHelsinkiParts(new Date(nowIso)), [nowIso]);

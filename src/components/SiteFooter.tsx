@@ -64,7 +64,7 @@ export function SiteFooter({ variant = "student" }: SiteFooterProps) {
       </div>
 
       <div className={styles.footerBottom}>
-        <Link href="/kiosk" className={styles.kioskLink}>
+        <Link href="/kiosk" prefetch={false} className={styles.kioskLink}>
           Kiosk-näkymä
         </Link>
       </div>

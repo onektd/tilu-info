@@ -1,4 +1,4 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import type { RuokavuorotSchedule } from "./calendar-types";
 import {
   parseRuokavuorotPdfBuffer,
@@ -16,7 +16,14 @@ export interface RuokavuorotResolvedData {
 const IMAGE_EXT_REGEX = /\.(png|jpe?g|webp|gif|bmp|svg)$/i;
 const PDF_EXT_REGEX = /\.pdf$/i;
 
-function extractGoogleDriveFileId(url: string): string | null {
+const INITIAL_BACKOFF_MS = 30_000;
+const MAX_BACKOFF_MS = 15 * 60 * 1000;
+
+const inFlightByUrl = new Map<string, Promise<RuokavuorotResolvedData>>();
+const fallbackByUrl = new Map<string, RuokavuorotResolvedData>();
+const backoffByUrl = new Map<string, { until: number; delayMs: number }>();
+
+export function extractGoogleDriveFileId(url: string): string | null {
   const fileMatch = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
   if (fileMatch?.[1]) return fileMatch[1];
 
@@ -27,6 +34,13 @@ function extractGoogleDriveFileId(url: string): string | null {
   if (ucMatch?.[1]) return ucMatch[1];
 
   return null;
+}
+
+export function getRuokavuorotCacheKey(
+  schedule: Pick<RuokavuorotSchedule, "url">
+): string {
+  const driveId = extractGoogleDriveFileId(schedule.url);
+  return driveId ? `gdrive:${driveId}` : `url:${schedule.url}`;
 }
 
 function toDirectDownloadUrl(url: string): string {
@@ -54,25 +68,29 @@ export function detectAttachmentTypeHint(
   return "unknown";
 }
 
-export async function resolveRuokavuorotData(
-  schedule: RuokavuorotSchedule | null
+function recordFailureBackoff(key: string) {
+  const prev = backoffByUrl.get(key);
+  const nextDelay = prev
+    ? Math.min(prev.delayMs * 2, MAX_BACKOFF_MS)
+    : INITIAL_BACKOFF_MS;
+  backoffByUrl.set(key, {
+    until: Date.now() + nextDelay,
+    delayMs: nextDelay,
+  });
+}
+
+async function fetchAndParseRuokavuorot(
+  directUrl: string
 ): Promise<RuokavuorotResolvedData> {
-  "use cache";
-  cacheLife("hours");
-
-  if (!schedule) {
-    return { kind: "fallback", parsedTable: null, imageUrl: null };
-  }
-
-  const hint = detectAttachmentTypeHint(schedule);
-  const directUrl = toDirectDownloadUrl(schedule.url);
-
-  if (hint === "image") {
-    return {
-      kind: "image",
-      parsedTable: null,
-      imageUrl: directUrl,
-    };
+  const backoff = backoffByUrl.get(directUrl);
+  if (backoff && Date.now() < backoff.until) {
+    return (
+      fallbackByUrl.get(directUrl) ?? {
+        kind: "fallback",
+        parsedTable: null,
+        imageUrl: null,
+      }
+    );
   }
 
   try {
@@ -81,17 +99,27 @@ export async function resolveRuokavuorotData(
       signal: AbortSignal.timeout(10000),
     });
 
-    if (!res.ok) {
-      return { kind: "fallback", parsedTable: null, imageUrl: null };
+    if (res.status === 429 || !res.ok) {
+      recordFailureBackoff(directUrl);
+      return (
+        fallbackByUrl.get(directUrl) ?? {
+          kind: "fallback",
+          parsedTable: null,
+          imageUrl: null,
+        }
+      );
     }
 
     const contentType = res.headers.get("content-type")?.toLowerCase() ?? "";
     if (contentType.startsWith("image/")) {
-      return {
+      backoffByUrl.delete(directUrl);
+      const imageResult: RuokavuorotResolvedData = {
         kind: "image",
         parsedTable: null,
         imageUrl: directUrl,
       };
+      fallbackByUrl.set(directUrl, imageResult);
+      return imageResult;
     }
 
     const buffer = await res.arrayBuffer();
@@ -109,15 +137,58 @@ export async function resolveRuokavuorotData(
 
     const parsedTable = await parseRuokavuorotPdfBuffer(bytes);
     if (parsedTable) {
-      return {
+      backoffByUrl.delete(directUrl);
+      const pdfResult: RuokavuorotResolvedData = {
         kind: "pdf",
         parsedTable,
         imageUrl: null,
       };
+      fallbackByUrl.set(directUrl, pdfResult);
+      return pdfResult;
     }
   } catch {
-    // Fall back safely to preview iframe
+    recordFailureBackoff(directUrl);
+    const cached = fallbackByUrl.get(directUrl);
+    if (cached) return cached;
   }
 
   return { kind: "fallback", parsedTable: null, imageUrl: null };
+}
+
+export async function resolveRuokavuorotData(
+  schedule: RuokavuorotSchedule | null
+): Promise<RuokavuorotResolvedData> {
+  "use cache";
+  cacheTag("tilu-ruokavuorot");
+  cacheLife({
+    stale: 86400,
+    revalidate: 86400,
+    expire: 604800,
+  });
+
+  if (!schedule) {
+    return { kind: "fallback", parsedTable: null, imageUrl: null };
+  }
+
+  const hint = detectAttachmentTypeHint(schedule);
+  const directUrl = toDirectDownloadUrl(schedule.url);
+
+  if (hint === "image") {
+    return {
+      kind: "image",
+      parsedTable: null,
+      imageUrl: directUrl,
+    };
+  }
+
+  const existing = inFlightByUrl.get(directUrl);
+  if (existing) {
+    return existing;
+  }
+
+  const promise = fetchAndParseRuokavuorot(directUrl).finally(() => {
+    inFlightByUrl.delete(directUrl);
+  });
+  inFlightByUrl.set(directUrl, promise);
+  return promise;
 }

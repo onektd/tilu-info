@@ -26,6 +26,24 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/ruokavuorot",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, s-maxage=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        source: "/(|kiosk|live|viikko|kuukausi|kanslia|henkilokunta)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, s-maxage=600, stale-while-revalidate=3600",
+          },
+        ],
+      },
     ];
   },
 };

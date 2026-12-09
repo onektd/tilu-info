@@ -307,7 +307,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             </div>
 
             <div className={styles.liveCard}>
-              <Link href={liveHref} className={styles.liveLink}>
+              <Link href={liveHref} prefetch={false} className={styles.liveLink}>
                 <div className={styles.liveMeta}>
                   <Badge variant="brandSolid" size="xs" radiusLevel="r2">
                     Animated Kiosk View
@@ -404,7 +404,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
 
                 return (
                   <div key={href} className={styles.navCard}>
-                    <Link href={href} className={styles.navLink}>
+                    <Link href={href} prefetch={false} className={styles.navLink}>
                       <div className={styles.cardTop}>
                         <Badge
                           variant={offset === 0 ? "brand" : "neutral"}
@@ -504,7 +504,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
 
                 return (
                   <div key={href} className={styles.navCard}>
-                    <Link href={href} className={styles.navLink}>
+                    <Link href={href} prefetch={false} className={styles.navLink}>
                       <div className={styles.cardTop}>
                         <Badge
                           variant={offset === 0 ? "brand" : "neutral"}
@@ -563,7 +563,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             </div>
 
             <div className={styles.liveCard}>
-              <Link href={kansliaHref} className={styles.liveLink}>
+              <Link href={kansliaHref} prefetch={false} className={styles.liveLink}>
                 <div className={styles.liveMeta}>
                   <Badge variant="brandSolid" size="xs" radiusLevel="r2">
                     Auto-Updated Info

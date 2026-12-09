@@ -47,6 +47,7 @@ export function StudentShell({ children, headerAction }: StudentShellProps) {
           <nav className={styles.nav} aria-label="Päävalikko">
             <Link
               href="/"
+              prefetch={false}
               className={`${styles.navTab} ${
                 isCalendar ? styles.navTabActive : ""
               }`}
@@ -56,6 +57,7 @@ export function StudentShell({ children, headerAction }: StudentShellProps) {
             </Link>
             <Link
               href="/ruokavuorot"
+              prefetch={false}
               className={`${styles.navTab} ${
                 isRuokavuorot ? styles.navTabActive : ""
               }`}
@@ -65,6 +67,7 @@ export function StudentShell({ children, headerAction }: StudentShellProps) {
             </Link>
             <Link
               href="/henkilokunta"
+              prefetch={false}
               className={`${styles.navTab} ${isStaff ? styles.navTabActive : ""}`}
               aria-current={isStaff ? "page" : undefined}
             >
