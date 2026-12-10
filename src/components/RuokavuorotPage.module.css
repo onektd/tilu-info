@@ -54,7 +54,7 @@
   gap: var(--s-1);
   min-height: var(--s-10);
   padding: var(--s-1_5) var(--s-3);
-  border-radius: var(--r1);
+  border-radius: var(--r-md);
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
   color: var(--ink-primary);
@@ -112,7 +112,7 @@
   width: 100%;
   min-height: var(--s-10);
   padding: var(--s-2) var(--s-10) var(--s-2) var(--s-10);
-  border-radius: var(--r1);
+  border-radius: var(--r-md);
   border: 1px solid var(--border-strong);
   background: var(--bg-canvas);
   color: var(--ink-primary);
@@ -146,7 +146,7 @@
   width: var(--s-8);
   height: var(--s-8);
   padding: 0;
-  border-radius: var(--r2);
+  border-radius: var(--r-pill);
   border: 0;
   background: transparent;
   color: var(--ink-secondary);
@@ -191,12 +191,12 @@
 
 .dayTabs {
   --p1: var(--s-1);
-  --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));
+  --r2: max(calc(var(--r-md) - var(--p1)), var(--r-min));
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--s-1_5);
   padding: var(--p1);
-  border-radius: var(--r1);
+  border-radius: var(--r-md);
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
 }
@@ -288,7 +288,7 @@
   display: inline-flex;
   align-items: center;
   padding: var(--s-1) var(--s-2);
-  border-radius: var(--r2);
+  border-radius: var(--r-pill);
   background: var(--bg-subtle);
   color: var(--ink-primary);
   font-size: var(--t-xs);
@@ -393,7 +393,7 @@
   align-items: center;
   align-self: flex-start;
   padding: var(--s-1) var(--s-2);
-  border-radius: var(--r2);
+  border-radius: var(--r-pill);
   background: var(--red-50);
   border: 1px solid var(--red-200);
   color: var(--red-700);
@@ -428,7 +428,7 @@
   display: inline-flex;
   align-items: center;
   padding: var(--s-1) var(--s-2);
-  border-radius: var(--r2);
+  border-radius: var(--r-sm);
   background: var(--bg-subtle);
   color: var(--ink-primary);
   font-size: var(--t-xs);

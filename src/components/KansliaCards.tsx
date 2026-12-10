@@ -132,7 +132,7 @@ export function KansliaScheduleCard({
           <Badge
             variant="brand"
             size="xs"
-            radiusLevel="r2"
+            radiusLevel="pill"
           >
             {bilingual ? (
               <BilingualText fi="Voimassa" en="Active" />
@@ -196,7 +196,7 @@ export function StaffContactCard({
         <Badge
           variant="brand"
           size={surface === "kiosk" ? "sm" : "xs"}
-          radiusLevel="r2"
+          radiusLevel="sm"
           className={styles.rolePill}
         >
           {bilingual ? (

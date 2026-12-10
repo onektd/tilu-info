@@ -5,14 +5,13 @@
 }
 
 .optionBtn {
-  --r1: max(calc(var(--r0, var(--r-xl)) - var(--p0, var(--s-4))), var(--r-min));
   --p1: var(--s-1_5);
-  --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));
+  --r2: max(calc(var(--r-md) - var(--p1)), var(--r-min));
   display: flex;
   align-items: center;
   gap: var(--s-3);
   padding: var(--p1) var(--s-3) var(--p1) var(--p1);
-  border-radius: var(--r1);
+  border-radius: var(--r-md);
   border: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
   text-decoration: none;

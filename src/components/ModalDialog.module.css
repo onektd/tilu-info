@@ -100,7 +100,7 @@
   height: var(--s-10);
   border: 1px solid var(--border-subtle);
   background: var(--bg-subtle);
-  border-radius: var(--r1);
+  border-radius: var(--r-md);
   color: var(--ink-secondary);
   font-size: var(--t-sm);
   font-weight: var(--w-medium);

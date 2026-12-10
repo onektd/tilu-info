@@ -60,7 +60,7 @@ export function EventCard({
     >
       <span className={styles.topRow}>
         {time.isAllDay ? (
-          <Badge variant="neutral" size="xs" radiusLevel="r2">
+          <Badge variant="neutral" size="xs" radiusLevel="pill">
             {bilingual ? <BilingualText fi={time.fi} en={time.en} /> : time.fi}
           </Badge>
         ) : (
@@ -130,7 +130,7 @@ export function EventCard({
                   variant="category"
                   category={event.category}
                   size="xs"
-                  radiusLevel="r2"
+                  radiusLevel="pill"
                 >
                   {resolvedCategoryLabel}
                 </Badge>
@@ -139,7 +139,7 @@ export function EventCard({
                   <Badge
                     variant="brandSolid"
                     size="xs"
-                    radiusLevel="r2"
+                    radiusLevel="pill"
                     pulseDot
                   >
                     {bilingual ? (
@@ -149,7 +149,7 @@ export function EventCard({
                     )}
                   </Badge>
                 ) : liveStatus === "upcoming" ? (
-                  <Badge variant="brand" size="xs" radiusLevel="r2">
+                  <Badge variant="brand" size="xs" radiusLevel="pill">
                     {bilingual ? (
                       <BilingualText fi="Seuraavaksi" en="Up next" />
                     ) : (
@@ -157,7 +157,7 @@ export function EventCard({
                     )}
                   </Badge>
                 ) : liveStatus === "ended" ? (
-                  <Badge variant="neutral" size="xs" radiusLevel="r2">
+                  <Badge variant="neutral" size="xs" radiusLevel="pill">
                     {bilingual ? (
                       <BilingualText fi="Päättynyt" en="Ended" />
                     ) : (

@@ -62,11 +62,11 @@
 
 .nav {
   --p1: var(--s-1);
-  --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));
+  --r2: max(calc(var(--r-md) - var(--p1)), var(--r-min));
   display: flex;
   gap: var(--s-1);
   padding: var(--p1);
-  border-radius: var(--r1);
+  border-radius: var(--r-md);
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
 }

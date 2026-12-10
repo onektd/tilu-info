@@ -31,10 +31,10 @@
   --s-16: 64px;
 
   /* Radii (fixed deterministic concentric tiers) */
-  --r-xl: 18px;
-  --r-lg: 14px;
-  --r-md: 10px;
-  --r-sm: 6px;
+  --r-xl: 20px;
+  --r-lg: 16px;
+  --r-md: 12px;
+  --r-sm: 8px;
   --r-xs: 4px;
   --r-min: 4px;
   --r-pill: 9999px;

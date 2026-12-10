@@ -464,7 +464,7 @@
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--border-strong);
-  border-radius: var(--r2);
+  border-radius: var(--r-md);
   background: var(--bg-surface);
   padding: 0 var(--s-2);
   height: var(--s-10);
@@ -507,7 +507,7 @@
   border: 1px solid var(--border-subtle);
   background: var(--bg-subtle);
   color: var(--ink-secondary);
-  border-radius: var(--r2);
+  border-radius: var(--r-md);
   padding: var(--s-1_5) var(--s-3);
   font-size: var(--t-xs);
   font-weight: var(--w-medium);

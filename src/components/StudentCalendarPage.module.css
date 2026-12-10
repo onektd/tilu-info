@@ -62,7 +62,7 @@
 .subscribeBtn {
   min-height: var(--s-10);
   padding: var(--s-2) var(--s-3);
-  border-radius: var(--r1);
+  border-radius: var(--r-md);
   font-size: var(--t-sm);
   font-weight: var(--w-medium);
   line-height: 1.3;

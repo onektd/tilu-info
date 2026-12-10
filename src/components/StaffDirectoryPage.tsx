@@ -129,7 +129,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
         <div className={styles.hoursHeader}>
           <h1 className={styles.sectionTitle}>Kanslian aukioloajat</h1>
           {openStatus.isExamWeek ? (
-            <Badge variant="warn" size="xs" radiusLevel="r1">
+            <Badge variant="warn" size="xs" radiusLevel="pill">
               Koeviikon aukioloajat voimassa
             </Badge>
           ) : null}
@@ -177,7 +177,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
         <div className={styles.staffHeader}>
           <div className={styles.staffTitleRow}>
             <h2 className={styles.sectionTitle}>Henkilökunta</h2>
-            <Badge variant="neutral" size="xs" radiusLevel="r1">
+            <Badge variant="neutral" size="xs" radiusLevel="pill">
               <span className="tabular-nums">{filteredSecretaries.length}</span>
             </Badge>
           </div>

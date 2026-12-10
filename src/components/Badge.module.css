@@ -44,6 +44,10 @@
   border-radius: var(--r-sm);
 }
 
+.radius_pill {
+  border-radius: var(--r-pill);
+}
+
 .radius_r1 {
   border-radius: max(calc(var(--r0, var(--r-lg)) - var(--p0, var(--s-2))), var(--r-min));
 }

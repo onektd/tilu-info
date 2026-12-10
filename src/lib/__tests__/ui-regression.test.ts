@@ -155,10 +155,10 @@ function collectCssFiles(dir: string): string[] {
 test("CSS uses fixed deterministic border-radius tokens with zero squircle or viewport-scaled radii", () => {
   const globalsCss = readCss("app/globals.css");
   for (const [token, value] of [
-    ["--r-xl", "18px"],
-    ["--r-lg", "14px"],
-    ["--r-md", "10px"],
-    ["--r-sm", "6px"],
+    ["--r-xl", "20px"],
+    ["--r-lg", "16px"],
+    ["--r-md", "12px"],
+    ["--r-sm", "8px"],
     ["--r-xs", "4px"],
     ["--r-min", "4px"],
     ["--r-pill", "9999px"],
@@ -233,5 +233,33 @@ test("Nested-box containers use symmetric padding so inner badges/cards have equ
     extractRuleBlock(headerCss, ".header"),
     /padding\s*:\s*var\(--p0\)\s+var\(--s-5\)\s*;/,
     "Expected balanced horizontal optical inset in DisplayHeader .header"
+  );
+});
+
+test("Buttons, segmented controls, inputs, and status badges follow component-tier rounding rules", () => {
+  const calendarCss = readCss("components/StudentCalendarPage.module.css");
+  assert.match(
+    extractRuleBlock(calendarCss, ".navBtn,\n.todayBtn,\n.subscribeBtn"),
+    /border-radius\s*:\s*var\(--r-md\)\s*;/
+  );
+
+  const shellCss = readCss("components/StudentShell.module.css");
+  const navBlock = extractRuleBlock(shellCss, ".nav");
+  assert.match(navBlock, /border-radius\s*:\s*var\(--r-md\)\s*;/);
+
+  const kansliaCss = readCss("components/KansliaCards.module.css");
+  assert.match(
+    extractRuleBlock(kansliaCss, ".copyBtn"),
+    /border-radius\s*:\s*var\(--r-md\)\s*;/
+  );
+  assert.match(
+    extractRuleBlock(kansliaCss, ".statusBadge"),
+    /border-radius\s*:\s*var\(--r-pill\)\s*;/
+  );
+
+  const popoverCss = readCss("components/EventDetailModal.module.css");
+  assert.match(
+    extractRuleBlock(popoverCss, ".closeBtn"),
+    /border-radius\s*:\s*var\(--r-md\)\s*;/
   );
 });

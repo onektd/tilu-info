@@ -309,7 +309,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             <div className={styles.liveCard}>
               <Link href={liveHref} prefetch={false} className={styles.liveLink}>
                 <div className={styles.liveMeta}>
-                  <Badge variant="brandSolid" size="xs" radiusLevel="r2">
+                  <Badge variant="brandSolid" size="xs" radiusLevel="pill">
                     Animated Kiosk View
                   </Badge>
                   <span className={styles.routeTag}>{liveHref}</span>
@@ -409,7 +409,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                         <Badge
                           variant={offset === 0 ? "brand" : "neutral"}
                           size="xs"
-                          radiusLevel="r2"
+                          radiusLevel="pill"
                         >
                           {label}
                         </Badge>
@@ -509,7 +509,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                         <Badge
                           variant={offset === 0 ? "brand" : "neutral"}
                           size="xs"
-                          radiusLevel="r2"
+                          radiusLevel="pill"
                         >
                           {label}
                         </Badge>
@@ -565,7 +565,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             <div className={styles.liveCard}>
               <Link href={kansliaHref} prefetch={false} className={styles.liveLink}>
                 <div className={styles.liveMeta}>
-                  <Badge variant="brandSolid" size="xs" radiusLevel="r2">
+                  <Badge variant="brandSolid" size="xs" radiusLevel="pill">
                     Auto-Updated Info
                   </Badge>
                   <span className={styles.routeTag}>{kansliaHref}</span>
@@ -616,7 +616,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   <li key={ev.id} className={styles.todayItem}>
                     {time.isAllDay ? (
                       <span className={styles.todayTimeWrap}>
-                        <Badge variant="neutral" size="xs" radiusLevel="r2">
+                        <Badge variant="neutral" size="xs" radiusLevel="pill">
                           {time.en}
                         </Badge>
                       </span>

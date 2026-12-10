@@ -130,7 +130,7 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
           <div className={styles.weekHeadingRow}>
             <h1 className={`${styles.weekTitle} tabular-nums`}>Viikko {week}</h1>
             {periodLabel ? (
-              <Badge variant="brand" size="xs" radiusLevel="r1">
+              <Badge variant="brand" size="xs" radiusLevel="pill">
                 {periodLabel}
               </Badge>
             ) : null}

@@ -33,16 +33,27 @@ When `outer radius ≤ padding`, the inner box would get a negative radius. Clam
 ### 2.2 Radius tokens (`globals.css`)
 | Token | Value | Typical role |
 | :-- | :-- | :-- |
-| `--r-xl` | `18px` | Page panels, kiosk panels, modals, hero banners |
-| `--r-lg` | `14px` | Cards (day, staff, launcher tile), sheet sections |
-| `--r-md` | `10px` | Items inside cards (event row, contact row, banner strip), segmented controls |
-| `--r-sm` | `6px` | Buttons, tabs, inputs, badges, QR frame |
+| `--r-xl` | `20px` | Page panels, kiosk panels, modals, hero banners, popovers |
+| `--r-lg` | `16px` | Cards (day, staff, launcher tile), sheet sections |
+| `--r-md` | `12px` | Standard buttons, inputs, segmented control tracks, interactive rows |
+| `--r-sm` | `8px` | Active segmented tabs, multi-line badges, QR frames, secondary nested items |
 | `--r-xs` | `4px` | Inline code chips, compact tags, focusable text links |
 | `--r-min` | `4px` | Floor for computed inner radii |
-| `--r-pill` | `9999px` | Full capsule pills where explicitly desired |
+| `--r-pill` | `9999px` | Compact status/category pills (`Tänään`, `Periodi 3`, `Suljettu`) & pill triggers |
 
-The scale steps by `4px` (`--s-1`), so subtracting standard `4px` / `8px` / `12px` paddings lands directly on another token:
-`18 − 4 = 14` · `18 − 8 = 10` · `18 − 12 = 6` · `14 − 4 = 10` · `14 − 8 = 6` · `10 − 4 = 6`.
+The scale steps by `4px` (`--s-1`), so subtracting standard `4px` / `8px` / `12px` / `16px` paddings lands directly on another token:
+`20 − 4 = 16` · `20 − 8 = 12` · `20 − 12 = 8` · `20 − 16 = 4` · `16 − 4 = 12` · `16 − 8 = 8` · `16 − 12 = 4` · `12 − 4 = 8` · `12 − 8 = 4` · `8 − 4 = 4`.
+
+### 2.2.1 Component-Tier Rounding Rules
+To keep interactive controls soft and modern without sacrificing concentric nesting:
+
+| UI Role | Radius Token | Examples & Notes |
+| :-- | :-- | :-- |
+| **Outer Cards, Boards & Popovers** | `--r-xl` (`20px`) or `--r-lg` (`16px`) | Page panels, kiosk columns, modals, popovers (`--r-xl`); student day cards (`--r-lg`) |
+| **Standard Buttons & Interactive Controls** | `--r-md` (`12px`) or `--r-pill` (`9999px`) | `← Edellinen`, `Seuraava →`, `Tänään`, `+ Tilaa kalenteri`, `Kopioi`, modal/popover action & `×` close buttons, search & form inputs (never sharp `4px`–`6px` corners) |
+| **Segmented Navigation & Tab Tracks** | Track `--r-md` (`12px`) → Tab `--r-sm` (`8px`) (or both `--r-pill`) | `Kalenteri \| Ruokavuorot \| Henkilökunta` (`StudentShell`), mobile day tabs (`RuokavuorotPage`); concentric `12px − 4px = 8px` |
+| **Status Badges & Metadata Pills** | `--r-pill` (`9999px`) or `--r-sm` (`8px`) | `--r-pill` for compact status/category pills (`Tänään`, `Periodi 3`, `Suljettu`); `--r-sm` for multi-line badges (staff role tags) |
+| **Nested Concentric Elements** | `max(outer − padding, --r-min)` | Whenever a button, tab, icon box, or card sits inside a tight container, keep `outer-radius = inner-radius + padding` (floored at `--r-min` `4px`) |
 
 ### 2.3 Nesting recipe (depth-indexed variables)
 CSS custom properties can't reference themselves, so each nesting level has its own variable. A surface declares its radius and padding, and the next level reads them.
@@ -82,26 +93,25 @@ Rules:
 
 **Worked example: event card inside a day panel**
 ```
-panel   r=18  pad 8   →  card   r=10 (18−8)
-card    r=10  pad 4   →  row    r=6  (10−4)
+panel   r=20  pad 8   →  card   r=12 (20−8)
+card    r=12  pad 4   →  row    r=8  (12−4)
 ```
 Pre-computed pairs live in the table below, so you can also use tokens directly when the pair appears in this table.
 
 | Outer | Padding | Inner |
 | :-- | :-- | :-- |
-| `--r-xl` 18 | `--s-1` 4 | `--r-lg` 14 |
-| `--r-xl` 18 | `--s-2` 8 | `--r-md` 10 |
-| `--r-xl` 18 | `--s-3` 12 | `--r-sm` 6 |
-| `--r-xl` 18 | `--s-4` 16 | `--r-min` 4 → computed |
-| `--r-lg` 14 | `--s-1` 4 | `--r-md` 10 |
-| `--r-lg` 14 | `--s-1_5` 6 | 8 → computed |
-| `--r-lg` 14 | `--s-2` 8 | `--r-sm` 6 |
-| `--r-lg` 14 | `--s-3` 12 | `--r-min` 4 → computed |
-| `--r-md` 10 | `--s-1` 4 | `--r-sm` 6 |
-| `--r-md` 10 | `--s-1_5` 6 | `--r-min` 4 |
-| `--r-md` 10 | `--s-2` 8 | `--r-min` 4 → computed |
-| `--r-sm` 6 | `--s-0_5` 2 | `--r-xs` 4 |
-| `--r-sm` 6 | `--s-1` 4 | `--r-min` 4 → computed |
+| `--r-xl` 20 | `--s-1` 4 | `--r-lg` 16 |
+| `--r-xl` 20 | `--s-2` 8 | `--r-md` 12 |
+| `--r-xl` 20 | `--s-3` 12 | `--r-sm` 8 |
+| `--r-xl` 20 | `--s-4` 16 | `--r-min` 4 |
+| `--r-lg` 16 | `--s-1` 4 | `--r-md` 12 |
+| `--r-lg` 16 | `--s-1_5` 6 | 10 → computed |
+| `--r-lg` 16 | `--s-2` 8 | `--r-sm` 8 |
+| `--r-lg` 16 | `--s-3` 12 | `--r-min` 4 |
+| `--r-md` 12 | `--s-1` 4 | `--r-sm` 8 |
+| `--r-md` 12 | `--s-1_5` 6 | 6 → computed |
+| `--r-md` 12 | `--s-2` 8 | `--r-min` 4 |
+| `--r-sm` 8 | `--s-1` 4 | `--r-xs` 4 |
 
 If a design needs a pair that is not in the table, use the computed form. Do not add an off-scale token.
 
@@ -292,25 +302,25 @@ Radius column shows the chain: outer token (`--r0`, `--p0`) → inner computed (
 | Component | File | Geometry |
 | :-- | :-- | :-- |
 | `calendar-ui` | `calendar-ui.ts` | Shared UI helpers (`CATEGORY_LABELS`, `formatOffsetBadgeLabel`, `translateRoleToEn`, `getStaffDensity`, `getEventStatuses`, `formatTimeLabel`) |
-| `Badge` | `Badge.tsx` | Unified concentric pill (`neutral`, `brand`, `brandSolid` `--red-600`, `inverse`, `ok`, `warn`, `danger`, `category`) with `line-height: 1; text-box: trim-both cap alphabetic;` + `--bilingual-en-opacity: 1`; `radiusLevel`: `xs` (`--r-xs`), `sm` (`--r-sm`), `r1`/`r2`/`r3` computed (floored at `--r-min` 4px); `pulseDot` uses `50%` circle |
+| `Badge` | `Badge.tsx` | Unified concentric pill (`neutral`, `brand`, `brandSolid` `--red-600`, `inverse`, `ok`, `warn`, `danger`, `category`) with `line-height: 1; text-box: trim-both cap alphabetic;` + `--bilingual-en-opacity: 1`; `radiusLevel`: `pill` (`--r-pill` 9999px, default for compact pills), `sm` (`--r-sm` 8px for multi-line badges), `xs` (`--r-xs` 4px), or `r1`/`r2`/`r3` computed (floored at `--r-min` 4px); `pulseDot` uses `50%` circle |
 | `SiteFooter` | `SiteFooter.tsx` | Shared footer (`student` & `launcher` variants) with `KtdLogo`, `hello@ktd.one`, `tikkurilanlukio@vantaa.fi`, `/kiosk` link, and `/ehdot` link (`--r-xs` focusable links) |
-| `ModalDialog` | `ModalDialog.tsx` | Shared portal modal (`Escape`, `Tab` focus-trap, scroll lock, focus restore, `prefers-reduced-transparency` backdrop); `--r0: var(--r-xl)` 18 (pad `--s-4` 16) → `--r1` (4) `.closeBtn` (`--s-10`, `--s-12` on coarse pointers) |
-| `WeekBannerStrip` | `WeekBannerStrip.tsx` | Interactive ≥3-day all-day event strip; `--r0: var(--r-md)` 10 (symmetric pad `--s-2` 8) → `--r1` (`--r-min` 4) cap-trimmed `.bannerDatePill` |
-| `EventCard` | `EventCard.tsx` | Shared interactive `<button>` card used across student & kiosk week views; reads `--r0`/`--p0` → `--r1` (6 student / 6 kiosk), symmetric `--p1: var(--s-2)` 8 → `--r2` (`Badge` `4`); supports `descriptionMode` (`none` / `snippet` / `expandable`) |
-| `DayCard` | `DayCard.tsx` | Shared day card/column; `surface="student"` (`--r-lg` 14, symmetric pad `--s-2` 8 → `--r1` 6, header `--p1: var(--s-2)` → `Badge r2` = 4) or `surface="kiosk"` (`--kiosk-panel-radius` 18, pad `--s-3` 12 → `--r1` 6, header `--p1: var(--p0)` → `Badge r2` = 4), optional `AutoScrollList` |
-| `KansliaCards` | `KansliaCards.tsx` | Shared `KansliaStatusCard`, `KansliaScheduleCard`, `StaffContactCard`; reads `--r0: var(--r-xl)` (18), `--p0: var(--s-3)` (12) → `--r1` (6); student `.statusCard` (symmetric `--p1: var(--s-2)` 8 → `--r2` 4), `.staffCard` (symmetric `--p1: var(--s-3)` 12 → `--r2` 4, `--p2: var(--s-1_5)` 6 → `--r3` 4 copy button) and `.scheduleBox` (`--p1: var(--s-3)` 12 → `Badge r2` = 4); `surface="kiosk"` scales up (`.statusCard` symmetric `--p1: var(--s-3)` 12, `.staffCard` `--p1: var(--s-4)` 16, `.contactRow` symmetric `--p2: var(--s-3)` 12); `.statusDot` uses `50%` circle |
-| `StudentShell` | `StudentShell.tsx` | Header `--r0: var(--r-xl)` (18), `--p0: var(--s-3)` (12, `padding-inline: var(--s-4)` on desktop) → `.brandLink`/`.nav` `--r1` (6), `--p1: var(--s-1)` (4) → `.navTab` `--r2` (4) (elevated `--bg-surface` active pill with `--shadow-1`); uses `SiteFooter` |
-| `StudentCalendarPage` | `StudentCalendarPage.tsx` | Toolbar `--r0: var(--r-xl)` (18), `--p0: var(--s-4)` (16) → buttons `--r1` (4); composes `WeekBannerStrip`, `DayCard`, `EventCard`, `EventDetailModal`, `SubscribeModal` |
-| `StaffDirectoryPage` | `StaffDirectoryPage.tsx` | Status/staff panels `--r0: var(--r-xl)` (18), `--p0: var(--s-3)` (12) → search input & `KansliaCards` `--r1` (6) → rows `--r2` (4) → copy `--r3` (4) |
-| `HomeLauncher` | `HomeLauncher.tsx` | Hero/sections `--r0: var(--r-xl)` (18), `--p0: var(--s-3)` (12) → `.navCard`/`.liveCard` (`--r1` 6, `--p1: var(--s-3)` 12 → `Badge r2` = 4) and `.todayItem`/`.liveGenerator` (`--r1` 6, symmetric `--p1: var(--s-2)` 8 → `--r2` 4); uses `SiteFooter` |
+| `ModalDialog` | `ModalDialog.tsx` | Shared portal modal (`Escape`, `Tab` focus-trap, scroll lock, focus restore, `prefers-reduced-transparency` backdrop); `--r0: var(--r-xl)` 20 (pad `--s-4` 16), `.closeBtn` `--r-md` 12 (`--s-10`, `--s-12` on coarse pointers) |
+| `WeekBannerStrip` | `WeekBannerStrip.tsx` | Interactive ≥3-day all-day event strip; `--r0: var(--r-md)` 12 (symmetric pad `--s-2` 8) → `--r1` (`--r-min` 4) cap-trimmed `.bannerDatePill` |
+| `EventCard` | `EventCard.tsx` | Shared interactive `<button>` card used across student & kiosk week views; reads `--r0`/`--p0` → `--r1` (8 student / 8 kiosk), symmetric `--p1: var(--s-2)` 8 → `Badge` (`pill`); supports `descriptionMode` (`none` / `snippet` / `expandable`) |
+| `DayCard` | `DayCard.tsx` | Shared day card/column; `surface="student"` (`--r-lg` 16, symmetric pad `--s-2` 8 → `--r1` 8, header `--p1: var(--s-2)` → `Badge` `pill`) or `surface="kiosk"` (`--kiosk-panel-radius` 20, pad `--s-3` 12 → `--r1` 8, header `--p1: var(--p0)` → `Badge` `pill`), optional `AutoScrollList` |
+| `KansliaCards` | `KansliaCards.tsx` | Shared `KansliaStatusCard`, `KansliaScheduleCard`, `StaffContactCard`; reads `--r0: var(--r-xl)` (20), `--p0: var(--s-3)` (12) → `--r1` (8); student `.statusCard` (symmetric `--p1: var(--s-2)` 8 → `.statusBadge` `--r-pill`), `.staffCard` (symmetric `--p1: var(--s-3)` 12 → `.rolePill` `sm` 8, `.contactRow` `--r-sm` 8, `.copyBtn` `--r-md` 12) and `.scheduleBox` (`--p1: var(--s-3)` 12 → `Badge` `pill`); `surface="kiosk"` scales up (`.statusCard` symmetric `--p1: var(--s-3)` 12, `.staffCard` `--p1: var(--s-4)` 16, `.contactRow` symmetric `--p2: var(--s-3)` 12); `.statusDot` uses `50%` circle |
+| `StudentShell` | `StudentShell.tsx` | Header `--r0: var(--r-xl)` (20), `--p0: var(--s-3)` (12, `padding-inline: var(--s-4)` on desktop) → `.brandLink` `--r1` (8); segmented `.nav` `--r-md` (12), `--p1: var(--s-1)` (4) → `.navTab` `--r-sm` (8) (elevated `--bg-surface` active pill with `--shadow-1`); uses `SiteFooter` |
+| `StudentCalendarPage` | `StudentCalendarPage.tsx` | Toolbar `--r0: var(--r-xl)` (20), `--p0: var(--s-4)` (16), action buttons (`.navBtn`, `.todayBtn`, `.subscribeBtn`) `--r-md` (12), period `Badge` `pill`; composes `WeekBannerStrip`, `DayCard`, `EventCard`, `EventDetailModal`, `SubscribeModal` |
+| `StaffDirectoryPage` | `StaffDirectoryPage.tsx` | Status/staff panels `--r0: var(--r-xl)` (20), `--p0: var(--s-3)` (12) → `.searchInput` `--r-md` (12), `KansliaCards` `--r1` (8) → rows `--r-sm` (8) → `.copyBtn` `--r-md` (12); header badges `pill` |
+| `HomeLauncher` | `HomeLauncher.tsx` | Hero/sections `--r0: var(--r-xl)` (20), `--p0: var(--s-3)` (12) → `.navCard`/`.liveCard`/`.todayItem`/`.liveGenerator` `--r1` (8), `.generatorInputWrap` & `.presetBtn` `--r-md` (12), badges `pill`; uses `SiteFooter` |
 | `WeekBoard`, `LiveWeekBoard` | `WeekBoard.tsx`, `LiveWeekBoard.tsx` | Composes `KioskFrame`, `WeekBannerStrip`, `DayCard` (kiosk + `AutoScrollList`), `EventCard` + `EventDetailModal`; `LiveWeekBoard` bounds inactive layer to `--s-4` (`16px`) with `inert` and insets `.progressTrack` by `--kiosk-safe-border` |
-| `MonthBoard` | `MonthBoard.tsx` | `.calendarShell` `--r0: var(--kiosk-panel-radius)` (18) `overflow: hidden` clips corner grid cells; interior cells `border-radius: 0`; cap-trimmed `.dayNum`/`.eventPill` `--r-xs` (4); interactive `.eventPill` opens `EventDetailModal`; stacked vertical day agenda `<768px` |
-| `KansliaBoard` | `KansliaBoard.tsx` | Omits `periodLabel` from `DisplayHeader`; panels `--r0: var(--kiosk-panel-radius)` (18), `--p0: var(--s-3)` (12) → `KansliaCards` (`surface="kiosk"`, `--r1` 6 → `--r2` 4 / `Badge r2` = 4); limits `.secretaryList` to 1–2 roomy columns (never 3 dense columns) inside `AutoScrollList` |
-| `DisplayHeader`, `HomeQrBadge` | `DisplayHeader.tsx`, `HomeQrBadge.tsx` | Header `--r0: var(--r-xl)` (18), `--p0: var(--s-2)` (8, `padding-inline: var(--s-5)` desktop/portrait, `var(--s-4)` mobile) → `--r1` (10), `min-height: clamp(82px, 9.4dvh, 106px)` (portrait `clamp(88px, 5.8dvh, 108px)`); `.brandBadge`/`.qrCard` `--r1` (10), TV-scannable `HomeQrBadge` (`clamp(72px, 8.2dvh, 90px)` landscape, `clamp(76px, 5.0dvh, 92px)` portrait) with `--p1: var(--s-1)` (4) → `.qrInner` (`--r2` 6 white frame wrapping `<svg>` with `QR_QUIET_ZONE = 2` modules); `.timeCluster` places the single-line bilingual date (`.todayText` in `.clockMeta`) to the left of the cap-trimmed `--t-3xl` / `--w-semibold` (`600`) clock on one horizontal row, vertically centered beside `HomeQrBadge` and the KTD brand (stacking right-aligned in portrait) |
+| `MonthBoard` | `MonthBoard.tsx` | `.calendarShell` `--r0: var(--kiosk-panel-radius)` (20) `overflow: hidden` clips corner grid cells; interior cells `border-radius: 0`; cap-trimmed `.dayNum`/`.eventPill` `--r-xs` (4); interactive `.eventPill` opens `EventDetailModal`; stacked vertical day agenda `<768px` |
+| `KansliaBoard` | `KansliaBoard.tsx` | Omits `periodLabel` from `DisplayHeader`; panels `--r0: var(--kiosk-panel-radius)` (20), `--p0: var(--s-3)` (12) → `KansliaCards` (`surface="kiosk"`, `--r1` 8 → `--r-sm` 8 / `Badge` `pill`); limits `.secretaryList` to 1–2 roomy columns (never 3 dense columns) inside `AutoScrollList` |
+| `DisplayHeader`, `HomeQrBadge` | `DisplayHeader.tsx`, `HomeQrBadge.tsx` | Header `--r0: var(--r-xl)` (20), `--p0: var(--s-2)` (8, `padding-inline: var(--s-5)` desktop/portrait, `var(--s-4)` mobile) → `--r1` (12), `min-height: clamp(82px, 9.4dvh, 106px)` (portrait `clamp(88px, 5.8dvh, 108px)`); `.brandBadge`/`.qrCard` `--r1` (12), TV-scannable `HomeQrBadge` (`clamp(72px, 8.2dvh, 90px)` landscape, `clamp(76px, 5.0dvh, 92px)` portrait) with `--p1: var(--s-1)` (4) → `.qrInner` (`--r2` 8 white frame wrapping `<svg>` with `QR_QUIET_ZONE = 2` modules); `.timeCluster` places the single-line bilingual date (`.todayText` in `.clockMeta`) to the left of the cap-trimmed `--t-3xl` / `--w-semibold` (`600`) clock on one horizontal row, vertically centered beside `HomeQrBadge` and the KTD brand (stacking right-aligned in portrait) |
 | `KioskFrame` | `KioskFrame.tsx` | Applies `.kiosk` fluid-type scope, `--kiosk-safe-border` (`?border=`), `--kiosk-pad-*`, `--kiosk-gap`, `DisplayHeader` |
-| `EventDetailModal` | `EventDetailModal.tsx` | Anchored calendar popover (`--r0: var(--r-xl)` 18, `--p0: var(--s-4)` 16 → `--r1` 4 `.closeBtn`/`.infoBlock`/`.attachmentLink`, `--p1: var(--s-2)` 8 → `Badge r2` = 4, `.categoryDot` `--r-min` 4); flips right/left/vertical on desktop, bottom sheet `<640px` |
-| `SubscribeModal` | `SubscribeModal.tsx` | Uses `ModalDialog` (`--r0: var(--r-xl)` 18, `--p0: var(--s-4)` 16) → `.optionBtn` `--r1` (4), `--p1: var(--s-1_5)` (6) → `.optionIcon` `--r2` (4) |
-| `StudentSkeleton` | `StudentSkeleton.tsx` | Route loading skeleton (`calendar`, `ruokavuorot`, `staff`) inside `StudentShell`; `.panel` `--r0: var(--r-xl)` (18), `--p0: var(--s-4)` (16) → `--r1` (4) and `.dayCard` `--r0: var(--r-lg)` (14), `--p0: var(--s-2)` (8) → `--r1` (6); respects `prefers-reduced-motion` |
+| `EventDetailModal` | `EventDetailModal.tsx` | Anchored calendar popover (`--r0: var(--r-xl)` 20, `--p0: var(--s-4)` 16; `.closeBtn`/`.infoBlock`/`.attachmentLink` `--r-md` 12, `Badge` `pill`, `.categoryDot` `--r-min` 4); flips right/left/vertical on desktop, bottom sheet `<640px` |
+| `SubscribeModal` | `SubscribeModal.tsx` | Uses `ModalDialog` (`--r0: var(--r-xl)` 20, `--p0: var(--s-4)` 16) → `.optionBtn` `--r-md` (12), `--p1: var(--s-1_5)` (6) → `.optionIcon` `--r2` (6) |
+| `StudentSkeleton` | `StudentSkeleton.tsx` | Route loading skeleton (`calendar`, `ruokavuorot`, `staff`) inside `StudentShell`; `.panel` `--r0: var(--r-xl)` (20), `--p0: var(--s-4)` (16) → `--r1` (4) and `.dayCard` `--r0: var(--r-lg)` (16), `--p0: var(--s-2)` (8) → `--r1` (8); respects `prefers-reduced-motion` |
 | `TiluLogo`, `KtdLogo` | `TiluLogo.tsx`, `KtdLogo.tsx` | Brand wordmarks; no radius |
 | `AutoScrollList`, `BilingualText`, `KioskFadeInOverlay` | `*.tsx` | Auto-scroll utility, `BilingualText` (`subSize` `--t-*` mapping), `?fadein` curtain using `--n-0` and `--ktd-grad-1`..`5` |
 

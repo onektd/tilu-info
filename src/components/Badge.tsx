@@ -13,7 +13,7 @@ export type BadgeVariant =
   | "category";
 
 export type BadgeSize = "xs" | "sm";
-export type BadgeRadiusLevel = "r1" | "r2" | "r3" | "xs" | "sm";
+export type BadgeRadiusLevel = "r1" | "r2" | "r3" | "xs" | "sm" | "pill";
 
 export interface BadgeProps {
   variant?: BadgeVariant;
@@ -31,7 +31,7 @@ export function Badge({
   category,
   size = "xs",
   pulseDot = false,
-  radiusLevel = "xs",
+  radiusLevel = "pill",
   className,
   title,
   children,

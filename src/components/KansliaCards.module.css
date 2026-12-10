@@ -43,7 +43,7 @@
   justify-content: center;
   gap: var(--s-2);
   padding: var(--s-1_5) var(--s-3);
-  border-radius: max(var(--r2), var(--r-sm));
+  border-radius: var(--r-pill);
   font-size: var(--t-sm);
   font-weight: var(--w-medium);
   line-height: 1;
@@ -344,7 +344,7 @@
 .copyBtn {
   height: var(--s-8);
   padding: 0 var(--s-3);
-  border-radius: var(--r3);
+  border-radius: var(--r-md);
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--ink-primary);

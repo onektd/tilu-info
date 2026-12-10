@@ -292,7 +292,7 @@ export function EventDetailModal({
               variant="category"
               category={event.category}
               size="xs"
-              radiusLevel="r2"
+              radiusLevel="pill"
             >
               {bilingual ? (
                 <BilingualText
@@ -305,7 +305,7 @@ export function EventDetailModal({
             </Badge>
 
             {timeInfo.isAllDayForDay ? (
-              <Badge variant="neutral" size="xs" radiusLevel="r2">
+              <Badge variant="neutral" size="xs" radiusLevel="pill">
                 {bilingual ? (
                   <BilingualText fi="Koko päivä" en="All day" />
                 ) : (
