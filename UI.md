@@ -318,6 +318,7 @@ Radius column shows the chain: outer token (`--r0`, `--p0`) → inner computed (
 | `KioskFrame` | `KioskFrame.tsx` | Applies `.kiosk` fluid-type scope, `--kiosk-safe-border` (`?border=`), `--kiosk-pad-*`, `--kiosk-gap`, `DisplayHeader` |
 | `EventDetailModal` | `EventDetailModal.tsx` | Uses `ModalDialog` (`--r0: var(--r-xl)`, `--p0: var(--s-4)`) → `.infoBlock` (`--r1` 12, `--p1: var(--s-2)` 8 → `Badge r2` = 4), `.categoryDot` `--r-min` (4) |
 | `SubscribeModal` | `SubscribeModal.tsx` | Uses `ModalDialog` (`--r0: var(--r-xl)`, `--p0: var(--s-4)`) → `.optionBtn` `--r1` (12), `--p1: var(--s-1_5)` (6) → `.optionIcon` `--r2` (6) |
+| `StudentSkeleton` | `StudentSkeleton.tsx` | Route loading skeleton (`calendar`, `ruokavuorot`, `staff`) inside `StudentShell`; `.panel` `--r0: var(--r-xl)` (28), `--p0: var(--s-4)` (16) → `--r1` (12) and `.dayCard` `--r0: var(--r-lg)` (20), `--p0: var(--s-2)` (8) → `--r1` (12); respects `prefers-reduced-motion` |
 | `TiluLogo`, `KtdLogo` | `TiluLogo.tsx`, `KtdLogo.tsx` | Brand wordmarks; no radius |
 | `AutoScrollList`, `BilingualText`, `KioskFadeInOverlay` | `*.tsx` | Auto-scroll utility, `BilingualText` (`subSize` `--t-*` mapping), `?fadein` curtain using `--n-0` and `--ktd-grad-1`..`5` |
 

@@ -74,7 +74,7 @@
   margin: 0;
   font-size: var(--t-sm);
   font-weight: var(--w-regular);
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   font-style: italic;
 }
 

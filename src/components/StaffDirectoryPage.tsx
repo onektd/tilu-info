@@ -127,7 +127,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
     <StudentShell activeTab="staff">
       <section className={styles.hoursCard} aria-label="Kanslian aukioloajat">
         <div className={styles.hoursHeader}>
-          <h2 className={styles.sectionTitle}>Kanslian aukioloajat</h2>
+          <h1 className={styles.sectionTitle}>Kanslian aukioloajat</h1>
           {openStatus.isExamWeek ? (
             <Badge variant="warn" size="xs" radiusLevel="r1">
               Koeviikon aukioloajat voimassa

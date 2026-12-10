@@ -13,9 +13,33 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tilu.ktd.one"),
   title: "Tikkurilan lukio — Tilu Info",
   description:
     "Bilingual (FI/EN) info display and academic year calendar for Tikkurilan lukio kiosk screens and students.",
+  openGraph: {
+    type: "website",
+    locale: "fi_FI",
+    siteName: "Tilu Info",
+    title: "Tikkurilan lukio — Tilu Info",
+    description:
+      "Tikkurilan lukion opiskelijakalenteri, ruokavuorot, kanslian aukioloajat ja infonäytöt.",
+    images: [
+      {
+        url: "/tilu-logo.png",
+        width: 1024,
+        height: 436,
+        alt: "Tikkurilan lukio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Tikkurilan lukio — Tilu Info",
+    description:
+      "Tikkurilan lukion opiskelijakalenteri, ruokavuorot, kanslian aukioloajat ja infonäytöt.",
+    images: ["/tilu-logo.png"],
+  },
   manifest: "/favify-icons/assets/site.webmanifest",
   appleWebApp: {
     title: "Tilu Info",

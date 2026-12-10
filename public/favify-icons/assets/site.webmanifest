@@ -4,8 +4,8 @@
   "description": "Adaptive Kiosk Display System",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#fa423a",
+  "background_color": "#faf8f8",
+  "theme_color": "#eb3b32",
   "icons": [
     {
       "src": "/favify-icons/assets/icon-192x192.png",

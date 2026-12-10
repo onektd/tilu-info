@@ -256,8 +256,7 @@
   font-size: var(--t-xs);
   font-weight: var(--w-semibold);
   color: var(--ink-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.01em;
 }
 
 .mobileCardList {
@@ -340,8 +339,7 @@
   min-width: 175px;
   font-size: var(--t-xs);
   font-weight: var(--w-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   color: var(--ink-secondary);
 }
 
@@ -395,8 +393,7 @@
 .vuoroBadge {
   font-size: var(--t-xs);
   font-weight: var(--w-semibold);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--ink-secondary);
 }
 

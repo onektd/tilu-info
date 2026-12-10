@@ -220,7 +220,7 @@ export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
       <section className={styles.section} aria-label="Ruokavuorot">
         <div className={styles.header}>
           <div className={styles.titleBlock}>
-            <h2 className={styles.sectionTitle}>Ruokavuorot</h2>
+            <h1 className={styles.sectionTitle}>Ruokavuorot</h1>
             {subtitleText ? (
               <p className={styles.subtitle} lang="fi">
                 {subtitleText}
@@ -305,15 +305,35 @@ export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
                     role="tablist"
                     aria-label="Valitse viikonpäivä"
                   >
-                    {parsedTable.columns.map((col) => {
+                    {parsedTable.columns.map((col, colIdx) => {
                       const isActive = col.key === selectedDay;
                       return (
                         <button
                           key={col.key}
+                          id={`ruokavuorot-tab-${col.key}`}
                           type="button"
                           role="tab"
                           aria-selected={isActive}
+                          aria-controls="ruokavuorot-day-panel"
+                          tabIndex={isActive ? 0 : -1}
                           onClick={() => setSelectedDay(col.key)}
+                          onKeyDown={(e) => {
+                            const cols = parsedTable.columns;
+                            let nextIdx: number | null = null;
+                            if (e.key === "ArrowRight") {
+                              nextIdx = (colIdx + 1) % cols.length;
+                            } else if (e.key === "ArrowLeft") {
+                              nextIdx = (colIdx - 1 + cols.length) % cols.length;
+                            }
+                            if (nextIdx !== null) {
+                              e.preventDefault();
+                              const nextKey = cols[nextIdx].key;
+                              setSelectedDay(nextKey);
+                              document
+                                .getElementById(`ruokavuorot-tab-${nextKey}`)
+                                ?.focus();
+                            }
+                          }}
                           className={`${styles.dayTab} ${
                             isActive ? styles.dayTabActive : ""
                           }`}
@@ -337,7 +357,12 @@ export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
                     </div>
                   ) : null}
 
-                  <div className={styles.mobileCardList}>
+                  <div
+                    id="ruokavuorot-day-panel"
+                    role="tabpanel"
+                    aria-labelledby={`ruokavuorot-tab-${selectedDay}`}
+                    className={styles.mobileCardList}
+                  >
                     {normalizedRows.map(({ row, normalizedCells }) => {
                       const courses = normalizedCells[selectedDay] ?? [];
                       return (

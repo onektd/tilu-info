@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import { StudentCalendarPage } from "@/components/StudentCalendarPage";
 import { getCalendarPayload, TILU_ICS_URL } from "@/lib/ics-service";
+
+export const metadata: Metadata = {
+  title: "Kalenteri — Tikkurilan lukio",
+  description:
+    "Tikkurilan lukion opiskelijakalenteri: viikon tapahtumat, jaksot ja tilauslinkki.",
+};
 
 export default async function HomePage() {
   const payload = await getCalendarPayload();

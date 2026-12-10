@@ -1,0 +1,141 @@
+@keyframes skeletonPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.panel {
+  --r0: var(--r-xl);
+  --p0: var(--s-4);
+  --r1: max(calc(var(--r0) - var(--p0)), var(--r-min));
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r0);
+  corner-shape: squircle;
+  box-shadow: var(--shadow-1);
+  padding: var(--p0);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.toolbarRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.block {
+  background: var(--bg-subtle);
+  border-radius: var(--r1);
+  corner-shape: squircle;
+  animation: skeletonPulse 1.6s var(--ease) infinite;
+}
+
+.titleBlock {
+  width: min(220px, 60%);
+  height: var(--s-8);
+}
+
+.subtitleBlock {
+  width: min(300px, 80%);
+  height: var(--s-5);
+}
+
+.actionsRow {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.buttonBlock {
+  width: var(--s-16);
+  height: var(--s-10);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+.dayCard {
+  --r0: var(--r-lg);
+  --p0: var(--s-2);
+  --r1: max(calc(var(--r0) - var(--p0)), var(--r-min));
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r0);
+  corner-shape: squircle;
+  box-shadow: var(--shadow-1);
+  padding: var(--p0);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.dayHeader {
+  height: var(--s-10);
+  background: var(--bg-subtle);
+  border-radius: var(--r1);
+  corner-shape: squircle;
+  animation: skeletonPulse 1.6s var(--ease) infinite;
+}
+
+.eventRow {
+  height: var(--s-16);
+  background: var(--bg-subtle);
+  border-radius: var(--r1);
+  corner-shape: squircle;
+  animation: skeletonPulse 1.6s var(--ease) infinite;
+}
+
+.tableBody {
+  height: clamp(280px, 42vh, 420px);
+  background: var(--bg-subtle);
+  border-radius: var(--r1);
+  corner-shape: squircle;
+  animation: skeletonPulse 1.6s var(--ease) infinite;
+}
+
+.staffGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+.staffCard {
+  height: calc(var(--s-16) * 2);
+  background: var(--bg-subtle);
+  border-radius: var(--r1);
+  corner-shape: squircle;
+  animation: skeletonPulse 1.6s var(--ease) infinite;
+}
+
+@media (min-width: 768px) {
+  .staffGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block,
+  .dayHeader,
+  .eventRow,
+  .tableBody,
+  .staffCard {
+    animation: none;
+    opacity: 0.75;
+  }
+}

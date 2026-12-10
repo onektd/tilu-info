@@ -127,7 +127,7 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
       <section className={styles.toolbar} aria-label="Viikkonavigaatio">
         <div className={styles.weekMeta}>
           <div className={styles.weekHeadingRow}>
-            <h2 className={`${styles.weekTitle} tabular-nums`}>Viikko {week}</h2>
+            <h1 className={`${styles.weekTitle} tabular-nums`}>Viikko {week}</h1>
             {periodLabel ? (
               <Badge variant="brand" size="xs" radiusLevel="r1">
                 {periodLabel}
