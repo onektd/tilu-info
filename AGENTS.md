@@ -16,14 +16,34 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## UI & Design System Rules
+## Project Map
 
-- Always read and follow `UI.md` before creating or modifying any UI component, page, or stylesheet.
-- **Everything must be Squircle**: Every card, button, badge, modal, input, and container with a `border-radius` (other than `50%` circular status dots and `0`) must declare `corner-shape: squircle` and follow the depth-indexed concentric geometry (`--r0`/`--p0` → `--r1`/`--p1`, clamped to `--r-min`) defined in `UI.md`.
-- **Reuse shared modular UI primitives**: Use `EventCard`, `DayCard`, `WeekBannerStrip`, `KansliaCards`, `ModalDialog`, `SiteFooter`, `Badge`, and `src/components/calendar-ui.ts` rather than duplicating student/kiosk cards, footers, modals, or helpers. Kiosk routes share the same interactive `EventCard` / `KansliaCards` / `EventDetailModal` primitives as student routes.
-- **Tokens & scales only**: Use Poppins (`400/500/600/700`) via `--font`, `--w-*` weights, `--t-*` type tokens (student fixed in `:root`, kiosk fluid `clamp()` via `.kiosk` on `KioskFrame`), `--s-*` 4px spacing, `--r-*` radii, and semantic color tokens in `globals.css`. No `!important`, no raw hex colors outside `globals.css`.
-- **Badge / pill vertical centering**: Badges, pills, and chips use `display: inline-flex; align-items: center; justify-content: center; line-height: 1; text-box: trim-both cap alphabetic;` with symmetric vertical padding (`--s-1` / `--s-1_5`), propagated into `BilingualText` (`line-height: inherit; text-box: inherit;`) with `--bilingual-en-opacity: 1` for Poppins optical centering and AA contrast.
-- **Never make kiosk UI dense**: Kiosk views must always be easy to read from a distance across a room (generous `--t-*` kiosk type steps, roomy `--s-*` spacing/row heights, max 2 columns on `/kanslia` staff cards, and minimal `QR_QUIET_ZONE = 2` on `HomeQrBadge` so the QR stays large and scannable).
-- **Kiosk `DisplayHeader` & `HomeQrBadge`**: Keep `.timeCluster` placing the single-line bilingual date (`.todayText` in `.clockMeta`) to the left of the cap-trimmed `600` (`--w-semibold`) clock (`--t-3xl`) on one horizontal row, vertically centered beside `HomeQrBadge` and the KTD brand (stacking right-aligned in portrait), and keep `HomeQrBadge`'s `.qrInner` (`--r2` 16px squircle white frame from `--p0: var(--s-2)` / `--p1: var(--s-1)` + `QR_QUIET_ZONE = 2` modules) around the `<svg>` so the full QR + quiet zone stays unclipped and large.
-- **Verify with `UI.md` §9 audits**: Run the audit grep checks in `UI.md` §9 plus `npm run lint`, `npx tsc --noEmit`, `npm test`, and `npm run build` before finishing any UI change.
-- **Keep `UI.md` up to date**: Whenever you create a new UI component, pattern, token, or animation, update `UI.md` in the same change so the UI remains 100% consistent.
+- `src/app/` — Next.js App Router routes (`/`, `/live`, `/viikko`, `/kuukausi`, `/kanslia`, `/kiosk`, `/henkilokunta`, `/ruokavuorot`, `/api/ruokavuorot-pdf`), `layout.tsx`, and `globals.css`.
+- `src/components/` — Shared UI primitives (`EventCard`, `DayCard`, `WeekBannerStrip`, `KansliaCards`, `ModalDialog`, `SiteFooter`, `Badge`, `BilingualText`, `KioskFrame`, `DisplayHeader`, `calendar-ui.ts`) and view boards/shells (`LiveWeekBoard`, `WeekBoard`, `MonthBoard`, `KansliaBoard`, `StudentCalendarPage`, `StaffDirectoryPage`, `RuokavuorotPage`).
+- `src/lib/` — Domain types, parsers, and cached data services:
+  - Calendar ICS: `calendar-types.ts`, `ics-parser.ts`, `ics-service.ts`, `date-utils.ts`, `student-client-cache.ts`
+  - Kanslia & staff: `kanslia-types.ts`, `kanslia-parser.ts`, `kanslia-service.ts`
+  - Ruokavuorot (lunch shifts): `ruokavuorot-parser.ts`, `ruokavuorot-service.ts`, `ruokavuorot-client-cache.ts`, `google-drive.ts`, `classroom-parser.ts`
+  - Kiosk state: `use-kiosk-clock.ts`
+- `src/lib/__tests__/` — Unit tests (`*.test.ts`) executed with `tsx --test`.
+- `scripts/copy-pdf-worker.mjs` — Copies `pdfjs-dist` worker to `public/pdf.worker.min.mjs` on `postinstall`/`prebuild`.
+- `UI.md` — UI & design system specification.
+
+## Commands
+
+- Single test (quiet): `npx tsx --test --test-reporter=dot src/lib/__tests__/<file>.test.ts`
+- Full test suite (only when requested): `npm test`
+- Typecheck: `npx tsc --noEmit`
+- Lint: `npm run lint`
+- Build: `npm run build`
+
+## Efficiency Rules
+
+- Read only the specific files needed for a task; never scan unrelated directories (such as `public/favify-icons/` or `node_modules/`).
+- Run targeted, single-file tests with `--test-reporter=dot`; never run the full test suite unless explicitly requested.
+- Follow `UI.md` when creating or modifying any UI component, page, or stylesheet.
+
+## Documentation Rules
+
+- After adding or modifying any feature, check `README.md` to verify it is up to date and update it with any new features, configuration options, or usage changes.
+- Update `AGENTS.md` if you add, move, or remove top-level directories or key entry points.

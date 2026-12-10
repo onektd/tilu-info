@@ -1,0 +1,45 @@
+# Dependencies & lockfiles
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.pnp.*
+
+# Next.js, build & cache outputs
+.next/
+out/
+build/
+dist/
+.vercel/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.eslintcache
+
+# Logs & local env
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.env*
+
+# Generated, minified & sourcemap files
+public/pdf.worker.min.mjs
+*.min.js
+*.min.mjs
+*.min.css
+*.map
+
+# Large static & binary assets
+public/favify-icons/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.ico
+*.gif
+*.pdf
+*.woff
+*.woff2
+*.ttf
+*.eot
