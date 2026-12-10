@@ -18,8 +18,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Project Map
 
-- `src/app/` — Next.js App Router routes (`/`, `/live`, `/viikko`, `/kuukausi`, `/kanslia`, `/kiosk`, `/henkilokunta`, `/ruokavuorot`, `/api/ruokavuorot-pdf`), `layout.tsx`, and `globals.css`.
-- `src/components/` — Shared UI primitives (`EventCard`, `DayCard`, `WeekBannerStrip`, `KansliaCards`, `ModalDialog`, `SiteFooter`, `Badge`, `BilingualText`, `KioskFrame`, `DisplayHeader`, `calendar-ui.ts`) and view boards/shells (`LiveWeekBoard`, `WeekBoard`, `MonthBoard`, `KansliaBoard`, `StudentCalendarPage`, `StaffDirectoryPage`, `RuokavuorotPage`).
+- `src/app/` — Next.js App Router pages (`/`, `/live`, `/viikko`, `/kuukausi`, `/ruokavuorot`, `/henkilokunta`, `/kanslia`, `/kiosk`, `/ehdot`), `/api/ruokavuorot-pdf`, the generated `/robots.txt`, `layout.tsx`, and `globals.css`.
+- `src/components/` — Shared primitives and dialogs (`AutoScrollList`, `Badge`, `BilingualText`, `DayCard`, `EventCard`, `EventDetailModal`, `ModalDialog`, `SiteFooter`, `StudentSkeleton`, `SubscribeModal`, `WeekBannerStrip`); student, staff, and lunch views (`StudentCalendarPage`, `StaffDirectoryPage`, `RuokavuorotPage`, `StudentShell`); kiosk views and frame (`HomeLauncher`, `HomeQrBadge`, `LiveWeekBoard`, `WeekBoard`, `MonthBoard`, `KansliaBoard`, `KansliaCards`, `KioskFrame`, `DisplayHeader`, `KioskFadeInOverlay`); logos (`TiluLogo`, `KtdLogo`); and `calendar-ui.ts`.
 - `src/lib/` — Domain types, parsers, and cached data services:
   - Calendar ICS: `calendar-types.ts`, `ics-parser.ts`, `ics-service.ts`, `date-utils.ts`, `student-client-cache.ts`
   - Kanslia & staff: `kanslia-types.ts`, `kanslia-parser.ts`, `kanslia-service.ts`

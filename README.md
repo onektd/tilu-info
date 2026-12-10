@@ -1,147 +1,206 @@
-<p align="center">
-  <img src="./public/favify-icons/assets/favicon.svg" alt="Tikkurilan lukio" width="120" />
+<div align="center">
+
+<img src="public/favify-icons/assets/favicon.svg" alt="Tilu Info logo" width="64" height="64" />
+
+# Tilu Info
+
+### Student portal and Info-TV kiosk for Tikkurilan lukio
+
+<p>
+  <img alt="Next.js 16.5.0" src="https://img.shields.io/badge/Next.js-16.5.0-000000?style=for-the-badge&logo=nextdotjs" />
+  <img alt="Zero tracking cookies" src="https://img.shields.io/badge/Tracking%20cookies-zero-2EA44F?style=for-the-badge" />
+  <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2EA44F?style=for-the-badge" />
 </p>
 
-<h1 align="center">Tilu Info — Tikkurilan lukion infonäytöt ja kalenteri</h1>
+</div>
 
-<p align="center">
-  Vaaleateemainen, kevyt ja välimuistisuojattu <strong>Next.js</strong>-infonäyttö- ja kalenterisovellus Tikkurilan lukion <strong>Kiosk</strong>-näytöille ja opiskelijoille.<br />
-  Tuotanto-osoite: <a href="https://tilu-kalenteri.vercel.app"><strong>tilu-kalenteri.vercel.app</strong></a>
-</p>
+## Overview
 
----
+Tilu Info brings school calendar, lunch, staff, and office information into one self-updating web app for students and school displays. It is hosted on Vercel and uses public school sources; no paid third-party API credentials are required.
 
-## Yleiskuva
+> [!IMPORTANT]
+> Calendar events, lunch schedules, and office information are automatically fetched and parsed from public school sources. Data may be delayed or inaccurate; **Wilma remains the official source of truth.**
 
-Tämä sovellus (`tilu-info`) esittää Tikkurilan lukion julkisen opiskelijakalenterin (*Tilu Lukuvuosi*) selkeässä vaaleassa näkymässä ilman Google Developer API -avaimia. Koska koulun Kiosk-näytöt vaihtavat näkymiä 15–30 sekunnin syklillä, sovellus hyödyntää Next.js:n palvelinvälimuistia (`15 min`) sekä Vercelin Edge CDN -välimuistia, jolloin näyttöjen lataukset eivät kuormita Google-kalenteria eivätkä Vercelin rajapintoja.
+## Features
 
-### Ominaisuudet
-- **Live-näkymä (`/live`)**: Kuluva viikko, korostettu päivän nosto ja automaattinen siirtymä seuraavaan viikkoon 30 sekunnin syklissä.
-- **Viikkonäkymä (`/viikko#1`, `/viikko#2`, …)**: Näyttää arkipäivät (Ma–Pe) ja ottaa viikonlopun (La–Su) mukaan automaattisesti vain silloin, kun viikonlopulle on merkitty tapahtumia.
-- **Kuukausinäkymä (`/kuukausi#1`, `/kuukausi#2`, …)**: Koko ruudun kuukausiruudukko ISO-viikkonumeroilla (`Vko`) ja värikoodatuilla tapahtumilla.
-- **Kanslianäkymä (`/kanslia`)**: Näyttää kanslian henkilökunnan yhteystiedot (puhelin, sähköposti, Wilma) sekä ajantasaisen aukiolotilan (`Avoinna nyt` / `Suljettu`). Päivittyy automaattisesti Vantaan sivuilta ja tunnistaa päättöviikon (`Palkki 1–7`) kalenterista.
-- **Perioditunnistus (`Periodi 1–5`)**: Poimii meneillään olevan jakson suoraan yläpalkin otsikon viereen, jotta päiväsarakkeet pysyvät siisteinä.
-- **15 sekunnin automaattivieritys**: Jos yksittäisellä päivällä on enemmän tapahtumia kuin ruudulle mahtuu, sarake vierittyy pehmeästi alaspäin 15 sekunnin Kiosk-syklin sisällä ilman näkyvää vierityspalkkia.
-- **Vaaka- ja pystynäyttöjen tuki**: Optimoitu erikseen sekä `16:9` Full HD (`1920×1080`) vaakanäytöille että `9:16` (`1080×1920`) pystynäytöille.
+<table>
+<tr>
+<td width="50%" valign="top">
 
----
+### Student Web App
 
-## Reitit ja Kiosk-käyttö
+<ul>
+  <li>Week (<code>/viikko</code>) and month (<code>/kuukausi</code>) calendar views.</li>
+  <li>Event details in anchored desktop popovers, with a mobile bottom-sheet layout.</li>
+  <li><code>.ics</code> calendar subscription modal for Apple Calendar, Outlook, and Google Calendar.</li>
+  <li>Searchable lunch shifts (<code>/ruokavuorot</code>) from calendar-linked PDFs, with direct image display where available.</li>
+  <li>School office and published staff contacts (<code>/henkilokunta</code>).</li>
+</ul>
 
-| Reitti | Kuvaus |
-| :--- | :--- |
-| `/` | Etusivu, pikavalinnat viikkoihin ja kuukausiin, Kiosk-URL-kopiointi sekä kuluvan päivän tapahtumat |
-| `/live` | Animoitu live-viikkonäkymä Kiosk-näytöille |
-| `/viikko#1` | Kuluva viikko (`/viikko` ilman `#`-osaa ohjaa samaan näkymään) |
-| `/viikko#2` | Seuraava viikko (`#3` = kahden viikon päästä jne.) |
-| `/kuukausi#1` | Kuluva kuukausi (`/kuukausi` ilman `#`-osaa ohjaa samaan näkymään) |
-| `/kuukausi#2` | Seuraava kuukausi (`#3` = kahden kuukauden päästä jne.) |
-| `/kanslia` | Kanslian henkilökunnan yhteystiedot ja aukioloajat (tukee myös `?border=px`-reunusta) |
+</td>
+<td width="50%" valign="top">
 
-### Kiosk-kyselyparametrit
-- `?fadein=true` — KTD-viivapiirrosintro valkoisella pohjalla sivun latauksen alussa, joka häivyttää suoraan valmiiseen näkymään ilman välähdystä (toimii kaikilla reiteillä, esim. `/live?fadein=true` tai `/viikko?fadein=true#1`).
-- `?border=<px>` — Lisää näytön reunoille turvareunuksen (`0–240` px) TV-overscania varten.
-- `?cycle=<s>` — Määrittää `/live`-näkymän kiertosyklin pituuden sekunteina (`10–300` s, oletus `30` s).
+### Info-TV Kiosk Displays
 
-> **Vinkki Kiosk-ylläpitoon:** Koska `#1`, `#2` jne. käsitellään selaimessa (`window.location.hash`), kaikki näytöt lataavat palvelimelta samat välimuistitetut `/viikko`- ja `/kuukausi`-sivut salamannopeasti suoraan CDN:stä.
+<ul>
+  <li>Large-screen live, week, month, and office boards; <code>/kiosk</code> is the display launcher.</li>
+  <li>Timed live-board rotation, a Helsinki-time clock, and the active period indicator.</li>
+  <li>Live open/closed status and opening hours on the <code>/kanslia</code> board.</li>
+  <li>QR shortcut from the launcher to the student-facing site.</li>
+  <li>Finnish/English labels with the shared <code>BilingualText</code> component.</li>
+</ul>
 
----
+</td>
+</tr>
+</table>
 
-## Tietolähde
+## Routes and endpoints
 
-Kalenterin kaikki tapahtumatiedot ovat peräisin **Tikkurilan lukion julkisesta lukuvuosikalenterista** (*Tilu Lukuvuosi — Tikkurilan lukion opiskelijakalenteri*):
+| Route | Purpose |
+| --- | --- |
+| `/` | Student calendar and `.ics` subscription options |
+| `/live` | Automatically cycling live calendar board |
+| `/viikko` | Week calendar board |
+| `/kuukausi` | Month calendar board |
+| `/ruokavuorot` | Lunch-shift schedule and search |
+| `/henkilokunta` | Staff directory and office information |
+| `/kanslia` | Office contacts, hours, and live open/closed status |
+| `/kiosk` | Kiosk display launcher and QR shortcut |
+| `/ehdot` | Data sources, privacy, cookies, and terms |
+| `/api/ruokavuorot-pdf` | Validated PDF proxy for the active lunch-shift attachment |
+| `/robots.txt` | Generated crawler policy; indexing is disallowed |
 
-- **Julkinen selaimen kalenterinäkymä:** [Tikkurilan lukion lukuvuosikalenteri (Google Calendar)](https://calendar.google.com/calendar/u/0/newembed?src=oppivantaa.fi_7f3lhu30ajgshfiss02pb6cqkk@group.calendar.google.com&ctz=Europe/Helsinki)
-- **Julkinen iCal-syöte (`.ics`):** `https://calendar.google.com/calendar/ical/oppivantaa.fi_7f3lhu30ajgshfiss02pb6cqkk%40group.calendar.google.com/public/basic.ics`
+## Architecture and data pipeline
 
-Aikavyöhykkeenä käytetään aina **`Europe/Helsinki`**. Voit tarvittaessa korvata `.ics`-osoitteen ympäristömuuttujalla `TILU_ICS_URL`.
+Public sources are fetched and parsed on the server where possible. Next.js caches calendar and office data; functional browser caches reduce repeat loads. Lunch PDFs are fetched through a validated proxy and parsed in the browser.
 
-### Kanslian tietolähde ja toimintaperiaate (`/kanslia`)
+```mermaid
+flowchart LR
+  ICS[Public school ICS feed]
+  Vantaa[School office webpage]
+  Drive[Google Drive lunch attachments]
 
-`/kanslia`-sivu hakee tiedot automaattisesti kahdesta paikasta:
+  subgraph Server["Next.js server"]
+    ICSService[ics-service]
+    ICSParser[ics-parser]
+    ClassroomParser[classroom-parser<br/>room-name matching]
+    KansliaService[kanslia-service]
+    KansliaParser[kanslia-parser]
+    FoodService[ruokavuorot-service<br/>allow-listed PDF proxy]
+    Cache[Next.js data cache]
+  end
 
-1. **Henkilökunta ja aukioloajat (`vantaa.fi`)**: Palvelin hakee sivun `https://tikkurilanlukio.vantaa.fi/fi/tikkurilan-lukion-yhteystiedot` (`TILU_KANSLIA_URL` korvaa haluttaessa), välimuistittaa sen Next.js:llä (`1 h` uudelleenhaku + varavälimuisti) ja poimii taulukoista kaikki sallitut tehtävänimikkeet sekä normaali- ja päättöviikon aukioloajat.
-2. **Päättöviikon automaattinen tunnistus**: Sivu tarkistaa lukuvuosikalenterista kuluvan viikon (Ma–Pe) tapahtumat. Jos viikolla on yksikin `Palkki 1–7` -tapahtuma, näkymä aktivoi automaattisesti **Päättöviikot**-aukioloajat (`Voimassa / Active`) ja laskee niistä reaaliaikaisen `Avoinna nyt` / `Kanslia on kiinni` -tilan Helsingin ajan mukaan.
+  subgraph Browser["Browser"]
+    PDFParser[ruokavuorot-parser<br/>PDF.js text extraction]
+    StudentCache[student-client-cache]
+    FoodCache[ruokavuorot-client-cache]
+  end
 
-### Henkilökunnan lisääminen tai piilottaminen (`/kanslia`)
+  subgraph Pages["Next.js App Router"]
+    CalendarPages["/, /live, /viikko, /kuukausi"]
+    OfficePages["/henkilokunta, /kanslia"]
+    LunchPage["/ruokavuorot"]
+  end
 
-Henkilökunnan suodatusta hallitaan tiedostossa `src/lib/kanslia-parser.ts`:
-
-1. **Uuden tehtävänimikkeen lisääminen** (esim. `Apulaisrehtori`):
-   Lisää nimikettä vastaava säännöllinen lauseke `INCLUDED_ROLE_PATTERNS`-listaan:
-   ```ts
-   export const INCLUDED_ROLE_PATTERNS: RegExp[] = [
-     /sihteeri/i,
-     /apulaisrehtori/i,
-   ];
-   ```
-   *(Valinnainen)* Jos haluat lisätä myös englanninkielisen käännöksen uudelle nimikkeelle, tarkista `translateRoleToEn()`-funktio tiedostossa `src/components/calendar-ui.ts`.
-
-2. **Yksittäisen henkilön piilottaminen** (esim. `Apulaisrehtori Marianne`):
-   Lisää henkilön nimi tai rooli + nimi -yhdistelmä `EXCLUDED_PEOPLE`-listaan (kirjainkoolla ei ole väliä):
-   ```ts
-   export const EXCLUDED_PEOPLE: string[] = [
-     "Apulaisrehtori Marianne",
-   ];
-   ```
-
----
-
-## Uuden Kiosk-sivun lisääminen (`KioskFrame`)
-
-Kaikki kiosk-näkymät (`/live`, `/viikko`, `/kuukausi`, `/kanslia`) käyttävät yhteistä `src/components/KioskFrame.tsx`-kehystä. Se hallitsee `?border=px`-reunuksen, ulkoreunukset (`--kiosk-pad-x/y`), välit (`--kiosk-gap`), kulmat (`--kiosk-panel-radius`, squircle) ja yläpalkin (`DisplayHeader`) korkeuden, joten uusi sivu näyttää ja käyttäytyy samalla tavalla kuin muut.
-
-```tsx
-"use client";
-
-import { useKioskState } from "@/lib/use-kiosk-clock";
-import { BilingualText } from "./BilingualText";
-import { KioskFrame } from "./KioskFrame";
-import styles from "./MyBoard.module.css";
-
-export function MyBoard({ payload }: { payload: CalendarPayload }) {
-  const { safeBorderPx, nowParts } = useKioskState(payload.generatedAtIso);
-
-  return (
-    <KioskFrame
-      safeBorderPx={safeBorderPx}
-      title={<BilingualText fi="Otsikko" en="Title" />}
-      nowParts={nowParts}
-    >
-      {/* Sisältö täyttää kehyksen jäljelle jäävän tilan */}
-      <section className={styles.content}>…</section>
-    </KioskFrame>
-  );
-}
+  ICS --> ICSService --> ICSParser
+  ICSParser --> ClassroomParser
+  ICSParser --> Cache
+  Vantaa --> KansliaService --> KansliaParser --> Cache
+  Cache --> CalendarPages
+  Cache --> OfficePages
+  ICSParser --> FoodService
+  Drive --> FoodService --> PDFParser --> LunchPage
+  PDFParser --> FoodCache
+  CalendarPages --> StudentCache
+  OfficePages --> StudentCache
 ```
 
-Säännöt: älä määrittele omaa `.viewport`-luokkaa, omaa `?border`-paddingia tai omia ulkoreunuksia. Käytä paneeleissa `gap: var(--kiosk-gap)` ja `border-radius: var(--kiosk-panel-radius); corner-shape: squircle;`.
+`classroom-parser` matches physical school classroom names and room numbers from a predefined room list in calendar event text. The lunch parser extracts schedule tables from PDF text, while the PDF proxy only permits approved public hosts.
 
----
+### Design system
 
-## Paikallinen kehitys
+The interface uses CSS Modules and shared components. [UI.md](./UI.md) documents the 4px spacing scale, fixed radius tokens, and the concentric rule for nested surfaces, as well as typography, color, and motion guidance.
+
+## Project structure
+
+```text
+tilu-info/
+├── src/
+│   ├── app/                         # App Router pages, API, layout, robots policy
+│   │   ├── api/ruokavuorot-pdf/     # PDF proxy endpoint
+│   │   ├── ehdot/                   # Privacy and terms
+│   │   ├── henkilokunta/            # Staff directory
+│   │   ├── kanslia/                 # Office kiosk board
+│   │   ├── kuukausi/                # Month board
+│   │   ├── kiosk/                   # Kiosk launcher
+│   │   ├── live/                    # Live rotating board
+│   │   ├── ruokavuorot/             # Lunch shifts
+│   │   ├── viikko/                  # Week board
+│   │   ├── page.tsx                 # Student calendar
+│   │   ├── robots.ts                # Crawler policy
+│   │   ├── layout.tsx               # Root layout and metadata
+│   │   └── globals.css              # Global design tokens and styles
+│   ├── components/                  # Student, staff, lunch, and kiosk UI
+│   └── lib/                         # Parsers, data services, and caches
+├── scripts/
+│   └── copy-pdf-worker.mjs          # Copies the PDF.js worker
+├── AGENTS.md                        # Repository map and working commands
+├── UI.md                            # UI and design-system guidance
+└── package.json                     # Dependencies and npm scripts
+```
+
+## Getting started
+
+### Prerequisites
+
+- **Node.js 20.9 or later** (required by Next.js 16). `package.json` does not declare a separate `engines` range.
+- **npm** (the repository includes `package-lock.json`).
+
+### Install and run
 
 ```bash
-# Asenna riippuvuudet
+git clone https://github.com/onektd/tilu-info.git
+cd tilu-info
 npm install
-
-# Käynnistä kehityspalvelin (http://localhost:3000)
 npm run dev
-
-# Aja yksikkötestit, tyyppitarkistus ja linttaus
-npm test
-npx tsc --noEmit
-npm run lint
-
-# Rakenna tuotantoversio
-npm run build
-npm run start
 ```
+
+Open [http://localhost:3000](http://localhost:3000). The `postinstall` script automatically runs `scripts/copy-pdf-worker.mjs` to copy the `pdfjs-dist` worker. The same script is run before production builds.
+
+### Environment variables
+
+No environment file is required for the default public sources. To override them, create `.env.local`:
+
+| Variable | Required? | Default | Purpose |
+| --- | --- | --- | --- |
+| `TILU_ICS_URL` | Optional | `https://calendar.google.com/calendar/ical/oppivantaa.fi_7f3lhu30ajgshfiss02pb6cqkk%40group.calendar.google.com/public/basic.ics` | Public school iCalendar feed |
+| `TILU_KANSLIA_URL` | Optional | `https://tikkurilanlukio.vantaa.fi/fi/tikkurilan-lukion-yhteystiedot` | Public school page for office and staff details |
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create the production build; automatically runs `prebuild` |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+| `npx tsc --noEmit` | Type-check the project |
+| `npm test` | Run `tsx --test src/lib/__tests__/*.test.ts` |
+
+## Privacy and disclaimer
+
+Tilu Info does not set tracking, analytics, or marketing cookies and does not use `sessionStorage`. `localStorage` is used only for functional calendar, office, and lunch-data caching, for up to seven days.
+
+As with any website, ordinary requests may expose technical metadata such as IP address, user-agent, requested path, and timestamp to service logs. The site's privacy notice identifies `ktd.one`, Cloudflare, and Vercel as infrastructure/logging providers; Google serves the public calendar feed and Drive attachments. School information is provided as-is and may be stale or incorrect. For official information, check Wilma.
+
+## License
+
+This project is open-source software licensed under the [MIT License](./LICENSE).
 
 ---
 
-## Ylläpito ja yhteystiedot
+### Independent & Educational Project Disclaimer
 
-- **Kalenteripalvelu ja tekninen toteutus:** [ktd.one](https://ktd.one)
-- **Tekninen tuki:** [hello@ktd.one](mailto:hello@ktd.one)
-- **Tikkurilan lukion yhteystiedot:** [tikkurilanlukio@vantaa.fi](mailto:tikkurilanlukio@vantaa.fi)
+Tilu Info is an independent personal project created for educational, informational, and utility purposes. It is **not** an official system, service, or publication of the City of Vantaa or Tikkurilan lukio.
+
+Use of this application is completely voluntary and optional—no student, staff member, or visitor is required or expected to use it. Official school channels (such as **Wilma**) always remain the primary and authoritative source of information.
