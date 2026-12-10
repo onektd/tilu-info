@@ -1,10 +1,6 @@
-import { cacheLife, cacheTag } from "next/cache";
 import type { RuokavuorotSchedule } from "./calendar-types";
 import { extractGoogleDriveFileId } from "./google-drive";
-import {
-  parseRuokavuorotPdfBuffer,
-  type ParsedRuokavuorotTable,
-} from "./ruokavuorot-parser";
+import type { ParsedRuokavuorotTable } from "./ruokavuorot-parser";
 
 export { extractGoogleDriveFileId };
 
@@ -16,14 +12,15 @@ export interface RuokavuorotResolvedData {
   imageUrl: string | null;
 }
 
+export type RuokavuorotPdfBytesResult =
+  | { ok: true; bytes: Uint8Array; finalUrl: string }
+  | { ok: false; status: number; reason: string };
+
 const IMAGE_EXT_REGEX = /\.(png|jpe?g|webp|gif|bmp|svg)$/i;
 const PDF_EXT_REGEX = /\.pdf$/i;
 
-const INITIAL_BACKOFF_MS = 30_000;
-const MAX_BACKOFF_MS = 15 * 60 * 1000;
-const MAX_CACHE_ENTRIES = 10;
 const MAX_REDIRECTS = 5;
-const FETCH_TIMEOUT_MS = 10_000;
+const FETCH_TIMEOUT_MS = 15_000;
 
 export const MAX_RUOKAVUOROT_BYTES = 5 * 1024 * 1024; // 5 MB
 
@@ -36,27 +33,6 @@ const ALLOWED_HOSTS = [
   "tikkurilanlukio.vantaa.fi",
   "vantaa.fi",
 ] as const;
-
-const inFlightByUrl = new Map<string, Promise<RuokavuorotResolvedData>>();
-const fallbackByUrl = new Map<string, RuokavuorotResolvedData>();
-const backoffByUrl = new Map<string, { until: number; delayMs: number }>();
-
-function setBoundedMapEntry<K, V>(
-  map: Map<K, V>,
-  key: K,
-  value: V,
-  maxEntries = MAX_CACHE_ENTRIES
-): void {
-  if (map.has(key)) {
-    map.delete(key);
-  }
-  while (map.size >= maxEntries) {
-    const oldestKey = map.keys().next().value;
-    if (oldestKey === undefined) break;
-    map.delete(oldestKey);
-  }
-  map.set(key, value);
-}
 
 function isPrivateOrLoopbackHost(hostname: string): boolean {
   const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
@@ -125,7 +101,7 @@ export function getRuokavuorotCacheKey(
   return driveId ? `gdrive:${driveId}` : `url:${schedule.url}`;
 }
 
-function toDirectDownloadUrl(url: string): string {
+export function toDirectDownloadUrl(url: string): string {
   const driveId = extractGoogleDriveFileId(url);
   if (driveId) {
     return `https://drive.google.com/uc?export=download&id=${driveId}`;
@@ -148,17 +124,6 @@ export function detectAttachmentTypeHint(
   if (PDF_EXT_REGEX.test(schedule.url)) return "pdf";
 
   return "unknown";
-}
-
-function recordFailureBackoff(key: string) {
-  const prev = backoffByUrl.get(key);
-  const nextDelay = prev
-    ? Math.min(prev.delayMs * 2, MAX_BACKOFF_MS)
-    : INITIAL_BACKOFF_MS;
-  setBoundedMapEntry(backoffByUrl, key, {
-    until: Date.now() + nextDelay,
-    delayMs: nextDelay,
-  });
 }
 
 export async function readResponseBytesWithLimit(
@@ -249,13 +214,10 @@ async function fetchWithAllowlistedRedirects(
   return null;
 }
 
-export interface RuokavuorotFetchDeps {
-  fetchImpl?: typeof fetch;
-  parsePdfImpl?: (buffer: Uint8Array) => Promise<ParsedRuokavuorotTable | null>;
-}
-
-function extractDriveConfirmUrl(html: string, baseUrl: string): string | null {
-  // 1. Check for direct confirm link (e.g. /uc?export=download&confirm=...&id=...)
+export function extractDriveConfirmUrl(
+  html: string,
+  baseUrl: string
+): string | null {
   const hrefMatch = html.match(
     /href="([^"]*?(?:export=download[^"]*?confirm=|confirm=[^"]*?export=download)[^"]*)"/i
   );
@@ -268,7 +230,6 @@ function extractDriveConfirmUrl(html: string, baseUrl: string): string | null {
     }
   }
 
-  // 2. Check for Drive's download-form with hidden inputs (drive.usercontent.google.com)
   const formMatch = html.match(
     /<form[^>]*id=["']download-form["'][^>]*action=["']([^"']+)["'][^>]*>([\s\S]*?)<\/form>/i
   );
@@ -292,209 +253,119 @@ function extractDriveConfirmUrl(html: string, baseUrl: string): string | null {
   return null;
 }
 
-function logFallbackReason(reason: string, detail?: string): void {
-  if (detail) {
-    console.warn(`[ruokavuorot] fallback reason: ${reason} (${detail})`);
-  } else {
-    console.warn(`[ruokavuorot] fallback reason: ${reason}`);
-  }
+export function isPdfMagicBytes(bytes: Uint8Array): boolean {
+  return (
+    bytes.length >= 5 &&
+    bytes[0] === 0x25 && // %
+    bytes[1] === 0x50 && // P
+    bytes[2] === 0x44 && // D
+    bytes[3] === 0x46 && // F
+    bytes[4] === 0x2d // -
+  );
 }
 
-async function fetchAndParseRuokavuorot(
-  directUrl: string,
-  deps: RuokavuorotFetchDeps = {}
-): Promise<RuokavuorotResolvedData> {
-  const fetchImpl = deps.fetchImpl ?? fetch;
-  const parsePdfImpl = deps.parsePdfImpl ?? parseRuokavuorotPdfBuffer;
+export interface RuokavuorotPdfFetchDeps {
+  fetchImpl?: typeof fetch;
+}
 
+/**
+ * Fetches validated `%PDF-` bytes for an active Ruokavuorot schedule from
+ * allowlisted hosts without invoking `pdfjs-dist` on the server.
+ */
+export async function fetchRuokavuorotPdfBytes(
+  schedule: Pick<RuokavuorotSchedule, "url" | "filename" | "mimeType"> | null,
+  deps: RuokavuorotPdfFetchDeps = {}
+): Promise<RuokavuorotPdfBytesResult> {
+  if (!schedule) {
+    return { ok: false, status: 404, reason: "schedule is null" };
+  }
+
+  const directUrl = toDirectDownloadUrl(schedule.url);
   if (!isAllowedRuokavuorotUrl(directUrl)) {
-    logFallbackReason("URL rejected by allowlist", directUrl);
-    return { kind: "fallback", parsedTable: null, imageUrl: null };
+    return {
+      ok: false,
+      status: 404,
+      reason: `URL rejected by allowlist (${directUrl})`,
+    };
   }
 
-  const backoff = backoffByUrl.get(directUrl);
-  if (backoff && Date.now() < backoff.until) {
-    const cached = fallbackByUrl.get(directUrl);
-    if (cached) return cached;
-    logFallbackReason("backoff active", directUrl);
-    return { kind: "fallback", parsedTable: null, imageUrl: null };
-  }
+  const fetchImpl = deps.fetchImpl ?? fetch;
 
   try {
     const fetched = await fetchWithAllowlistedRedirects(directUrl, fetchImpl);
     if (!fetched) {
-      const cached = fallbackByUrl.get(directUrl);
-      if (cached) return cached;
-      logFallbackReason("redirect chain failed or blocked by allowlist", directUrl);
-      return { kind: "fallback", parsedTable: null, imageUrl: null };
+      return {
+        ok: false,
+        status: 502,
+        reason: `redirect chain failed or blocked (${directUrl})`,
+      };
     }
 
     let { res, finalUrl } = fetched;
-
-    if (res.status === 429 || !res.ok) {
+    if (!res.ok) {
       await res.body?.cancel().catch(() => {});
-      recordFailureBackoff(directUrl);
-      const cached = fallbackByUrl.get(directUrl);
-      if (cached) return cached;
-      logFallbackReason(`HTTP ${res.status}`, finalUrl);
-      return { kind: "fallback", parsedTable: null, imageUrl: null };
+      return {
+        ok: false,
+        status: 502,
+        reason: `HTTP ${res.status} from ${finalUrl}`,
+      };
     }
 
     let contentType = res.headers.get("content-type")?.toLowerCase() ?? "";
-    if (contentType.startsWith("image/")) {
-      await res.body?.cancel().catch(() => {});
-      backoffByUrl.delete(directUrl);
-      const imageResult: RuokavuorotResolvedData = {
-        kind: "image",
-        parsedTable: null,
-        imageUrl: finalUrl,
-      };
-      setBoundedMapEntry(fallbackByUrl, directUrl, imageResult);
-      return imageResult;
-    }
-
     let bytes = await readResponseBytesWithLimit(res, MAX_RUOKAVUOROT_BYTES);
     if (!bytes) {
-      logFallbackReason("response exceeded 5 MB size limit", finalUrl);
-      return { kind: "fallback", parsedTable: null, imageUrl: null };
+      return {
+        ok: false,
+        status: 502,
+        reason: `response exceeded 5 MB limit (${finalUrl})`,
+      };
     }
 
-    // Handle Google Drive HTML download confirmation page if returned instead of PDF
     if (contentType.includes("text/html")) {
       const html = new TextDecoder().decode(bytes.subarray(0, 64 * 1024));
       const confirmUrl = extractDriveConfirmUrl(html, finalUrl);
       if (confirmUrl && isAllowedRuokavuorotUrl(confirmUrl)) {
-        const confirmedFetch = await fetchWithAllowlistedRedirects(
+        const confirmed = await fetchWithAllowlistedRedirects(
           confirmUrl,
           fetchImpl
         );
-        if (confirmedFetch && confirmedFetch.res.ok) {
-          res = confirmedFetch.res;
-          finalUrl = confirmedFetch.finalUrl;
+        if (confirmed && confirmed.res.ok) {
+          res = confirmed.res;
+          finalUrl = confirmed.finalUrl;
           contentType = res.headers.get("content-type")?.toLowerCase() ?? "";
           const confirmedBytes = await readResponseBytesWithLimit(
             res,
             MAX_RUOKAVUOROT_BYTES
           );
           if (!confirmedBytes) {
-            logFallbackReason(
-              "confirmed response exceeded 5 MB size limit",
-              finalUrl
-            );
-            return { kind: "fallback", parsedTable: null, imageUrl: null };
+            return {
+              ok: false,
+              status: 502,
+              reason: `confirmed response exceeded 5 MB limit (${finalUrl})`,
+            };
           }
           bytes = confirmedBytes;
         } else {
-          await confirmedFetch?.res.body?.cancel().catch(() => {});
+          await confirmed?.res.body?.cancel().catch(() => {});
         }
       }
     }
 
-    const isPdfMagic =
-      bytes.length >= 4 &&
-      bytes[0] === 0x25 && // %
-      bytes[1] === 0x50 && // P
-      bytes[2] === 0x44 && // D
-      bytes[3] === 0x46; // F
-
-    if (!isPdfMagic && !contentType.includes("application/pdf")) {
-      logFallbackReason(
-        `non-PDF response (content-type: ${contentType || "none"})`,
-        finalUrl
-      );
-      return { kind: "fallback", parsedTable: null, imageUrl: null };
-    }
-
-    const parsedTable = await parsePdfImpl(bytes);
-    if (parsedTable) {
-      backoffByUrl.delete(directUrl);
-      const pdfResult: RuokavuorotResolvedData = {
-        kind: "pdf",
-        parsedTable,
-        imageUrl: null,
+    if (!isPdfMagicBytes(bytes)) {
+      return {
+        ok: false,
+        status: 502,
+        reason: `non-PDF response (content-type: ${contentType || "none"}) from ${finalUrl}`,
       };
-      setBoundedMapEntry(fallbackByUrl, directUrl, pdfResult);
-      return pdfResult;
     }
 
-    logFallbackReason("PDF parser returned null", finalUrl);
+    return { ok: true, bytes, finalUrl };
   } catch (err) {
-    recordFailureBackoff(directUrl);
-    const cached = fallbackByUrl.get(directUrl);
-    if (cached) return cached;
     const message = err instanceof Error ? err.message : String(err);
-    logFallbackReason(`fetch or parse exception: ${message}`, directUrl);
-  }
-
-  return { kind: "fallback", parsedTable: null, imageUrl: null };
-}
-
-export async function resolveRuokavuorotUncached(
-  schedule: RuokavuorotSchedule | null,
-  deps: RuokavuorotFetchDeps = {}
-): Promise<RuokavuorotResolvedData> {
-  if (!schedule) {
-    logFallbackReason("schedule is null");
-    return { kind: "fallback", parsedTable: null, imageUrl: null };
-  }
-
-  const hint = detectAttachmentTypeHint(schedule);
-  const directUrl = toDirectDownloadUrl(schedule.url);
-
-  if (!isAllowedRuokavuorotUrl(directUrl)) {
-    logFallbackReason("URL rejected by allowlist", directUrl);
-    return { kind: "fallback", parsedTable: null, imageUrl: null };
-  }
-
-  if (hint === "image") {
     return {
-      kind: "image",
-      parsedTable: null,
-      imageUrl: directUrl,
+      ok: false,
+      status: 502,
+      reason: `fetch failed (${message})`,
     };
   }
-
-  if (deps.fetchImpl || deps.parsePdfImpl) {
-    return fetchAndParseRuokavuorot(directUrl, deps);
-  }
-
-  const existing = inFlightByUrl.get(directUrl);
-  if (existing) {
-    return existing;
-  }
-
-  const promise = fetchAndParseRuokavuorot(directUrl).finally(() => {
-    inFlightByUrl.delete(directUrl);
-  });
-  inFlightByUrl.set(directUrl, promise);
-  return promise;
-}
-
-export function getRuokavuorotCacheLifeProfile(
-  kind: RuokavuorotAttachmentKind
-): { stale: number; revalidate: number; expire: number } {
-  if (kind === "fallback") {
-    return {
-      stale: 30,
-      revalidate: 60,
-      expire: 300,
-    };
-  }
-  return {
-    stale: 86400,
-    revalidate: 86400,
-    expire: 604800,
-  };
-}
-
-export async function resolveRuokavuorotData(
-  schedule: RuokavuorotSchedule | null
-): Promise<RuokavuorotResolvedData> {
-  "use cache";
-  cacheTag("tilu-ruokavuorot");
-
-  const resolved = await resolveRuokavuorotUncached(schedule);
-  cacheLife(getRuokavuorotCacheLifeProfile(resolved.kind));
-
-  return resolved;
 }

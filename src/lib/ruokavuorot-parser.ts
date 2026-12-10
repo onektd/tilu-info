@@ -264,11 +264,13 @@ export function parseRuokavuorotFromTextItems(
 export async function extractTextItemsFromPdfBuffer(
   buffer: ArrayBuffer | Uint8Array
 ): Promise<PdfTextItem[]> {
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const pdfjs = await import("pdfjs-dist");
+  if (typeof window !== "undefined") {
+    pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+  }
   const loadingTask = pdfjs.getDocument({
-    data: buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer),
+    data: new Uint8Array(buffer),
     useSystemFonts: true,
-    disableFontFace: true,
   });
 
   const pdf = await loadingTask.promise;

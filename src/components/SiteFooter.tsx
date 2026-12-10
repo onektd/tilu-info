@@ -160,11 +160,8 @@ export function SiteFooter({ variant = "student" }: SiteFooterProps) {
           </a>
 
           <div className={styles.footerContacts}>
-            <a href="mailto:hello@ktd.one" className={styles.footerLink}>
-              hello@ktd.one
-            </a>
-            <span className={styles.footerDot} aria-hidden="true">
-              ·
+            <span className={styles.footerContactLabel}>
+              In case of issues, contact:
             </span>
             <a
               href="mailto:tikkurilanlukio@vantaa.fi"

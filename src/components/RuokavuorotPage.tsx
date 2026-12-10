@@ -3,19 +3,25 @@
 import { useEffect, useMemo, useState } from "react";
 import type { RuokavuorotSchedule } from "@/lib/calendar-types";
 import { getHelsinkiParts } from "@/lib/date-utils";
+import { extractGoogleDriveFileId } from "@/lib/google-drive";
 import type { WeekdayKey } from "@/lib/ruokavuorot-parser";
 import {
   readRuokavuorotClientCache,
   writeRuokavuorotClientCache,
 } from "@/lib/ruokavuorot-client-cache";
-import type { RuokavuorotResolvedData } from "@/lib/ruokavuorot-service";
+import {
+  detectAttachmentTypeHint,
+  toDirectDownloadUrl,
+  type RuokavuorotResolvedData,
+} from "@/lib/ruokavuorot-service";
 import { StudentShell } from "./StudentShell";
 import styles from "./RuokavuorotPage.module.css";
 
 interface RuokavuorotPageProps {
   schedule: RuokavuorotSchedule | null;
-  resolved: RuokavuorotResolvedData;
 }
+
+const CLIENT_FETCH_TIMEOUT_MS = 15_000;
 
 const SHORT_WEEKDAY_LABELS: Record<WeekdayKey, string> = {
   maanantai: "Ma",
@@ -48,28 +54,100 @@ function normalizeSearchToken(value: string): string {
   return value.replace(/\s+/g, "").toLowerCase();
 }
 
-export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
+export function RuokavuorotPage({ schedule }: RuokavuorotPageProps) {
   const [query, setQuery] = useState("");
   const [imageError, setImageError] = useState(false);
   const [selectedDay, setSelectedDay] = useState<WeekdayKey>("maanantai");
-  const [cachedFallback, setCachedFallback] =
-    useState<RuokavuorotResolvedData | null>(null);
+  const isImageSchedule = Boolean(
+    schedule && detectAttachmentTypeHint(schedule) === "image"
+  );
+  const needsPdfResolution = Boolean(schedule && !isImageSchedule);
+
+  const [pdfResolution, setPdfResolution] = useState<{
+    key: string;
+    data: RuokavuorotResolvedData;
+  } | null>(null);
+
+  const scheduleKey = schedule ? `${schedule.url}::${schedule.filename}` : "";
 
   useEffect(() => {
-    if (schedule) {
-      if (resolved.kind !== "fallback") {
-        writeRuokavuorotClientCache(schedule, resolved);
-      } else {
+    if (!schedule || !needsPdfResolution) return;
+
+    let cancelled = false;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(
+      () => controller.abort(),
+      CLIENT_FETCH_TIMEOUT_MS
+    );
+
+    const driveId = extractGoogleDriveFileId(schedule.url);
+    const cacheBuster = encodeURIComponent(driveId ?? schedule.url);
+
+    (async () => {
+      try {
+        // 1. Instant localStorage hit
         const cached = readRuokavuorotClientCache(schedule);
-        if (cached) {
-          const cacheTimer = window.setTimeout(() => {
-            setCachedFallback(cached);
-          }, 0);
-          return () => window.clearTimeout(cacheTimer);
+        if (cached?.kind === "pdf" && cached.parsedTable) {
+          if (!cancelled) {
+            setPdfResolution({ key: scheduleKey, data: cached });
+          }
+          return;
         }
+
+        // 2. Cold browser fetch + client-side PDF parse
+        const res = await fetch(`/api/ruokavuorot-pdf?v=${cacheBuster}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const buffer = await res.arrayBuffer();
+        if (cancelled) return;
+
+        const { parseRuokavuorotPdfBuffer } = await import(
+          "@/lib/ruokavuorot-parser"
+        );
+        const parsedTable = await parseRuokavuorotPdfBuffer(buffer);
+        if (cancelled) return;
+
+        if (!parsedTable) {
+          console.warn(
+            "[ruokavuorot] client parse fallback: parser returned null"
+          );
+          setPdfResolution({
+            key: scheduleKey,
+            data: { kind: "fallback", parsedTable: null, imageUrl: null },
+          });
+          return;
+        }
+
+        const pdfResult: RuokavuorotResolvedData = {
+          kind: "pdf",
+          parsedTable,
+          imageUrl: null,
+        };
+        writeRuokavuorotClientCache(schedule, pdfResult);
+        setPdfResolution({ key: scheduleKey, data: pdfResult });
+      } catch (err) {
+        if (cancelled) return;
+        const reason = err instanceof Error ? err.message : String(err);
+        console.warn("[ruokavuorot] client parse fallback:", reason);
+        setPdfResolution({
+          key: scheduleKey,
+          data: { kind: "fallback", parsedTable: null, imageUrl: null },
+        });
+      } finally {
+        window.clearTimeout(timeoutId);
       }
-    }
-  }, [schedule, resolved]);
+    })();
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [schedule, scheduleKey, needsPdfResolution]);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -78,8 +156,21 @@ export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
     return () => window.clearTimeout(id);
   }, []);
 
-  const effectiveResolved =
-    resolved.kind !== "fallback" ? resolved : (cachedFallback ?? resolved);
+  const isLoading =
+    needsPdfResolution &&
+    (!pdfResolution || pdfResolution.key !== scheduleKey);
+
+  const effectiveResolved: RuokavuorotResolvedData = !schedule
+    ? { kind: "fallback", parsedTable: null, imageUrl: null }
+    : isImageSchedule
+      ? {
+          kind: "image",
+          parsedTable: null,
+          imageUrl: toDirectDownloadUrl(schedule.url),
+        }
+      : pdfResolution && pdfResolution.key === scheduleKey
+        ? pdfResolution.data
+        : { kind: "fallback", parsedTable: null, imageUrl: null };
 
   const normalizedQuery = normalizeSearchToken(query);
   const hasQuery = normalizedQuery.length > 0;
@@ -243,6 +334,15 @@ export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
         {!schedule ? (
           <div className={styles.emptyState}>
             <p className={styles.emptyText}>Ruokavuoroja ei löytynyt.</p>
+          </div>
+        ) : isLoading ? (
+          <div
+            className={styles.loadingWrap}
+            aria-busy="true"
+            aria-label="Ladataan ruokavuoroja"
+          >
+            <div className={styles.loadingBar} />
+            <div className={styles.loadingBody} />
           </div>
         ) : effectiveResolved.kind === "pdf" && parsedTable ? (
           <div className={styles.tableContainer}>
