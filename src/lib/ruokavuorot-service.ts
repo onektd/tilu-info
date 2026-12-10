@@ -30,6 +30,8 @@ export const MAX_RUOKAVUOROT_BYTES = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_HOSTS = [
   "drive.google.com",
   "docs.google.com",
+  "drive.usercontent.google.com",
+  "usercontent.google.com",
   "googleusercontent.com",
   "tikkurilanlukio.vantaa.fi",
   "vantaa.fi",
@@ -210,7 +212,8 @@ export async function readResponseBytesWithLimit(
 }
 
 async function fetchWithAllowlistedRedirects(
-  initialUrl: string
+  initialUrl: string,
+  fetchImpl: typeof fetch = fetch
 ): Promise<{ res: Response; finalUrl: string } | null> {
   let currentUrl = initialUrl;
 
@@ -219,7 +222,7 @@ async function fetchWithAllowlistedRedirects(
       return null;
     }
 
-    const res = await fetch(currentUrl, {
+    const res = await fetchImpl(currentUrl, {
       redirect: "manual",
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       headers: {
@@ -246,9 +249,18 @@ async function fetchWithAllowlistedRedirects(
   return null;
 }
 
+export interface RuokavuorotFetchDeps {
+  fetchImpl?: typeof fetch;
+  parsePdfImpl?: (buffer: Uint8Array) => Promise<ParsedRuokavuorotTable | null>;
+}
+
 async function fetchAndParseRuokavuorot(
-  directUrl: string
+  directUrl: string,
+  deps: RuokavuorotFetchDeps = {}
 ): Promise<RuokavuorotResolvedData> {
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  const parsePdfImpl = deps.parsePdfImpl ?? parseRuokavuorotPdfBuffer;
+
   if (!isAllowedRuokavuorotUrl(directUrl)) {
     return { kind: "fallback", parsedTable: null, imageUrl: null };
   }
@@ -265,7 +277,7 @@ async function fetchAndParseRuokavuorot(
   }
 
   try {
-    const fetched = await fetchWithAllowlistedRedirects(directUrl);
+    const fetched = await fetchWithAllowlistedRedirects(directUrl, fetchImpl);
     if (!fetched) {
       return (
         fallbackByUrl.get(directUrl) ?? {
@@ -319,7 +331,7 @@ async function fetchAndParseRuokavuorot(
       return { kind: "fallback", parsedTable: null, imageUrl: null };
     }
 
-    const parsedTable = await parseRuokavuorotPdfBuffer(bytes);
+    const parsedTable = await parsePdfImpl(bytes);
     if (parsedTable) {
       backoffByUrl.delete(directUrl);
       const pdfResult: RuokavuorotResolvedData = {
@@ -339,17 +351,10 @@ async function fetchAndParseRuokavuorot(
   return { kind: "fallback", parsedTable: null, imageUrl: null };
 }
 
-export async function resolveRuokavuorotData(
-  schedule: RuokavuorotSchedule | null
+export async function resolveRuokavuorotUncached(
+  schedule: RuokavuorotSchedule | null,
+  deps: RuokavuorotFetchDeps = {}
 ): Promise<RuokavuorotResolvedData> {
-  "use cache";
-  cacheTag("tilu-ruokavuorot");
-  cacheLife({
-    stale: 86400,
-    revalidate: 86400,
-    expire: 604800,
-  });
-
   if (!schedule) {
     return { kind: "fallback", parsedTable: null, imageUrl: null };
   }
@@ -369,6 +374,10 @@ export async function resolveRuokavuorotData(
     };
   }
 
+  if (deps.fetchImpl || deps.parsePdfImpl) {
+    return fetchAndParseRuokavuorot(directUrl, deps);
+  }
+
   const existing = inFlightByUrl.get(directUrl);
   if (existing) {
     return existing;
@@ -379,4 +388,18 @@ export async function resolveRuokavuorotData(
   });
   inFlightByUrl.set(directUrl, promise);
   return promise;
+}
+
+export async function resolveRuokavuorotData(
+  schedule: RuokavuorotSchedule | null
+): Promise<RuokavuorotResolvedData> {
+  "use cache";
+  cacheTag("tilu-ruokavuorot");
+  cacheLife({
+    stale: 86400,
+    revalidate: 86400,
+    expire: 604800,
+  });
+
+  return resolveRuokavuorotUncached(schedule);
 }

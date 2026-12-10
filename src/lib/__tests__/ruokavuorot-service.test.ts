@@ -4,6 +4,7 @@ import {
   isAllowedRuokavuorotUrl,
   MAX_RUOKAVUOROT_BYTES,
   readResponseBytesWithLimit,
+  resolveRuokavuorotUncached,
 } from "../ruokavuorot-service";
 
 test("isAllowedRuokavuorotUrl accepts allowlisted HTTPS hosts and rejects unsafe URLs", () => {
@@ -18,6 +19,10 @@ test("isAllowedRuokavuorotUrl accepts allowlisted HTTPS hosts and rejects unsafe
   );
   assert.equal(
     isAllowedRuokavuorotUrl("https://doc-0k-4s-docs.googleusercontent.com/docs/securesc/abc"),
+    true
+  );
+  assert.equal(
+    isAllowedRuokavuorotUrl("https://drive.usercontent.google.com/download?id=abc123&export=download"),
     true
   );
   assert.equal(
@@ -101,4 +106,113 @@ test("readResponseBytesWithLimit rejects responses exceeding 5 MB via Content-Le
   });
   const readBytes = await readResponseBytesWithLimit(validRes, MAX_RUOKAVUOROT_BYTES);
   assert.deepEqual(readBytes, validBytes);
+});
+
+test("resolveRuokavuorotUncached follows Google Drive multi-hop redirects and parses PDF", async () => {
+  const driveUrls = [
+    "https://drive.google.com/file/d/FILE_ID_123/view?usp=sharing",
+    "https://drive.google.com/open?id=FILE_ID_123",
+    "https://drive.google.com/uc?export=download&id=FILE_ID_123",
+  ];
+
+  const mockTable = {
+    periodTitle: "Periodi 3",
+    columns: [
+      { key: "maanantai" as const, label: "Maanantai", palkki: "1. PALKKI" },
+    ],
+    rows: [
+      {
+        shiftNumber: 1,
+        label: "1. vuoro",
+        ruokailuTime: "11.15 - 11.45",
+        oppituntiTimes: [],
+        cells: {
+          maanantai: ["ENA06"],
+          tiistai: [],
+          keskiviikko: [],
+          torstai: [],
+          perjantai: [],
+        },
+      },
+    ],
+  };
+
+  for (const url of driveUrls) {
+    const visitedUrls: string[] = [];
+    const fetchMock: typeof fetch = async (input) => {
+      const target = String(input);
+      visitedUrls.push(target);
+
+      if (visitedUrls.length === 1) {
+        return new Response(null, {
+          status: 303,
+          headers: {
+            Location:
+              "https://drive.usercontent.google.com/download?id=FILE_ID_123&export=download&authuser=0",
+          },
+        });
+      }
+      if (visitedUrls.length === 2) {
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location:
+              "https://doc-0k-4s-docs.googleusercontent.com/docs/securesc/abc/ruokavuorot.pdf",
+          },
+        });
+      }
+      return new Response(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]), {
+        status: 200,
+        headers: { "Content-Type": "application/pdf" },
+      });
+    };
+
+    const result = await resolveRuokavuorotUncached(
+      {
+        eventId: "ruoka-1",
+        title: "Ruokavuorot periodissa 3",
+        startDateKey: "2026-12-09",
+        filename: "Ruokavuorot_P3.pdf",
+        url,
+        previewUrl: "https://drive.google.com/file/d/FILE_ID_123/preview",
+        mimeType: "application/pdf",
+      },
+      {
+        fetchImpl: fetchMock,
+        parsePdfImpl: async () => mockTable,
+      }
+    );
+
+    assert.equal(visitedUrls.length, 3);
+    assert.equal(
+      visitedUrls[0],
+      "https://drive.google.com/uc?export=download&id=FILE_ID_123"
+    );
+    assert.equal(result.kind, "pdf");
+    assert.deepEqual(result.parsedTable, mockTable);
+  }
+
+  // Redirecting to an untrusted host must still be blocked
+  const evilRedirectFetch: typeof fetch = async () =>
+    new Response(null, {
+      status: 302,
+      headers: { Location: "https://evil.example.com/payload.pdf" },
+    });
+
+  const blockedResult = await resolveRuokavuorotUncached(
+    {
+      eventId: "ruoka-evil",
+      title: "Ruokavuorot",
+      startDateKey: "2026-12-09",
+      filename: "Ruokavuorot.pdf",
+      url: "https://drive.google.com/file/d/EVIL_REDIRECT_ID/view",
+      previewUrl: "https://drive.google.com/file/d/EVIL_REDIRECT_ID/preview",
+      mimeType: "application/pdf",
+    },
+    {
+      fetchImpl: evilRedirectFetch,
+      parsePdfImpl: async () => mockTable,
+    }
+  );
+  assert.equal(blockedResult.kind, "fallback");
 });
