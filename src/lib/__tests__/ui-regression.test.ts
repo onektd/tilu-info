@@ -130,3 +130,11 @@ test("StudentShell marks Kalenteri active for /, /viikko, and /kuukausi on initi
   const calendarPageTsx = readCss("components/StudentCalendarPage.tsx");
   assert.match(calendarPageTsx, /<StudentShell\s+activeTab="calendar">/);
 });
+
+test("ModalDialog implements Tab/Shift+Tab focus trapping and Escape dismissal", () => {
+  const modalTsx = readCss("components/ModalDialog.tsx");
+  assert.match(modalTsx, /event\.key === "Escape"/);
+  assert.match(modalTsx, /event\.key === "Tab"/);
+  assert.match(modalTsx, /event\.shiftKey/);
+  assert.match(modalTsx, /aria-modal="true"/);
+});

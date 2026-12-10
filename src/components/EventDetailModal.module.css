@@ -98,8 +98,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
+  min-height: var(--s-10);
   max-width: 100%;
-  padding: var(--s-1_5) var(--s-2_5);
+  padding: var(--s-2) var(--s-3);
   border-radius: var(--r1);
   corner-shape: squircle;
   background: var(--bg-canvas);
@@ -109,12 +110,19 @@
   font-weight: var(--w-medium);
   line-height: 1.4;
   text-decoration: none;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition:
+    background-color 140ms var(--ease),
+    border-color 140ms var(--ease),
+    transform 120ms var(--ease);
 }
 
 .attachmentLink:hover {
-  background: var(--bg-hover, var(--bg-canvas));
-  border-color: var(--border-strong, var(--border-subtle));
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.attachmentLink:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .attachmentIcon {

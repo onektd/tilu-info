@@ -138,6 +138,12 @@
   gap: var(--s-3);
 }
 
+@media (pointer: coarse) {
+  .searchInput {
+    min-height: var(--s-12);
+  }
+}
+
 @media (min-width: 768px) {
   .hoursGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

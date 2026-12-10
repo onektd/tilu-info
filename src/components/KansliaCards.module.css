@@ -61,13 +61,13 @@
 }
 
 .statusOpen {
-  background: var(--cat-holiday-bg);
+  background: var(--bg-surface);
   color: var(--cat-holiday-ink);
   border-color: var(--cat-holiday-border);
 }
 
 .statusClosed {
-  background: var(--red-50);
+  background: var(--bg-surface);
   color: var(--red-700);
   border-color: var(--red-200);
 }
@@ -344,8 +344,8 @@
 }
 
 .copyBtn {
-  min-height: var(--s-8);
-  padding: 0 var(--s-2);
+  min-height: var(--s-10);
+  padding: 0 var(--s-3);
   border-radius: var(--r3);
   corner-shape: squircle;
   border: 1px solid var(--border-strong);
@@ -380,6 +380,12 @@
 .copyBtnDone:hover {
   border-color: var(--cat-holiday-border);
   color: var(--cat-holiday-ink);
+}
+
+@media (pointer: coarse) {
+  .copyBtn {
+    min-height: var(--s-12);
+  }
 }
 
 @media (max-width: 768px) {

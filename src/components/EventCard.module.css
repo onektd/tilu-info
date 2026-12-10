@@ -16,12 +16,19 @@
   cursor: pointer;
   transition:
     transform 140ms var(--ease),
+    filter 150ms var(--ease),
+    box-shadow 150ms var(--ease),
     border-color 150ms var(--ease),
     background-color 150ms var(--ease);
 }
 
 .card:hover {
-  border-color: var(--border-strong);
+  filter: brightness(0.975);
+  box-shadow: var(--shadow-1);
+}
+
+.card:hover .chevron {
+  transform: translateX(var(--s-0_5));
 }
 
 .card:active:not(:disabled) {
@@ -104,6 +111,7 @@
   line-height: 1;
   color: var(--ink-secondary);
   flex-shrink: 0;
+  transition: transform 150ms var(--ease);
 }
 
 .eventTitle {

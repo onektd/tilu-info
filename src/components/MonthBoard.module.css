@@ -214,8 +214,7 @@
 }
 
 .eventPill:hover {
-  filter: brightness(0.98);
-  border-color: var(--border-strong);
+  filter: brightness(0.965);
 }
 
 .eventPill:active:not(:disabled) {

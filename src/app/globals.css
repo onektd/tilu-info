@@ -232,6 +232,15 @@ html[data-fadein="pending"]::before {
   animation: kioskFadeInFallback 0.4s ease 3.5s forwards;
 }
 
+@media (prefers-contrast: more) {
+  :root {
+    --border-subtle: var(--n-400);
+    --border-strong: var(--n-600);
+    --ink-secondary: var(--n-800);
+    --ink-muted: var(--n-700);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

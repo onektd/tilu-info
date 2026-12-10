@@ -77,6 +77,7 @@
 .navTab {
   flex: 1;
   min-width: 0;
+  min-height: var(--s-10);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -94,6 +95,7 @@
     background-color 150ms var(--ease),
     color 150ms var(--ease),
     border-color 150ms var(--ease),
+    box-shadow 150ms var(--ease),
     transform 120ms var(--ease);
 }
 
@@ -103,19 +105,21 @@
 
 .navTab:hover {
   color: var(--ink-primary);
-  background: var(--bg-surface);
+  background: rgb(255 255 255 / 0.6);
 }
 
 .navTabActive {
-  background: var(--accent-strong);
-  color: var(--n-0);
-  border-color: var(--accent-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-weight: var(--w-semibold);
+  border-color: var(--border-subtle);
+  box-shadow: var(--shadow-1);
 }
 
 .navTabActive:hover {
-  background: var(--accent-strong);
-  color: var(--n-0);
-  border-color: var(--accent-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border-color: var(--border-subtle);
 }
 
 .main {
@@ -149,6 +153,12 @@
   .navTab {
     flex: 0 0 auto;
     padding: var(--s-2) var(--s-4);
+  }
+}
+
+@media (pointer: coarse) {
+  .navTab {
+    min-height: var(--s-12);
   }
 }
 

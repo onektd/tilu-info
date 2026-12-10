@@ -23,7 +23,7 @@
   inset: 0;
   z-index: 1000;
   background: var(--bg-scrim);
-  backdrop-filter: blur(var(--s-1));
+  backdrop-filter: blur(var(--s-2));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -97,8 +97,8 @@
 }
 
 .closeBtn {
-  width: var(--s-8);
-  height: var(--s-8);
+  width: var(--s-10);
+  height: var(--s-10);
   border: 1px solid var(--border-subtle);
   background: var(--bg-subtle);
   border-radius: var(--r1);
@@ -133,6 +133,20 @@
   overflow-y: auto;
   padding-top: var(--s-3);
   border-top: 1px solid var(--border-subtle);
+}
+
+@media (pointer: coarse) {
+  .closeBtn {
+    width: var(--s-12);
+    height: var(--s-12);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .backdrop {
+    backdrop-filter: none;
+    background: rgb(24 21 21 / 0.65);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

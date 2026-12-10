@@ -177,6 +177,14 @@
   }
 }
 
+@media (pointer: coarse) {
+  .navBtn,
+  .todayBtn,
+  .subscribeBtn {
+    min-height: var(--s-12);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .grid {
     animation: weekFadeIn 180ms ease-out both;

@@ -302,12 +302,12 @@ Radius column shows the chain: outer token (`--r0`, `--p0`) → inner computed (
 | `calendar-ui` | `calendar-ui.ts` | Shared UI helpers (`CATEGORY_LABELS`, `formatOffsetBadgeLabel`, `translateRoleToEn`, `getStaffDensity`, `getEventStatuses`, `formatTimeLabel`) |
 | `Badge` | `Badge.tsx` | Unified squircle pill (`neutral`, `brand`, `brandSolid` `--red-600`, `inverse`, `ok`, `warn`, `danger`, `category`) with `line-height: 1; text-box: trim-both cap alphabetic;` + `--bilingual-en-opacity: 1`; `radiusLevel`: `xs` (`--r-xs`), `sm` (`--r-sm`), `r1`/`r2`/`r3` computed (floored at `--r-sm` 10px so badges stay visibly rounded); `pulseDot` uses `50%` circle without `corner-shape` |
 | `SiteFooter` | `SiteFooter.tsx` | Shared footer (`student` & `launcher` variants) with `KtdLogo`, `hello@ktd.one`, `tikkurilanlukio@vantaa.fi`, `/kiosk` link (`--r-xs` focusable links), and bilingual cookies/privacy/terms `ModalDialog` (`--r0: var(--r-xl)`, `--p0: var(--s-4)` → `--r1` 12 `.noticeCard`) |
-| `ModalDialog` | `ModalDialog.tsx` | Shared portal modal (`Escape`, scroll lock, focus restore); `--r0: var(--r-xl)` (pad `--s-4`) → `--r1` (12) `.closeBtn` |
+| `ModalDialog` | `ModalDialog.tsx` | Shared portal modal (`Escape`, `Tab` focus-trap, scroll lock, focus restore, `prefers-reduced-transparency` backdrop); `--r0: var(--r-xl)` (pad `--s-4`) → `--r1` (12) `.closeBtn` (`--s-10`, `--s-12` on coarse pointers) |
 | `WeekBannerStrip` | `WeekBannerStrip.tsx` | Interactive ≥3-day all-day event strip; `--r0: var(--r-md)` (pad `--s-2`) → `--r1` (`--r-xs` 6) cap-trimmed `.bannerDatePill` |
 | `EventCard` | `EventCard.tsx` | Shared interactive `<button>` card used across student & kiosk week views; reads `--r0`/`--p0` → `--r1` (14 student / 16 kiosk), `--p1: var(--s-2)` → `--r2` (`Badge` `6` / `8`); supports `descriptionMode` (`none` / `snippet` / `expandable`) |
 | `DayCard` | `DayCard.tsx` | Shared day card/column; `surface="student"` (`--r-lg` 20, pad `--s-1_5` → `--r1` 14, header `--p1: var(--s-2)` → `Badge r2` = 6) or `surface="kiosk"` (`--kiosk-panel-radius` 28, pad `--s-3` → `--r1` 16, header `--p1: var(--p0)` → `Badge r2` = 4), optional `AutoScrollList` |
 | `KansliaCards` | `KansliaCards.tsx` | Shared `KansliaStatusCard`, `KansliaScheduleCard`, `StaffContactCard`; reads `--r0: var(--r-xl)` (28), `--p0: var(--s-3)` (12) → `--r1` (16); student `.statusCard`/`.staffCard` (`--p1: var(--s-1_5)` 6 → `--r2` 10, `--p2: var(--s-1)` 4 → `--r3` 6 copy button) and `.scheduleBox` (`--p1: var(--s-3)` 12 → `Badge r2` = 4); `surface="kiosk"` scales up (`--t-2xl`/`--t-xl` staff names, `--t-lg` contact values, `--t-sm` labels, `--t-2xl` schedule hours, `--t-base` status detail, `--s-12` contact rows, `.staffCard` `--p1: var(--s-2)` 8 → `--r2` 8, `.scheduleBox` `--p1: var(--s-4)` 16 → `Badge r2` = 4); `.statusDot` uses `50%` circle without `corner-shape` |
-| `StudentShell` | `StudentShell.tsx` | Header `--r0: var(--r-xl)` (28), `--p0: var(--s-3)` (12) → `.brandLink`/`.nav` `--r1` (16), `--p1: var(--s-1)` (4) → `.navTab` `--r2` (12); uses `SiteFooter` |
+| `StudentShell` | `StudentShell.tsx` | Header `--r0: var(--r-xl)` (28), `--p0: var(--s-3)` (12) → `.brandLink`/`.nav` `--r1` (16), `--p1: var(--s-1)` (4) → `.navTab` `--r2` (12) (elevated `--bg-surface` active pill with `--shadow-1`); uses `SiteFooter` |
 | `StudentCalendarPage` | `StudentCalendarPage.tsx` | Toolbar `--r0: var(--r-xl)` (28), `--p0: var(--s-4)` (16) → buttons `--r1` (12); composes `WeekBannerStrip`, `DayCard`, `EventCard`, `EventDetailModal`, `SubscribeModal` |
 | `StaffDirectoryPage` | `StaffDirectoryPage.tsx` | Status/staff panels `--r0: var(--r-xl)` (28), `--p0: var(--s-3)` (12) → search input & `KansliaCards` `--r1` (16) → rows `--r2` (10) → copy `--r3` (6) |
 | `HomeLauncher` | `HomeLauncher.tsx` | Hero/sections `--r0: var(--r-xl)` (28), `--p0: var(--s-3)` (12) → `.navCard`/`.liveCard` (`--r1` 16, `--p1: var(--s-3)` 12 → `Badge r2` = 4) and `.todayItem`/`.liveGenerator` (`--r1` 16, `--p1: var(--s-2)` 8 → `--r2` 8); uses `SiteFooter` |
@@ -335,7 +335,7 @@ Before merging any UI change, check:
 - [ ] `font-size` uses `--t-*` only.
 - [ ] No raw hex outside `globals.css`.
 - [ ] Padding/margin/gap use `--s-*`.
-- [ ] Contrast AA on text; focus ring visible; `prefers-reduced-motion` honoured.
+- [ ] Contrast AA on text; focus ring visible; `prefers-reduced-motion`, `prefers-reduced-transparency`, and `prefers-contrast: more` honoured; touch targets ≥ 44px under `@media (pointer: coarse)`.
 - [ ] Looks right at 360px, 768px, 1920×1080 and portrait kiosk.
 
 Quick audit commands:

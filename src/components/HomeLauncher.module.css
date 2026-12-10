@@ -159,12 +159,14 @@
   overflow: hidden;
   transition:
     transform 150ms var(--ease),
+    box-shadow 150ms var(--ease),
     border-color 150ms var(--ease);
 }
 
 .navCard:hover {
   transform: translateY(-2px);
   border-color: var(--border-strong);
+  box-shadow: var(--shadow-2);
 }
 
 .navLink {
@@ -329,12 +331,14 @@
   overflow: hidden;
   transition:
     transform 150ms var(--ease),
+    box-shadow 150ms var(--ease),
     border-color 150ms var(--ease);
 }
 
 .liveCard:hover {
   transform: translateY(-2px);
   border-color: var(--accent);
+  box-shadow: var(--shadow-2);
 }
 
 .liveLink {
@@ -509,12 +513,13 @@
 }
 
 .presetBtn {
+  min-height: var(--s-8);
   border: 1px solid var(--border-subtle);
   background: var(--bg-subtle);
   color: var(--ink-secondary);
   border-radius: var(--r2);
   corner-shape: squircle;
-  padding: var(--s-1_5) var(--s-2);
+  padding: var(--s-1_5) var(--s-3);
   font-size: var(--t-xs);
   font-weight: var(--w-medium);
   line-height: 1.3;
@@ -557,6 +562,15 @@
   .liveGenerator,
   .liveGeneratorTriple {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .presetBtn,
+  .copyBtn,
+  .liveCopyBtn,
+  .generatorInputWrap {
+    min-height: var(--s-12);
   }
 }
 

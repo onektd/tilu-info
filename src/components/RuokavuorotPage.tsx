@@ -288,7 +288,7 @@ export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
                 ) : null}
               </div>
               {hasQuery ? (
-                <p className={styles.searchStatus} aria-live="polite">
+                <p className={`${styles.searchStatus} tabular-nums`} aria-live="polite">
                   {searchAnalysis.matchingCells > 0
                     ? `${searchAnalysis.matchingCells} osumaa (${searchAnalysis.matchingShifts} vuorossa)`
                     : "Ei tuloksia"}
@@ -351,7 +351,7 @@ export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
                                 {row.label}
                               </span>
                               {row.ruokailuTime ? (
-                                <span className={styles.ruokailuTime}>
+                                <span className={`${styles.ruokailuTime} tabular-nums`}>
                                   Ruokailu {row.ruokailuTime}
                                 </span>
                               ) : null}
@@ -399,7 +399,7 @@ export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
                             {match.shiftLabel}
                           </span>
                           {match.ruokailuTime ? (
-                            <span className={styles.ruokailuTime}>
+                            <span className={`${styles.ruokailuTime} tabular-nums`}>
                               Ruokailu {match.ruokailuTime}
                             </span>
                           ) : null}
@@ -484,7 +484,7 @@ export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
                                   {row.label}
                                 </span>
                                 {row.ruokailuTime ? (
-                                  <span className={styles.ruokailuTime}>
+                                  <span className={`${styles.ruokailuTime} tabular-nums`}>
                                     Ruokailu {row.ruokailuTime}
                                   </span>
                                 ) : null}

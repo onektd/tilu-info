@@ -41,13 +41,18 @@
   cursor: pointer;
   transition:
     transform 120ms var(--ease),
+    box-shadow 150ms var(--ease),
     border-color 150ms var(--ease),
     filter 150ms var(--ease);
 }
 
 .weekBannerBtn:hover {
-  filter: brightness(0.985);
-  border-color: var(--border-strong);
+  filter: brightness(0.975);
+  box-shadow: var(--shadow-2);
+}
+
+.weekBannerBtn:hover .chevron {
+  transform: translateX(var(--s-0_5));
 }
 
 .weekBannerBtn:active:not(:disabled) {
@@ -131,6 +136,7 @@
   font-weight: var(--w-medium);
   color: var(--ink-secondary);
   line-height: 1;
+  transition: transform 150ms var(--ease);
 }
 
 @media (min-width: 768px) {

@@ -53,6 +53,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--s-1);
+  min-height: var(--s-10);
   padding: var(--s-1_5) var(--s-3);
   border-radius: var(--r1);
   corner-shape: squircle;
@@ -65,12 +66,17 @@
   white-space: nowrap;
   transition:
     background-color 150ms var(--ease),
-    border-color 150ms var(--ease);
+    border-color 150ms var(--ease),
+    transform 120ms var(--ease);
 }
 
 .openLink:hover {
   background: var(--bg-canvas);
-  border-color: var(--border-strong, var(--border-subtle));
+  border-color: var(--border-strong);
+}
+
+.openLink:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .tableContainer {
@@ -98,8 +104,8 @@
 .searchIcon {
   position: absolute;
   left: var(--s-3);
-  width: 16px;
-  height: 16px;
+  width: var(--s-4);
+  height: var(--s-4);
   color: var(--ink-secondary);
   pointer-events: none;
 }
@@ -140,8 +146,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: var(--s-8);
+  height: var(--s-8);
   padding: 0;
   border-radius: var(--r2);
   corner-shape: squircle;
@@ -188,10 +194,12 @@
 }
 
 .dayTabs {
+  --p1: var(--s-1);
+  --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--s-1_5);
-  padding: var(--s-1);
+  padding: var(--p1);
   border-radius: var(--r1);
   corner-shape: squircle;
   background: var(--bg-subtle);
@@ -203,21 +211,31 @@
   padding: var(--s-1_5) var(--s-2);
   border-radius: var(--r2);
   corner-shape: squircle;
-  border: 0;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--ink-secondary);
   font-family: var(--font);
   font-size: var(--t-sm);
-  font-weight: var(--w-semibold);
+  font-weight: var(--w-medium);
   cursor: pointer;
   transition:
     background-color 150ms var(--ease),
-    color 150ms var(--ease);
+    color 150ms var(--ease),
+    border-color 150ms var(--ease),
+    box-shadow 150ms var(--ease),
+    transform 120ms var(--ease);
+}
+
+.dayTab:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .dayTabActive {
-  background: var(--red-600);
-  color: var(--n-0);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-weight: var(--w-semibold);
+  border-color: var(--border-subtle);
+  box-shadow: var(--shadow-1);
 }
 
 .mobileDayBanner {
@@ -458,7 +476,7 @@
 }
 
 .emptyCell {
-  color: var(--ink-muted, var(--ink-secondary));
+  color: var(--ink-secondary);
   font-size: var(--t-xs);
 }
 
@@ -511,4 +529,17 @@
   margin: 0;
   font-size: var(--t-base);
   color: var(--ink-secondary);
+}
+
+@media (pointer: coarse) {
+  .openLink,
+  .searchInput,
+  .dayTab {
+    min-height: var(--s-12);
+  }
+
+  .clearButton {
+    width: var(--s-10);
+    height: var(--s-10);
+  }
 }

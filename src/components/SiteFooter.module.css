@@ -101,9 +101,12 @@
 
 .noticeBtn {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--s-8);
   background: transparent;
   border: none;
-  padding: var(--s-0_5) var(--s-1);
+  padding: var(--s-1) var(--s-2);
   margin: 0;
   font-family: var(--font);
   font-size: var(--t-xs);
@@ -114,25 +117,35 @@
   cursor: pointer;
   border-radius: var(--r-xs);
   corner-shape: squircle;
-  transition: color 150ms var(--ease);
+  transition:
+    color 150ms var(--ease),
+    background-color 150ms var(--ease);
 }
 
 .noticeBtn:hover {
   color: var(--accent-strong);
+  background: var(--bg-subtle);
 }
 
 .kioskLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--s-8);
+  padding: var(--s-1) var(--s-2);
   font-size: var(--t-xs);
   font-weight: var(--w-medium);
   color: var(--ink-secondary);
   text-decoration: none;
   border-radius: var(--r-xs);
   corner-shape: squircle;
-  transition: color 150ms var(--ease);
+  transition:
+    color 150ms var(--ease),
+    background-color 150ms var(--ease);
 }
 
 .kioskLink:hover {
   color: var(--ink-primary);
+  background: var(--bg-subtle);
 }
 
 .noticeSections {
