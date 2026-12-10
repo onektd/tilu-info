@@ -34,6 +34,7 @@ export function WeekBoard({ payload }: WeekBoardProps) {
   const [selectedEvent, setSelectedEvent] = useState<{
     event: CalendarEvent;
     dateKey: string;
+    anchorEl: HTMLElement | null;
   } | null>(null);
 
   const mondayKey = getWeekStartDateKey(nowParts.dateKey, offset);
@@ -102,8 +103,8 @@ export function WeekBoard({ payload }: WeekBoardProps) {
           mondayKey={mondayKey}
           weekEndKey={weekEndKey}
           bilingual
-          onSelectEvent={(event, dateKey) =>
-            setSelectedEvent({ event, dateKey })
+          onSelectEvent={(event, dateKey, anchorEl) =>
+            setSelectedEvent({ event, dateKey, anchorEl })
           }
         />
 
@@ -133,8 +134,8 @@ export function WeekBoard({ payload }: WeekBoardProps) {
                   dateKey={day.dateKey}
                   bilingual
                   descriptionMode="snippet"
-                  onSelect={(event, dateKey) =>
-                    setSelectedEvent({ event, dateKey })
+                  onSelect={(event, dateKey, anchorEl) =>
+                    setSelectedEvent({ event, dateKey, anchorEl })
                   }
                 />
               ))}
@@ -146,6 +147,7 @@ export function WeekBoard({ payload }: WeekBoardProps) {
       <EventDetailModal
         event={selectedEvent?.event ?? null}
         dateKey={selectedEvent?.dateKey ?? null}
+        anchorEl={selectedEvent?.anchorEl ?? null}
         bilingual
         onClose={() => setSelectedEvent(null)}
       />

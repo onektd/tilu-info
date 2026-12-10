@@ -9,7 +9,7 @@ export interface WeekBannerStripProps {
   weekEndKey: string;
   bilingual?: boolean;
   animated?: boolean;
-  onSelectEvent: (event: CalendarEvent, dateKey: string) => void;
+  onSelectEvent: (event: CalendarEvent, dateKey: string, anchorEl: HTMLElement) => void;
 }
 
 export function WeekBannerStrip({
@@ -47,7 +47,8 @@ export function WeekBannerStrip({
             type="button"
             className={styles.weekBannerBtn}
             data-category={event.category}
-            onClick={() => onSelectEvent(event, event.startDateKey)}
+            data-event-popover-trigger="true"
+            onClick={(e) => onSelectEvent(event, event.startDateKey, e.currentTarget)}
           >
             <span className={`${styles.bannerDatePill} tabular-nums`}>
               {coversFullWeek ? (

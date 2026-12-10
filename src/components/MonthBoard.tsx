@@ -45,6 +45,7 @@ export function MonthBoard({ payload }: MonthBoardProps) {
   const [selectedEvent, setSelectedEvent] = useState<{
     event: CalendarEvent;
     dateKey: string;
+    anchorEl: HTMLElement | null;
   } | null>(null);
 
   const target = getTargetYearMonth(nowParts.dateKey, offset);
@@ -187,8 +188,13 @@ export function MonthBoard({ payload }: MonthBoardProps) {
                           type="button"
                           className={styles.eventPill}
                           data-category={ev.category}
-                          onClick={() =>
-                            setSelectedEvent({ event: ev, dateKey: day.dateKey })
+                          data-event-popover-trigger="true"
+                          onClick={(e) =>
+                            setSelectedEvent({
+                              event: ev,
+                              dateKey: day.dateKey,
+                              anchorEl: e.currentTarget,
+                            })
                           }
                         >
                           {!ev.allDay && ev.startTimeLabel ? (
@@ -222,6 +228,7 @@ export function MonthBoard({ payload }: MonthBoardProps) {
       <EventDetailModal
         event={selectedEvent?.event ?? null}
         dateKey={selectedEvent?.dateKey ?? null}
+        anchorEl={selectedEvent?.anchorEl ?? null}
         bilingual
         onClose={() => setSelectedEvent(null)}
       />

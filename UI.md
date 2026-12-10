@@ -289,6 +289,7 @@ Easing token `--ease: cubic-bezier(0.22, 1, 0.36, 1)`.
 - Button press: `:active:not(:disabled) { transform: scale(0.97); }`
 - Accordion: chevron rotation `200ms var(--ease)`, grid `0fr → 1fr` `220ms var(--ease)`
 - Modal: `backdropFade 180ms` + `modalPop 220ms var(--ease)`
+- Event popover: `140ms var(--ease)` directional entrance (`popoverInRight` / `popoverInLeft` / `popoverInDown` / `popoverInUp`) and `140ms var(--ease)` `left`/`top` re-anchoring
 - Footer brand (`KtdLogo`): `ktdFadeIn 600ms ease-out both`
 - Respect `prefers-reduced-motion: reduce` (disable transforms and slides, keep opacity).
 
@@ -316,7 +317,7 @@ Radius column shows the chain: outer token (`--r0`, `--p0`) → inner computed (
 | `KansliaBoard` | `KansliaBoard.tsx` | Omits `periodLabel` from `DisplayHeader`; panels `--r0: var(--kiosk-panel-radius)` (28), `--p0: var(--s-3)` (12) → `KansliaCards` (`surface="kiosk"`, `--r1` 16 → `--r2` 8 / `Badge r2` = 4); limits `.secretaryList` to 1–2 roomy columns (never 3 dense columns) inside `AutoScrollList` |
 | `DisplayHeader`, `HomeQrBadge` | `DisplayHeader.tsx`, `HomeQrBadge.tsx` | Header `--r0: var(--r-xl)` (28), `--p0: var(--s-2)` (8) → `--r1` (20), `min-height: clamp(82px, 9.4dvh, 106px)` (portrait `clamp(88px, 5.8dvh, 108px)`); `.brandBadge`/`.qrCard` `--r1` (20), TV-scannable `HomeQrBadge` (`clamp(72px, 8.2dvh, 90px)` landscape, `clamp(76px, 5.0dvh, 92px)` portrait) with thinner `--p1: var(--s-1)` (4) → `.qrInner` (`--r2` 16 squircle white frame wrapping `<svg>` with `QR_QUIET_ZONE = 2` modules); `.timeCluster` places the single-line bilingual date (`.todayText` in `.clockMeta`) to the left of the cap-trimmed `--t-3xl` / `--w-semibold` (`600`) clock on one horizontal row, vertically centered beside `HomeQrBadge` and the KTD brand (stacking right-aligned in portrait) |
 | `KioskFrame` | `KioskFrame.tsx` | Applies `.kiosk` fluid-type scope, `--kiosk-safe-border` (`?border=`), `--kiosk-pad-*`, `--kiosk-gap`, `DisplayHeader` |
-| `EventDetailModal` | `EventDetailModal.tsx` | Uses `ModalDialog` (`--r0: var(--r-xl)`, `--p0: var(--s-4)`) → `.infoBlock` (`--r1` 12, `--p1: var(--s-2)` 8 → `Badge r2` = 4), `.categoryDot` `--r-min` (4) |
+| `EventDetailModal` | `EventDetailModal.tsx` | Anchored calendar popover (`--r0: var(--r-xl)`, `--p0: var(--s-4)` → `--r1` 12 `.closeBtn`/`.infoBlock`/`.attachmentLink`, `--p1: var(--s-2)` 8 → `Badge r2` = 4, `.categoryDot` `--r-min` 4); flips right/left/vertical on desktop, bottom sheet `<640px` |
 | `SubscribeModal` | `SubscribeModal.tsx` | Uses `ModalDialog` (`--r0: var(--r-xl)`, `--p0: var(--s-4)`) → `.optionBtn` `--r1` (12), `--p1: var(--s-1_5)` (6) → `.optionIcon` `--r2` (6) |
 | `StudentSkeleton` | `StudentSkeleton.tsx` | Route loading skeleton (`calendar`, `ruokavuorot`, `staff`) inside `StudentShell`; `.panel` `--r0: var(--r-xl)` (28), `--p0: var(--s-4)` (16) → `--r1` (12) and `.dayCard` `--r0: var(--r-lg)` (20), `--p0: var(--s-2)` (8) → `--r1` (12); respects `prefers-reduced-motion` |
 | `TiluLogo`, `KtdLogo` | `TiluLogo.tsx`, `KtdLogo.tsx` | Brand wordmarks; no radius |

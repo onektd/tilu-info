@@ -40,6 +40,7 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
   const [selectedEvent, setSelectedEvent] = useState<{
     event: CalendarEvent;
     dateKey: string;
+    anchorEl: HTMLElement | null;
   } | null>(null);
   const [isSubscribeOpen, setIsSubscribeOpen] = useState(false);
   const [cachedFallback, setCachedFallback] = useState<CalendarPayload | null>(null);
@@ -183,7 +184,9 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
         mondayKey={mondayKey}
         weekEndKey={weekEndKey}
         animated
-        onSelectEvent={(event, dateKey) => setSelectedEvent({ event, dateKey })}
+        onSelectEvent={(event, dateKey, anchorEl) =>
+          setSelectedEvent({ event, dateKey, anchorEl })
+        }
       />
 
       <section
@@ -210,7 +213,9 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
                 dateKey={day.dateKey}
                 descriptionMode="none"
                 showChevron
-                onSelect={(ev, dk) => setSelectedEvent({ event: ev, dateKey: dk })}
+                onSelect={(ev, dk, anchorEl) =>
+                  setSelectedEvent({ event: ev, dateKey: dk, anchorEl })
+                }
               />
             ))}
           </DayCard>
@@ -220,6 +225,7 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
       <EventDetailModal
         event={selectedEvent?.event ?? null}
         dateKey={selectedEvent?.dateKey ?? null}
+        anchorEl={selectedEvent?.anchorEl ?? null}
         categoryLabels={CATEGORY_LABELS_FI}
         onClose={() => setSelectedEvent(null)}
       />

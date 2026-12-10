@@ -12,7 +12,7 @@ import styles from "./EventCard.module.css";
 export interface EventCardProps {
   event: CalendarEvent;
   dateKey: string;
-  onSelect: (event: CalendarEvent, dateKey: string) => void;
+  onSelect: (event: CalendarEvent, dateKey: string, anchorEl: HTMLElement) => void;
   bilingual?: boolean;
   showChevron?: boolean;
   descriptionMode?: "none" | "snippet" | "expandable";
@@ -55,7 +55,8 @@ export function EventCard({
         .filter(Boolean)
         .join(" ")}
       data-category={event.category}
-      onClick={() => onSelect(event, dateKey)}
+      data-event-popover-trigger="true"
+      onClick={(e) => onSelect(event, dateKey, e.currentTarget)}
     >
       <span className={styles.topRow}>
         {time.isAllDay ? (

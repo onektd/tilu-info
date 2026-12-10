@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from "react";
+import { createPortal } from "react-dom";
 import type { CalendarEvent, EventCategory } from "@/lib/calendar-types";
 import {
   formatFinnishShortDate,
@@ -11,12 +18,18 @@ import {
 import { Badge } from "./Badge";
 import { BilingualText } from "./BilingualText";
 import { CATEGORY_LABELS, CATEGORY_LABELS_FI } from "./calendar-ui";
-import { ModalDialog } from "./ModalDialog";
 import styles from "./EventDetailModal.module.css";
+
+type PopoverPlacement = "right" | "left" | "bottom" | "top" | "center" | "mobile";
+
+const MOBILE_BREAKPOINT = 640;
+const POPOVER_GAP = 10;
+const VIEWPORT_MARGIN = 12;
 
 interface EventDetailModalProps {
   event: CalendarEvent | null;
   dateKey: string | null;
+  anchorEl?: HTMLElement | null;
   categoryLabels?: Record<EventCategory, string>;
   bilingual?: boolean;
   onClose: () => void;
@@ -25,23 +38,186 @@ interface EventDetailModalProps {
 export function EventDetailModal({
   event,
   dateKey,
+  anchorEl = null,
   categoryLabels = CATEGORY_LABELS_FI,
   bilingual = false,
   onClose,
 }: EventDetailModalProps) {
   const isOpen = Boolean(event && dateKey);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const pointerDownInsideRef = useRef(false);
+  const wasOpenRef = useRef(false);
+  const lastAnchorRef = useRef<HTMLElement | null>(null);
 
-  if (!event || !dateKey) {
-    return (
-      <ModalDialog
-        isOpen={false}
-        onClose={onClose}
-        title=""
-        titleId="event-detail-title"
-      >
-        {null}
-      </ModalDialog>
-    );
+  const restoreAnchorFocus = useCallback(() => {
+    const target = lastAnchorRef.current;
+    if (target && target.isConnected) {
+      target.focus({ preventScroll: true });
+    }
+  }, []);
+
+  const handleCloseWithFocusRestore = useCallback(() => {
+    onClose();
+    requestAnimationFrame(restoreAnchorFocus);
+  }, [onClose, restoreAnchorFocus]);
+
+  const updatePosition = useCallback(() => {
+    const el = popoverRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    if (vw < MOBILE_BREAKPOINT) {
+      el.style.left = "";
+      el.style.top = "";
+      el.dataset.placement = "mobile";
+      return;
+    }
+
+    const pw = el.offsetWidth;
+    const ph = el.offsetHeight;
+
+    if (!anchorEl || !anchorEl.isConnected) {
+      const left = Math.max(VIEWPORT_MARGIN, Math.round((vw - pw) / 2));
+      const top = Math.max(VIEWPORT_MARGIN, Math.round((vh - ph) / 2));
+      el.style.left = `${left}px`;
+      el.style.top = `${top}px`;
+      el.dataset.placement = "center";
+      return;
+    }
+
+    const rect = anchorEl.getBoundingClientRect();
+    let nextLeft: number;
+    let nextTop: number;
+    let nextPlacement: PopoverPlacement;
+
+    const fitsRight = rect.right + POPOVER_GAP + pw <= vw - VIEWPORT_MARGIN;
+    const fitsLeft = rect.left - POPOVER_GAP - pw >= VIEWPORT_MARGIN;
+
+    if (fitsRight) {
+      nextLeft = rect.right + POPOVER_GAP;
+      nextTop = Math.max(
+        VIEWPORT_MARGIN,
+        Math.min(rect.top, vh - VIEWPORT_MARGIN - ph)
+      );
+      nextPlacement = "right";
+    } else if (fitsLeft) {
+      nextLeft = rect.left - POPOVER_GAP - pw;
+      nextTop = Math.max(
+        VIEWPORT_MARGIN,
+        Math.min(rect.top, vh - VIEWPORT_MARGIN - ph)
+      );
+      nextPlacement = "left";
+    } else {
+      nextLeft = Math.max(
+        VIEWPORT_MARGIN,
+        Math.min(rect.left, vw - VIEWPORT_MARGIN - pw)
+      );
+      if (rect.bottom + POPOVER_GAP + ph <= vh - VIEWPORT_MARGIN) {
+        nextTop = rect.bottom + POPOVER_GAP;
+        nextPlacement = "bottom";
+      } else if (rect.top - POPOVER_GAP - ph >= VIEWPORT_MARGIN) {
+        nextTop = rect.top - POPOVER_GAP - ph;
+        nextPlacement = "top";
+      } else {
+        nextTop = Math.max(VIEWPORT_MARGIN, Math.round((vh - ph) / 2));
+        nextPlacement = "center";
+      }
+    }
+
+    el.style.left = `${Math.round(nextLeft)}px`;
+    el.style.top = `${Math.round(nextTop)}px`;
+    el.dataset.placement = nextPlacement;
+  }, [anchorEl]);
+
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
+    }
+
+    if (anchorEl) {
+      lastAnchorRef.current = anchorEl;
+    }
+
+    updatePosition();
+
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      const rafId = requestAnimationFrame(() => {
+        if (popoverRef.current) {
+          popoverRef.current.dataset.moveAnimated = "true";
+        }
+      });
+      return () => cancelAnimationFrame(rafId);
+    }
+  }, [isOpen, event, dateKey, anchorEl, updatePosition]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let rafId = 0;
+    const scheduleReposition = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updatePosition);
+    };
+
+    window.addEventListener("resize", scheduleReposition);
+    window.addEventListener("scroll", scheduleReposition, true);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", scheduleReposition);
+      window.removeEventListener("scroll", scheduleReposition, true);
+    };
+  }, [isOpen, updatePosition]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        handleCloseWithFocusRestore();
+      }
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      pointerDownInsideRef.current = Boolean(
+        target && popoverRef.current?.contains(target)
+      );
+    };
+
+    const handleDocumentClick = (e: MouseEvent) => {
+      if (pointerDownInsideRef.current) {
+        pointerDownInsideRef.current = false;
+        return;
+      }
+
+      const target = e.target as Element | null;
+      if (!target) return;
+      if (popoverRef.current?.contains(target)) return;
+      if (target.closest('[data-event-popover-trigger="true"]')) return;
+
+      onClose();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("click", handleDocumentClick);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("click", handleDocumentClick);
+    };
+  }, [isOpen, onClose, handleCloseWithFocusRestore]);
+
+  if (!event || !dateKey || typeof document === "undefined") {
+    return null;
   }
 
   const timeInfo = getEventDayTimeInfo(event, dateKey);
@@ -58,136 +234,160 @@ export function EventDetailModal({
   const attachments = event.attachments ?? [];
   const hasDetails = Boolean(fullDesc) || attachments.length > 0;
 
-  const subtitleNode = (
-    <span className="tabular-nums">
-      {bilingual ? (
-        <>
-          <BilingualText
-            fi={`${getWeekdayFullName(weekdayIdx)} ${shortDate}`}
-            en={`${getEnglishWeekdayFullName(weekdayIdx)} ${shortDate}`}
-          />
-          {" · "}
-          {timeText ? (
-            timeText
-          ) : (
-            <BilingualText fi="Koko päivä" en="All day" />
-          )}
-        </>
-      ) : (
-        `${getWeekdayFullName(weekdayIdx)} ${shortDate} · ${timeText}`
-      )}
-    </span>
-  );
-
-  return (
-    <ModalDialog
-      isOpen={isOpen}
-      onClose={onClose}
-      title={<span lang="fi">{event.title}</span>}
-      titleId="event-detail-title"
-      subtitle={subtitleNode}
-      headerLeading={
-        <span
-          className={styles.categoryDot}
-          data-category={event.category}
-          aria-hidden="true"
-        />
-      }
-      maxWidth="md"
-      closeLabel={bilingual ? "Sulje / Close" : "Sulje"}
+  return createPortal(
+    <div
+      ref={popoverRef}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="event-detail-title"
+      className={styles.popover}
     >
-      <div className={styles.infoBlock}>
-        <div className={styles.badges}>
-          <Badge
-            variant="category"
-            category={event.category}
-            size="xs"
-            radiusLevel="r2"
-          >
-            {bilingual ? (
-              <BilingualText
-                fi={CATEGORY_LABELS[event.category].fi}
-                en={CATEGORY_LABELS[event.category].en}
-              />
-            ) : (
-              categoryLabels[event.category]
-            )}
-          </Badge>
-
-          {timeInfo.isAllDayForDay ? (
-            <Badge variant="neutral" size="xs" radiusLevel="r2">
+      <div className={styles.header}>
+        <div className={styles.titleGroup}>
+          <span
+            className={styles.categoryDot}
+            data-category={event.category}
+            aria-hidden="true"
+          />
+          <div className={styles.titleStack}>
+            <h2 id="event-detail-title" className={styles.title} lang="fi">
+              {event.title}
+            </h2>
+            <p className={`${styles.subtitle} tabular-nums`}>
               {bilingual ? (
-                <BilingualText fi="Koko päivä" en="All day" />
+                <>
+                  <BilingualText
+                    fi={`${getWeekdayFullName(weekdayIdx)} ${shortDate}`}
+                    en={`${getEnglishWeekdayFullName(weekdayIdx)} ${shortDate}`}
+                  />
+                  {" · "}
+                  {timeText ? (
+                    timeText
+                  ) : (
+                    <BilingualText fi="Koko päivä" en="All day" />
+                  )}
+                </>
               ) : (
-                "Koko päivä"
+                `${getWeekdayFullName(weekdayIdx)} ${shortDate} · ${timeText}`
               )}
-            </Badge>
-          ) : null}
+            </p>
+          </div>
         </div>
 
-        {event.location ? (
-          <div className={styles.locationRow}>
-            <span className={styles.locationLabel}>
-              {bilingual ? (
-                <BilingualText fi="Sijainti:" en="Location:" />
-              ) : (
-                "Sijainti:"
-              )}
-            </span>{" "}
-            <span lang="fi">{event.location}</span>
-          </div>
-        ) : null}
+        <button
+          ref={closeBtnRef}
+          type="button"
+          className={styles.closeBtn}
+          onClick={handleCloseWithFocusRestore}
+          aria-label={bilingual ? "Sulje / Close" : "Sulje"}
+        >
+          ✕
+        </button>
       </div>
 
-      {hasDetails ? (
-        <div className={styles.detailsSection}>
-          {fullDesc ? (
-            <p className={styles.description} lang="fi">
-              {fullDesc}
-            </p>
-          ) : null}
+      <div className={styles.body}>
+        <div className={styles.infoBlock}>
+          <div className={styles.badges}>
+            <Badge
+              variant="category"
+              category={event.category}
+              size="xs"
+              radiusLevel="r2"
+            >
+              {bilingual ? (
+                <BilingualText
+                  fi={CATEGORY_LABELS[event.category].fi}
+                  en={CATEGORY_LABELS[event.category].en}
+                />
+              ) : (
+                categoryLabels[event.category]
+              )}
+            </Badge>
 
-          {attachments.length > 0 ? (
-            <ul className={styles.attachmentList} aria-label={bilingual ? "Liitteet / Attachments" : "Liitteet"}>
-              {attachments.map((att, idx) => (
-                <li key={`${att.url}-${idx}`}>
-                  <a
-                    href={att.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.attachmentLink}
-                  >
-                    <svg
-                      className={styles.attachmentIcon}
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M11.5 2.5H5.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5V7l-4.5-4.5Z" />
-                      <path d="M11.5 2.5V7H16" />
-                    </svg>
-                    <span className={styles.attachmentName} lang="fi">
-                      {att.filename}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            {timeInfo.isAllDayForDay ? (
+              <Badge variant="neutral" size="xs" radiusLevel="r2">
+                {bilingual ? (
+                  <BilingualText fi="Koko päivä" en="All day" />
+                ) : (
+                  "Koko päivä"
+                )}
+              </Badge>
+            ) : null}
+          </div>
+
+          {event.location ? (
+            <div className={styles.locationRow}>
+              <span className={styles.locationLabel}>
+                {bilingual ? (
+                  <BilingualText fi="Sijainti:" en="Location:" />
+                ) : (
+                  "Sijainti:"
+                )}
+              </span>{" "}
+              <span lang="fi">{event.location}</span>
+            </div>
           ) : null}
         </div>
-      ) : (
-        <p className={styles.emptyDesc}>
-          {bilingual ? (
-            <BilingualText fi="Ei lisätietoja." en="No additional details." />
-          ) : (
-            "Ei lisätietoja."
-          )}
-        </p>
-      )}
-    </ModalDialog>
+
+        {hasDetails ? (
+          <div className={styles.detailsSection}>
+            {fullDesc ? (
+              <p className={styles.description} lang="fi">
+                {fullDesc}
+              </p>
+            ) : null}
+
+            {attachments.length > 0 ? (
+              <ul
+                className={styles.attachmentList}
+                aria-label={
+                  bilingual ? "Liitteet / Attachments" : "Liitteet"
+                }
+              >
+                {attachments.map((att, idx) => (
+                  <li key={`${att.url}-${idx}`}>
+                    <a
+                      href={att.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.attachmentLink}
+                    >
+                      <svg
+                        className={styles.attachmentIcon}
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M11.5 2.5H5.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5V7l-4.5-4.5Z" />
+                        <path d="M11.5 2.5V7H16" />
+                      </svg>
+                      <span className={styles.attachmentName} lang="fi">
+                        {att.filename}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : (
+          <p className={styles.emptyDesc}>
+            {bilingual ? (
+              <BilingualText
+                fi="Ei lisätietoja."
+                en="No additional details."
+              />
+            ) : (
+              "Ei lisätietoja."
+            )}
+          </p>
+        )}
+      </div>
+    </div>,
+    document.body
   );
 }

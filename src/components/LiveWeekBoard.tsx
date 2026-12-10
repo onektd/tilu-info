@@ -412,6 +412,7 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
   const [selectedEvent, setSelectedEvent] = useState<{
     event: CalendarEvent;
     dateKey: string;
+    anchorEl: HTMLElement | null;
   } | null>(null);
   const isPaused = selectedEvent !== null;
 
@@ -515,8 +516,8 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
           mondayKey={weekModel.mondayKey}
           weekEndKey={weekModel.weekEndKey}
           bilingual
-          onSelectEvent={(event, dateKey) =>
-            setSelectedEvent({ event, dateKey })
+          onSelectEvent={(event, dateKey, anchorEl) =>
+            setSelectedEvent({ event, dateKey, anchorEl })
           }
         />
 
@@ -579,8 +580,8 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
                     descriptionMode="expandable"
                     expanded={showDetails}
                     liveStatus={statusMap.get(ev.id) ?? null}
-                    onSelect={(event, dateKey) =>
-                      setSelectedEvent({ event, dateKey })
+                    onSelect={(event, dateKey, anchorEl) =>
+                      setSelectedEvent({ event, dateKey, anchorEl })
                     }
                   />
                 ))}
@@ -628,6 +629,7 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
       <EventDetailModal
         event={selectedEvent?.event ?? null}
         dateKey={selectedEvent?.dateKey ?? null}
+        anchorEl={selectedEvent?.anchorEl ?? null}
         bilingual
         onClose={() => setSelectedEvent(null)}
       />
