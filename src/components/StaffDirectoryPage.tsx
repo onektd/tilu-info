@@ -151,8 +151,9 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
             isActive={openStatus.isExamWeek}
           />
         </div>
-
-        {effectiveKanslia.visitingAddress.length > 0 || effectiveKanslia.generalEmail ? (
+        
+        {/*
+        effectiveKanslia.visitingAddress.length > 0 || effectiveKanslia.generalEmail ? (
           <div className={styles.metaRow}>
             {effectiveKanslia.visitingAddress.length > 0 ? (
               <div className={styles.metaItem} lang="fi">
@@ -169,7 +170,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
               </div>
             ) : null}
           </div>
-        ) : null}
+        ) : null */}
       </section>
 
       <section className={styles.staffSection} aria-label="Henkilökunta ja yhteystiedot">
@@ -181,7 +182,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
             </Badge>
           </div>
 
-          <div className={styles.searchWrap}>
+          {/* <div className={styles.searchWrap}>
             <input
               type="search"
               value={searchQuery}
@@ -190,7 +191,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
               aria-label="Hae henkilökuntaa"
               className={styles.searchInput}
             />
-          </div>
+          </div> */}
         </div>
 
         {filteredSecretaries.length === 0 ? (
@@ -206,7 +207,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
                 key={`${person.name}-${person.role}-${person.email ?? ""}`}
                 person={person}
                 density={staffDensity}
-                showCopyEmail
+                // showCopyEmail
                 copiedEmail={copiedEmail}
                 onCopyEmail={handleCopyEmail}
               />

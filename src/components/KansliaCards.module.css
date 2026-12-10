@@ -165,15 +165,15 @@
 
 .staffCard {
   --r1: max(calc(var(--r0, var(--r-xl)) - var(--p0, var(--s-3))), var(--r-min));
-  --p1: var(--s-1_5);
+  --p1: var(--s-3);
   --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));
-  --p2: var(--s-1);
+  --p2: var(--s-1_5);
   --r3: max(calc(var(--r2) - var(--p2)), var(--r-min));
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   min-width: 0;
-  gap: var(--s-2);
+  gap: var(--s-3);
   padding: var(--p1);
   border-radius: var(--r1);
   corner-shape: squircle;
@@ -194,7 +194,7 @@
   min-width: 0;
   width: 100%;
   gap: var(--s-1_5);
-  padding: var(--s-1_5) var(--s-1_5) 0;
+  padding: var(--s-1) var(--s-1) 0;
 }
 
 .surface_kiosk .staffHeaderBlock {
@@ -258,8 +258,9 @@
   align-items: center;
   justify-content: space-between;
   min-width: 0;
+  min-height: calc(var(--s-10) + var(--s-1));
   gap: var(--s-2);
-  padding: var(--p2) var(--s-2);
+  padding: var(--p2) var(--s-3);
   border-radius: max(var(--r2), var(--r-sm));
   corner-shape: squircle;
   background: var(--bg-surface);
@@ -344,7 +345,7 @@
 }
 
 .copyBtn {
-  min-height: var(--s-10);
+  height: var(--s-8);
   padding: 0 var(--s-3);
   border-radius: var(--r3);
   corner-shape: squircle;
@@ -380,12 +381,6 @@
 .copyBtnDone:hover {
   border-color: var(--cat-holiday-border);
   color: var(--cat-holiday-ink);
-}
-
-@media (pointer: coarse) {
-  .copyBtn {
-    min-height: var(--s-12);
-  }
 }
 
 @media (max-width: 768px) {
