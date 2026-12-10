@@ -21,12 +21,42 @@ function LegalNoticeModal({
     <ModalDialog
       isOpen={isOpen}
       onClose={onClose}
-      title="Tietosuoja, evästeet ja ehdot"
-      subtitle="Privacy, Cookies & Terms"
+      title="Evästeet, tietosuoja &amp; ehdot"
+      subtitle="Cookies, Privacy & Terms"
       titleId="site-legal-notice-title"
       maxWidth="md"
     >
       <div className={styles.noticeSections}>
+        <section className={styles.noticeCard}>
+          <h3 className={styles.noticeHeading}>
+            Tietolähteet ja sisällön oikeellisuus (Ehdot)
+            <span className={styles.noticeHeadingEn} lang="en">
+              Data Sources &amp; Terms
+            </span>
+          </h3>
+          <p className={styles.noticeText}>
+            Tilu Info kokoaa Tikkurilan lukion tapahtumat, periodit,
+            ruokavuorot ja kanslian sekä henkilökunnan tiedot automaattisesti
+            julkisista lähteistä (koulun julkinen Google-kalenterisyöte,
+            Google Drive -liitteet ja{" "}
+            <code>tikkurilanlukio.vantaa.fi</code>-yhteystietosivu). Tiedot
+            tarjotaan sellaisenaan ilman takuuta niiden virheettömyydestä tai
+            ajantasaisuudesta: välimuistit, jäsentely tai lähdetietojen
+            muutokset voivat aiheuttaa viiveitä tai virheitä. Tarkista
+            kriittiset ja viralliset tiedot aina suoraan virallisista
+            kanavista, kuten Wilmasta.
+          </p>
+          <p className={styles.noticeTextEn} lang="en">
+            Tilu Info gathers Tikkurilan lukio&apos;s events, periods, lunch
+            shifts, and office/staff details from public sources (the
+            school&apos;s public Google Calendar feed, Google Drive
+            attachments, and <code>tikkurilanlukio.vantaa.fi</code>).
+            Information is provided as-is without warranty and may contain
+            errors or caching delays — always verify official details in
+            Wilma.
+          </p>
+        </section>
+
         <section className={styles.noticeCard}>
           <h3 className={styles.noticeHeading}>
             Evästeet ja paikallinen tallennus
@@ -35,59 +65,54 @@ function LegalNoticeModal({
             </span>
           </h3>
           <p className={styles.noticeText}>
-            Sivusto ei käytä seuranta-, analytiikka- tai mainosevästeitä.
-            Selaimesi paikallista tallennustilaa (<code>localStorage</code>)
-            käytetään ainoastaan lukujärjestyksen, ruokavuorojen ja
-            yhteystietojen tallentamiseen laitteellesi latausnopeuden
-            parantamiseksi.
+            Sivusto ei aseta seuranta-, analytiikka- tai mainosevästeitä eikä
+            käytä <code>sessionStorage</code>-tallennusta. Selaimesi
+            paikallista tallennustilaa (<code>localStorage</code>) käytetään
+            ainoastaan toiminnalliseen välimuistiin (kalenteri-, kanslia- ja
+            ruokavuorotiedot enintään 7 vuorokaudeksi), jotta sivut latautuvat
+            nopeammin eikä samoja tietoja tarvitse hakea jokaisella
+            latauksella uudelleen.
           </p>
           <p className={styles.noticeTextEn} lang="en">
-            This site uses no tracking, analytics, or advertising cookies. Only
-            essential browser storage (<code>localStorage</code>) is used on your
-            device to cache schedules, lunch shifts, and directory info for
-            faster loading.
+            This site sets no tracking, analytics, or advertising cookies and
+            does not use <code>sessionStorage</code>. Only{" "}
+            <code>localStorage</code> is used for strictly functional caching
+            (up to 7 days for calendar, office, and lunch shift data) to speed
+            up page loads.
           </p>
         </section>
 
         <section className={styles.noticeCard}>
           <h3 className={styles.noticeHeading}>
-            Käyttöehdot ja vastuuvapaus
+            Tekniset lokitiedot ja palveluntarjoajat (Tietosuoja)
             <span className={styles.noticeHeadingEn} lang="en">
-              Terms &amp; Disclaimer
+              Technical Logs &amp; Service Providers (Privacy)
             </span>
           </h3>
           <p className={styles.noticeText}>
-            Tilu Info on Tikkurilan lukion infonäyttö- ja opiskelijapalvelu,
-            jonka tiedot haetaan automaattisesti koulun julkisesta kalenterista
-            ja verkkosivuilta. Aikataulut ja ruokavuorot voivat muuttua lyhyellä
-            varoitusajalla — viralliset Wilma- ja koulutiedotteet ovat aina
-            ensisijaisia.
+            Vaikka seurantaevästeitä ei ole, tavalliset verkkopyynnöt välittävät
+            automaattisesti teknisiä yhteys- ja selaintietoja — kuten
+            IP-osoitteen, laitteen ja käyttöjärjestelmän (esim.
+            iPhone/iOS-version) <code>User-Agent</code>-tunnisteen, pyydetyn
+            polun ja aikaleiman — <code>ktd.one</code>-palvelin- ja
+            sovelluslokeihin sekä infrastruktuurin ja taustapalveluiden
+            tarjoajille: <strong>Cloudflare</strong> (DNS, CDN ja
+            tietoturva), <strong>Vercel</strong> (isännöinti,
+            palvelinsuoritus ja pyyntölokit) sekä <strong>Google</strong>{" "}
+            (julkinen Google-kalenterisyöte ja Google Drive -liitteet;
+            käytettävä Poppins-fontti pakataan käännösvaiheessa eikä sitä
+            ladata Googlen palvelimilta käytön aikana). Koulun kalenteri- ja
+            henkilöstötietojen rekisterinpitäjänä toimii Vantaan kaupunki.
           </p>
           <p className={styles.noticeTextEn} lang="en">
-            Tilu Info is an informational display and student utility for
-            Tikkurilan lukio whose data is fetched automatically from the school
-            calendar and website. Schedules and lunch shifts may change on short
-            notice — official Wilma and school announcements always take
-            precedence.
-          </p>
-        </section>
-
-        <section className={styles.noticeCard}>
-          <h3 className={styles.noticeHeading}>
-            Tietosuoja
-            <span className={styles.noticeHeadingEn} lang="en">
-              Privacy
-            </span>
-          </h3>
-          <p className={styles.noticeText}>
-            Koulun kalenteri- ja henkilöstötietojen rekisterinpitäjänä toimii
-            Vantaan kaupunki. Sovellus ei kerää käyttäjistä henkilötietoja eikä
-            käytä kolmannen osapuolen seurantaohjelmistoja.
-          </p>
-          <p className={styles.noticeTextEn} lang="en">
-            The City of Vantaa (Vantaan kaupunki) is the data controller for
-            school calendar and staff directory information. This app collects
-            no personal user data and uses no third-party tracking scripts.
+            Even without tracking cookies, normal HTTP requests expose basic
+            technical metadata (IP address, device/OS version via{" "}
+            <code>User-Agent</code>, requested path, and timestamps) to{" "}
+            <code>ktd.one</code> logs as well as <strong>Cloudflare</strong>{" "}
+            (DNS/CDN/security), <strong>Vercel</strong> (hosting and request
+            logs), and <strong>Google</strong> (public calendar feed and Drive
+            attachments; fonts are self-hosted at build time). The City of
+            Vantaa is the data controller for school calendar and staff data.
           </p>
         </section>
       </div>
@@ -125,7 +150,7 @@ export function SiteFooter({ variant = "student" }: SiteFooterProps) {
 
           <div className={styles.footerBottom}>
             <p className={styles.footerSummary}>
-              Ei seurantaevästeitä · Viralliset tiedot Wilmasta
+              Julkiset tiedot, virheet mahdollisia · Viralliset tiedot Wilmasta
             </p>
             <button
               type="button"
@@ -160,9 +185,7 @@ export function SiteFooter({ variant = "student" }: SiteFooterProps) {
           </a>
 
           <div className={styles.footerContacts}>
-            <span className={styles.footerContactLabel}>
-              In case of issues, contact:
-            </span>
+
             <a
               href="mailto:tikkurilanlukio@vantaa.fi"
               className={styles.footerLink}
@@ -175,7 +198,7 @@ export function SiteFooter({ variant = "student" }: SiteFooterProps) {
         <div className={styles.footerBottom}>
           <div className={styles.footerLegalRow}>
             <p className={styles.footerSummary}>
-              Ei seurantaevästeitä · Viralliset tiedot Wilmasta
+              Julkiset tiedot, virheet mahdollisia
             </p>
             <button
               type="button"
