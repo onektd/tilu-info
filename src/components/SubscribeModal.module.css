@@ -13,7 +13,6 @@
   gap: var(--s-3);
   padding: var(--p1) var(--s-3) var(--p1) var(--p1);
   border-radius: var(--r1);
-  corner-shape: squircle;
   border: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
   text-decoration: none;
@@ -48,7 +47,6 @@
   width: var(--s-10);
   height: var(--s-10);
   border-radius: var(--r2);
-  corner-shape: squircle;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   color: var(--accent-strong);

@@ -9,7 +9,7 @@ const QR_QUIET_ZONE = 2;
 const TARGET_URL = "https://tilu.ktd.one";
 
 /**
- * Renders a squircle QR code badge pointing to `https://tilu.ktd.one`.
+ * Renders a QR code badge pointing to `https://tilu.ktd.one`.
  */
 export function HomeQrBadge() {
   const qrSvg = useMemo(() => {

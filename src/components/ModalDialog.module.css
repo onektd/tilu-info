@@ -40,7 +40,6 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r0);
-  corner-shape: squircle;
   box-shadow: var(--shadow-3);
   padding: var(--p0);
   display: flex;
@@ -102,7 +101,6 @@
   border: 1px solid var(--border-subtle);
   background: var(--bg-subtle);
   border-radius: var(--r1);
-  corner-shape: squircle;
   color: var(--ink-secondary);
   font-size: var(--t-sm);
   font-weight: var(--w-medium);

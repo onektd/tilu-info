@@ -6,7 +6,6 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r0);
-  corner-shape: squircle;
   box-shadow: var(--shadow-1);
   padding: var(--p0);
   display: flex;
@@ -96,7 +95,6 @@
   min-height: var(--s-10);
   padding: var(--s-2) var(--s-3);
   border-radius: var(--r1);
-  corner-shape: squircle;
   border: 1px solid var(--border-strong);
   background: var(--bg-canvas);
   color: var(--ink-primary);
@@ -129,7 +127,6 @@
   font-weight: var(--w-regular);
   border: 1px dashed var(--border-subtle);
   border-radius: var(--r1);
-  corner-shape: squircle;
 }
 
 .staffGrid {

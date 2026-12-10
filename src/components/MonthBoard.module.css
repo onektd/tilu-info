@@ -8,7 +8,6 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r0);
-  corner-shape: squircle;
   box-shadow: var(--shadow-1);
   overflow: hidden;
 }
@@ -161,7 +160,6 @@
   text-box: trim-both cap alphabetic;
   color: var(--ink-primary);
   border-radius: var(--r-xs);
-  corner-shape: squircle;
 }
 
 .dayNumToday {
@@ -198,7 +196,6 @@
   min-width: 0;
   padding: var(--s-1) var(--s-2);
   border-radius: var(--r-xs);
-  corner-shape: squircle;
   border: 1px solid var(--cat-general-border);
   border-left: var(--s-1) solid var(--cat-general-accent);
   background: var(--cat-general-bg);

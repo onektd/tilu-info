@@ -1,12 +1,11 @@
 .statusCard {
   --r1: max(calc(var(--r0, var(--r-xl)) - var(--p0, var(--s-3))), var(--r-min));
-  --p1: var(--s-1_5);
+  --p1: var(--s-2);
   --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));
   display: flex;
   flex-direction: column;
-  padding: var(--p1) var(--s-3);
+  padding: var(--p1);
   border-radius: var(--r1);
-  corner-shape: squircle;
   border: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
   flex-shrink: 0;
@@ -15,7 +14,7 @@
 .statusCard.surface_kiosk {
   --p1: var(--s-3);
   --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));
-  padding: var(--p1) var(--s-4);
+  padding: var(--p1);
 }
 
 .statusCardOpen {
@@ -45,7 +44,6 @@
   gap: var(--s-2);
   padding: var(--s-1_5) var(--s-3);
   border-radius: max(var(--r2), var(--r-sm));
-  corner-shape: squircle;
   font-size: var(--t-sm);
   font-weight: var(--w-medium);
   line-height: 1;
@@ -104,7 +102,6 @@
   gap: var(--s-1_5);
   padding: var(--p1);
   border-radius: var(--r1);
-  corner-shape: squircle;
   border: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
 }
@@ -176,7 +173,6 @@
   gap: var(--s-3);
   padding: var(--p1);
   border-radius: var(--r1);
-  corner-shape: squircle;
   background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
 }
@@ -260,9 +256,8 @@
   min-width: 0;
   min-height: calc(var(--s-10) + var(--s-1));
   gap: var(--s-2);
-  padding: var(--p2) var(--s-3);
+  padding: var(--p2);
   border-radius: max(var(--r2), var(--r-sm));
-  corner-shape: squircle;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   transition:
@@ -271,8 +266,10 @@
 }
 
 .surface_kiosk .contactRow {
+  --p2: var(--s-3);
+  --r3: max(calc(var(--r2) - var(--p2)), var(--r-min));
   min-height: var(--s-12);
-  padding: var(--s-3) var(--s-4);
+  padding: var(--p2);
   gap: var(--s-4);
   flex-wrap: wrap;
 }
@@ -348,7 +345,6 @@
   height: var(--s-8);
   padding: 0 var(--s-3);
   border-radius: var(--r3);
-  corner-shape: squircle;
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--ink-primary);

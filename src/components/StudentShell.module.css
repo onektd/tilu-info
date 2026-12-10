@@ -31,7 +31,6 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r0);
-  corner-shape: squircle;
   box-shadow: var(--shadow-1);
   padding: var(--p0);
   display: flex;
@@ -54,7 +53,6 @@
   text-decoration: none;
   color: inherit;
   border-radius: var(--r1);
-  corner-shape: squircle;
 }
 
 .headerAction {
@@ -69,7 +67,6 @@
   gap: var(--s-1);
   padding: var(--p1);
   border-radius: var(--r1);
-  corner-shape: squircle;
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
 }
@@ -84,7 +81,6 @@
   white-space: nowrap;
   padding: var(--s-2) var(--s-3);
   border-radius: var(--r2);
-  corner-shape: squircle;
   font-size: var(--t-sm);
   font-weight: var(--w-medium);
   text-decoration: none;

@@ -32,7 +32,6 @@
   align-items: center;
   text-decoration: none;
   border-radius: var(--r-xs);
-  corner-shape: squircle;
 }
 
 .ktdLogoLink {
@@ -41,7 +40,6 @@
   color: var(--red-500);
   text-decoration: none;
   border-radius: var(--r-xs);
-  corner-shape: squircle;
   transition: color 150ms var(--ease);
 }
 
@@ -55,7 +53,6 @@
   min-height: var(--s-9);
   padding: var(--s-1_5) var(--s-3);
   border-radius: var(--r-sm);
-  corner-shape: squircle;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--ink-primary);
@@ -80,7 +77,6 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r0);
-  corner-shape: squircle;
   padding: var(--p0);
   display: flex;
   flex-direction: column;
@@ -121,7 +117,6 @@
   gap: var(--s-1_5);
   padding: var(--s-3);
   border-radius: var(--r1);
-  corner-shape: squircle;
   background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
 }

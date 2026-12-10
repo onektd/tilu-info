@@ -30,9 +30,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2) var(--s-3);
-  padding: var(--p0) var(--s-3);
+  padding: var(--p0);
   border-radius: var(--r0);
-  corner-shape: squircle;
   border: 1px solid var(--border-subtle);
   border-left: var(--s-1) solid var(--cat-general-accent);
   background: var(--bg-surface);
@@ -98,7 +97,6 @@
   justify-content: center;
   padding: var(--s-1) var(--s-2);
   border-radius: var(--r1);
-  corner-shape: squircle;
   background: rgb(24 21 21 / 0.06);
   color: var(--ink-secondary);
   font-size: var(--t-xs);

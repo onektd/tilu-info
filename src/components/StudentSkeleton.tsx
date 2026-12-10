@@ -5,7 +5,7 @@ interface StudentSkeletonProps {
 }
 
 /**
- * Concentric squircle loading skeleton for student routes while server data streams.
+ * Concentric loading skeleton for student routes while server data streams.
  */
 export function StudentSkeleton({ variant }: StudentSkeletonProps) {
   if (variant === "calendar") {

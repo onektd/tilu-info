@@ -30,13 +30,14 @@
   --s-12: 48px;
   --s-16: 64px;
 
-  /* Radii (concentric squircle tiers) */
-  --r-xl: 28px;
-  --r-lg: 20px;
-  --r-md: 14px;
-  --r-sm: 10px;
-  --r-xs: 6px;
+  /* Radii (fixed deterministic concentric tiers) */
+  --r-xl: 18px;
+  --r-lg: 14px;
+  --r-md: 10px;
+  --r-sm: 6px;
+  --r-xs: 4px;
   --r-min: 4px;
+  --r-pill: 9999px;
 
   /* Brand Red Ramp (#eb3b32) */
   --red-50: #fff1f0;
@@ -204,11 +205,6 @@ button {
 :focus-visible {
   outline: 2px solid var(--red-500);
   outline-offset: 2px;
-}
-
-.squircle,
-[data-squircle] {
-  corner-shape: squircle;
 }
 
 .tabular-nums {

@@ -6,7 +6,6 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r0);
-  corner-shape: squircle;
   box-shadow: var(--shadow-1);
   transition:
     flex-grow 0.72s var(--ease),
@@ -16,9 +15,9 @@
 
 .surface_student {
   --r0: var(--r-lg);
-  --p0: var(--s-1_5);
+  --p0: var(--s-2);
   --r1: max(calc(var(--r0) - var(--p0)), var(--r-min));
-  padding: var(--s-2) var(--p0) var(--p0);
+  padding: var(--p0);
   gap: var(--s-2);
 }
 
@@ -165,7 +164,6 @@
   padding: var(--s-4);
   border: 1px dashed var(--border-subtle);
   border-radius: var(--r1);
-  corner-shape: squircle;
 }
 
 .surface_kiosk .emptyDay {

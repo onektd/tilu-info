@@ -15,7 +15,6 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r0);
-  corner-shape: squircle;
   box-shadow: var(--shadow-1);
   padding: var(--p0);
   display: flex;
@@ -34,7 +33,6 @@
 .block {
   background: var(--bg-subtle);
   border-radius: var(--r1);
-  corner-shape: squircle;
   animation: skeletonPulse 1.6s var(--ease) infinite;
 }
 
@@ -71,7 +69,6 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r0);
-  corner-shape: squircle;
   box-shadow: var(--shadow-1);
   padding: var(--p0);
   display: flex;
@@ -83,7 +80,6 @@
   height: var(--s-10);
   background: var(--bg-subtle);
   border-radius: var(--r1);
-  corner-shape: squircle;
   animation: skeletonPulse 1.6s var(--ease) infinite;
 }
 
@@ -91,7 +87,6 @@
   height: var(--s-16);
   background: var(--bg-subtle);
   border-radius: var(--r1);
-  corner-shape: squircle;
   animation: skeletonPulse 1.6s var(--ease) infinite;
 }
 
@@ -99,7 +94,6 @@
   height: clamp(280px, 42vh, 420px);
   background: var(--bg-subtle);
   border-radius: var(--r1);
-  corner-shape: squircle;
   animation: skeletonPulse 1.6s var(--ease) infinite;
 }
 
@@ -113,7 +107,6 @@
   height: calc(var(--s-16) * 2);
   background: var(--bg-subtle);
   border-radius: var(--r1);
-  corner-shape: squircle;
   animation: skeletonPulse 1.6s var(--ease) infinite;
 }
 

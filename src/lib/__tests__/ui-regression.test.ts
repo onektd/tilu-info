@@ -138,3 +138,100 @@ test("ModalDialog implements Tab/Shift+Tab focus trapping and Escape dismissal",
   assert.match(modalTsx, /event\.shiftKey/);
   assert.match(modalTsx, /aria-modal="true"/);
 });
+
+function collectCssFiles(dir: string): string[] {
+  const results: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectCssFiles(fullPath));
+    } else if (entry.name.endsWith(".css")) {
+      results.push(fullPath);
+    }
+  }
+  return results;
+}
+
+test("CSS uses fixed deterministic border-radius tokens with zero squircle or viewport-scaled radii", () => {
+  const globalsCss = readCss("app/globals.css");
+  for (const [token, value] of [
+    ["--r-xl", "18px"],
+    ["--r-lg", "14px"],
+    ["--r-md", "10px"],
+    ["--r-sm", "6px"],
+    ["--r-xs", "4px"],
+    ["--r-min", "4px"],
+    ["--r-pill", "9999px"],
+  ]) {
+    assert.match(
+      globalsCss,
+      new RegExp(`${token}\\s*:\\s*${value}\\s*;`),
+      `Expected ${token}: ${value}; in globals.css`
+    );
+  }
+
+  for (const filePath of collectCssFiles(SRC_ROOT)) {
+    const css = fs.readFileSync(filePath, "utf8");
+    const rel = path.relative(SRC_ROOT, filePath);
+    assert.doesNotMatch(
+      css,
+      /corner-shape\s*:\s*squircle|\.squircle\b|\[data-squircle\]/,
+      `Unexpected squircle rule in ${rel}`
+    );
+
+    const radiusMatches = css.matchAll(/border-radius\s*:\s*([^;]+);/g);
+    for (const match of radiusMatches) {
+      const value = match[1].trim();
+      assert.match(
+        value,
+        /^(?:var\(--r[a-z0-9-]*\)|var\(--kiosk-panel-radius\)|max\(|calc\(|50%|0)/,
+        `Unexpected non-token border-radius "${value}" in ${rel}`
+      );
+    }
+  }
+});
+
+test("Nested-box containers use symmetric padding so inner badges/cards have equal edge gaps", () => {
+  const kansliaCss = readCss("components/KansliaCards.module.css");
+  for (const selector of [
+    ".statusCard",
+    ".statusCard.surface_kiosk",
+    ".contactRow",
+    ".surface_kiosk .contactRow",
+  ]) {
+    const block = extractRuleBlock(kansliaCss, selector);
+    assert.match(
+      block,
+      /padding\s*:\s*var\(--p[12]\)\s*;/,
+      `Expected symmetric single-value padding in KansliaCards ${selector}`
+    );
+  }
+
+  const bannerCss = readCss("components/WeekBannerStrip.module.css");
+  assert.match(
+    extractRuleBlock(bannerCss, ".weekBannerBtn"),
+    /padding\s*:\s*var\(--p0\)\s*;/,
+    "Expected symmetric padding in WeekBannerStrip .weekBannerBtn"
+  );
+
+  const eventCardCss = readCss("components/EventCard.module.css");
+  assert.match(
+    extractRuleBlock(eventCardCss, ".card"),
+    /padding\s*:\s*var\(--p1\)\s*;/,
+    "Expected symmetric padding in EventCard .card"
+  );
+
+  const dayCardCss = readCss("components/DayCard.module.css");
+  assert.match(
+    extractRuleBlock(dayCardCss, ".surface_student"),
+    /padding\s*:\s*var\(--p0\)\s*;/,
+    "Expected symmetric padding in DayCard .surface_student"
+  );
+
+  const headerCss = readCss("components/DisplayHeader.module.css");
+  assert.match(
+    extractRuleBlock(headerCss, ".header"),
+    /padding\s*:\s*var\(--p0\)\s+var\(--s-5\)\s*;/,
+    "Expected balanced horizontal optical inset in DisplayHeader .header"
+  );
+});

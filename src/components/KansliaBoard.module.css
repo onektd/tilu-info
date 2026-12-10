@@ -18,7 +18,6 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r0);
-  corner-shape: squircle;
   box-shadow: var(--shadow-1);
   padding: var(--p0);
   overflow: hidden;
@@ -73,7 +72,6 @@
 .emptyNotice {
   padding: var(--s-4);
   border-radius: var(--r1);
-  corner-shape: squircle;
   border: 1px solid var(--border-subtle);
   background: var(--bg-subtle);
   color: var(--ink-secondary);

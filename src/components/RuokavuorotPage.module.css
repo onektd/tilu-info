@@ -7,7 +7,6 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r0);
-  corner-shape: squircle;
   box-shadow: var(--shadow-1);
   padding: var(--p0);
   display: flex;
@@ -56,7 +55,6 @@
   min-height: var(--s-10);
   padding: var(--s-1_5) var(--s-3);
   border-radius: var(--r1);
-  corner-shape: squircle;
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
   color: var(--ink-primary);
@@ -115,7 +113,6 @@
   min-height: var(--s-10);
   padding: var(--s-2) var(--s-10) var(--s-2) var(--s-10);
   border-radius: var(--r1);
-  corner-shape: squircle;
   border: 1px solid var(--border-strong);
   background: var(--bg-canvas);
   color: var(--ink-primary);
@@ -150,7 +147,6 @@
   height: var(--s-8);
   padding: 0;
   border-radius: var(--r2);
-  corner-shape: squircle;
   border: 0;
   background: transparent;
   color: var(--ink-secondary);
@@ -201,7 +197,6 @@
   gap: var(--s-1_5);
   padding: var(--p1);
   border-radius: var(--r1);
-  corner-shape: squircle;
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
 }
@@ -210,7 +205,6 @@
   min-height: var(--s-10);
   padding: var(--s-1_5) var(--s-2);
   border-radius: var(--r2);
-  corner-shape: squircle;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink-secondary);
@@ -268,7 +262,6 @@
 .mobileCard {
   padding: var(--s-3);
   border-radius: var(--r1);
-  corner-shape: squircle;
   background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
   display: flex;
@@ -296,7 +289,6 @@
   align-items: center;
   padding: var(--s-1) var(--s-2);
   border-radius: var(--r2);
-  corner-shape: squircle;
   background: var(--bg-subtle);
   color: var(--ink-primary);
   font-size: var(--t-xs);
@@ -309,7 +301,6 @@
 .tableFrame {
   width: 100%;
   border-radius: var(--r1);
-  corner-shape: squircle;
   border: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
   overflow: hidden;
@@ -403,7 +394,6 @@
   align-self: flex-start;
   padding: var(--s-1) var(--s-2);
   border-radius: var(--r2);
-  corner-shape: squircle;
   background: var(--red-50);
   border: 1px solid var(--red-200);
   color: var(--red-700);
@@ -439,7 +429,6 @@
   align-items: center;
   padding: var(--s-1) var(--s-2);
   border-radius: var(--r2);
-  corner-shape: squircle;
   background: var(--bg-subtle);
   color: var(--ink-primary);
   font-size: var(--t-xs);
@@ -484,7 +473,6 @@
   align-items: center;
   padding: var(--s-2);
   border-radius: var(--r1);
-  corner-shape: squircle;
   border: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
 }
@@ -494,13 +482,11 @@
   max-width: 100%;
   height: auto;
   border-radius: var(--r2);
-  corner-shape: squircle;
 }
 
 .viewerWrap {
   width: 100%;
   border-radius: var(--r1);
-  corner-shape: squircle;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
@@ -533,7 +519,6 @@
   width: min(320px, 100%);
   height: var(--s-10);
   border-radius: var(--r1);
-  corner-shape: squircle;
   background: var(--bg-subtle);
   animation: loadingPulse 1.6s var(--ease) infinite;
 }
@@ -542,7 +527,6 @@
   width: 100%;
   height: clamp(280px, 42vh, 420px);
   border-radius: var(--r1);
-  corner-shape: squircle;
   background: var(--bg-subtle);
   animation: loadingPulse 1.6s var(--ease) infinite;
 }
@@ -550,7 +534,6 @@
 .emptyState {
   padding: var(--s-6) var(--s-4);
   border-radius: var(--r1);
-  corner-shape: squircle;
   background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
   text-align: center;

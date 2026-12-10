@@ -5,7 +5,6 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r0);
-  corner-shape: squircle;
   box-shadow: var(--shadow-1);
   padding: var(--p0);
   display: flex;
@@ -64,7 +63,6 @@
   min-height: var(--s-10);
   padding: var(--s-2) var(--s-3);
   border-radius: var(--r1);
-  corner-shape: squircle;
   font-size: var(--t-sm);
   font-weight: var(--w-medium);
   line-height: 1.3;
