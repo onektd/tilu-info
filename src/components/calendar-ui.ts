@@ -132,3 +132,41 @@ export function formatTimeLabel(
     en: timeInfo.timeLabel,
   };
 }
+
+export type StudentNavTab = "calendar" | "ruokavuorot" | "staff";
+
+const CALENDAR_ROUTES = new Set(["/", "/viikko", "/kuukausi"]);
+
+/**
+ * Normalizes a pathname by stripping `/index.html` and trailing slashes,
+ * defaulting empty or nullish values to `"/"`.
+ */
+export function normalizeStudentPathname(
+  pathname: string | null | undefined
+): string {
+  if (!pathname) return "/";
+  let normalized = pathname.trim().replace(/\/index\.html$/i, "");
+  while (normalized.length > 1 && normalized.endsWith("/")) {
+    normalized = normalized.slice(0, -1);
+  }
+  return normalized || "/";
+}
+
+/**
+ * Resolves which top-level student navigation tab should be active for a route.
+ */
+export function getActiveStudentNavTab(
+  pathname: string | null | undefined
+): StudentNavTab | null {
+  const normalized = normalizeStudentPathname(pathname);
+  if (CALENDAR_ROUTES.has(normalized)) {
+    return "calendar";
+  }
+  if (normalized === "/ruokavuorot") {
+    return "ruokavuorot";
+  }
+  if (normalized === "/henkilokunta") {
+    return "staff";
+  }
+  return null;
+}

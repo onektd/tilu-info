@@ -124,7 +124,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
   };
 
   return (
-    <StudentShell>
+    <StudentShell activeTab="staff">
       <section className={styles.hoursCard} aria-label="Kanslian aukioloajat">
         <div className={styles.hoursHeader}>
           <h2 className={styles.sectionTitle}>Kanslian aukioloajat</h2>

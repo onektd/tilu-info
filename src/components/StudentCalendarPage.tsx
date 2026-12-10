@@ -123,7 +123,7 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
   const gridStyle = { "--day-count": dayCount } as CSSProperties;
 
   return (
-    <StudentShell>
+    <StudentShell activeTab="calendar">
       <section className={styles.toolbar} aria-label="Viikkonavigaatio">
         <div className={styles.weekMeta}>
           <div className={styles.weekHeadingRow}>

@@ -216,7 +216,7 @@ export function RuokavuorotPage({ schedule, resolved }: RuokavuorotPageProps) {
   }, [parsedTable, selectedDay]);
 
   return (
-    <StudentShell>
+    <StudentShell activeTab="ruokavuorot">
       <section className={styles.section} aria-label="Ruokavuorot">
         <div className={styles.header}>
           <div className={styles.titleBlock}>

@@ -3,6 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import {
+  getActiveStudentNavTab,
+  type StudentNavTab,
+} from "./calendar-ui";
 import { SiteFooter } from "./SiteFooter";
 import { TiluLogo } from "./TiluLogo";
 import styles from "./StudentShell.module.css";
@@ -10,22 +14,19 @@ import styles from "./StudentShell.module.css";
 interface StudentShellProps {
   children: ReactNode;
   headerAction?: ReactNode;
+  activeTab?: StudentNavTab;
 }
 
-function normalizePathname(pathname: string | null | undefined): string {
-  if (!pathname) return "/";
-  let normalized = pathname.replace(/\/index\.html$/i, "");
-  if (normalized.length > 1 && normalized.endsWith("/")) {
-    normalized = normalized.slice(0, -1);
-  }
-  return normalized || "/";
-}
-
-export function StudentShell({ children, headerAction }: StudentShellProps) {
-  const pathname = normalizePathname(usePathname());
-  const isCalendar = pathname === "/";
-  const isRuokavuorot = pathname === "/ruokavuorot";
-  const isStaff = pathname === "/henkilokunta";
+export function StudentShell({
+  children,
+  headerAction,
+  activeTab,
+}: StudentShellProps) {
+  const pathname = usePathname();
+  const resolvedTab = activeTab ?? getActiveStudentNavTab(pathname);
+  const isCalendar = resolvedTab === "calendar";
+  const isRuokavuorot = resolvedTab === "ruokavuorot";
+  const isStaff = resolvedTab === "staff";
 
   return (
     <div className={styles.page}>

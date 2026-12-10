@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import {
+  getActiveStudentNavTab,
+  normalizeStudentPathname,
+} from "../../components/calendar-ui";
 
 const SRC_ROOT = path.resolve(__dirname, "../..");
 
@@ -100,4 +104,29 @@ test("StaffDirectoryPage .searchInput placeholder meets WCAG AA (>= 4.5:1) contr
     ratio >= 4.5,
     `StaffDirectoryPage .searchInput::placeholder (${fgMatch[1]}=${fgHex} on ${bgMatch[1]}=${bgHex}) has contrast ${ratio.toFixed(2)}:1 < 4.5:1 WCAG AA`
   );
+});
+
+test("StudentShell marks Kalenteri active for /, /viikko, and /kuukausi on initial render", () => {
+  for (const route of ["/", "/index.html", "/viikko", "/viikko/", "/kuukausi", "/kuukausi/", "", null, undefined]) {
+    assert.equal(
+      getActiveStudentNavTab(route),
+      "calendar",
+      `Expected route ${String(route)} to activate calendar tab`
+    );
+  }
+
+  assert.equal(normalizeStudentPathname("/ruokavuorot/"), "/ruokavuorot");
+  assert.equal(getActiveStudentNavTab("/ruokavuorot"), "ruokavuorot");
+  assert.equal(getActiveStudentNavTab("/ruokavuorot/"), "ruokavuorot");
+  assert.equal(getActiveStudentNavTab("/henkilokunta"), "staff");
+  assert.equal(getActiveStudentNavTab("/henkilokunta/"), "staff");
+  assert.equal(getActiveStudentNavTab("/kanslia"), null);
+
+  const shellTsx = readCss("components/StudentShell.tsx");
+  assert.match(shellTsx, /getActiveStudentNavTab/);
+  assert.match(shellTsx, /isCalendar\s*\?\s*styles\.navTabActive\s*:\s*""/);
+  assert.match(shellTsx, /aria-current=\{isCalendar\s*\?\s*"page"\s*:\s*undefined\}/);
+
+  const calendarPageTsx = readCss("components/StudentCalendarPage.tsx");
+  assert.match(calendarPageTsx, /<StudentShell\s+activeTab="calendar">/);
 });
