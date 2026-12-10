@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  getRuokavuorotCacheLifeProfile,
   isAllowedRuokavuorotUrl,
   MAX_RUOKAVUOROT_BYTES,
   readResponseBytesWithLimit,
@@ -59,6 +60,11 @@ test("isAllowedRuokavuorotUrl accepts allowlisted HTTPS hosts and rejects unsafe
   assert.equal(
     isAllowedRuokavuorotUrl("https://user:pass@drive.google.com/file.pdf"),
     false
+  );
+  // Explicit standard HTTPS port 443 is allowed; non-standard ports are rejected
+  assert.equal(
+    isAllowedRuokavuorotUrl("https://drive.google.com:443/uc?export=download&id=abc123"),
+    true
   );
   assert.equal(
     isAllowedRuokavuorotUrl("https://drive.google.com:8443/file.pdf"),
@@ -215,4 +221,76 @@ test("resolveRuokavuorotUncached follows Google Drive multi-hop redirects and pa
     }
   );
   assert.equal(blockedResult.kind, "fallback");
+});
+
+test("resolveRuokavuorotUncached follows Google Drive HTML confirmation form to PDF", async () => {
+  const visitedUrls: string[] = [];
+  const mockTable = {
+    periodTitle: "Periodi 3",
+    columns: [
+      { key: "maanantai" as const, label: "Maanantai", palkki: "1. PALKKI" },
+    ],
+    rows: [],
+  };
+
+  const fetchMock: typeof fetch = async (input) => {
+    const target = String(input);
+    visitedUrls.push(target);
+
+    if (visitedUrls.length === 1) {
+      return new Response(
+        `<form id="download-form" action="https://drive.usercontent.google.com/download" method="get">
+          <input type="hidden" name="id" value="CONFIRM_ID">
+          <input type="hidden" name="export" value="download">
+          <input type="hidden" name="confirm" value="t">
+          <input type="hidden" name="uuid" value="xyz-123">
+        </form>`,
+        {
+          status: 200,
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        }
+      );
+    }
+
+    return new Response(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]), {
+      status: 200,
+      headers: { "Content-Type": "application/pdf" },
+    });
+  };
+
+  const result = await resolveRuokavuorotUncached(
+    {
+      eventId: "ruoka-confirm",
+      title: "Ruokavuorot",
+      startDateKey: "2026-12-09",
+      filename: "Ruokavuorot.pdf",
+      url: "https://drive.google.com/open?id=CONFIRM_ID",
+      previewUrl: "https://drive.google.com/file/d/CONFIRM_ID/preview",
+      mimeType: "application/pdf",
+    },
+    {
+      fetchImpl: fetchMock,
+      parsePdfImpl: async () => mockTable,
+    }
+  );
+
+  assert.equal(visitedUrls.length, 2);
+  assert.match(visitedUrls[1], /^https:\/\/drive\.usercontent\.google\.com\/download\?/);
+  assert.match(visitedUrls[1], /confirm=t/);
+  assert.equal(result.kind, "pdf");
+  assert.deepEqual(result.parsedTable, mockTable);
+});
+
+test("getRuokavuorotCacheLifeProfile prevents 24h cache poisoning on fallback", () => {
+  const fallbackProfile = getRuokavuorotCacheLifeProfile("fallback");
+  assert.ok(fallbackProfile.revalidate <= 60);
+  assert.ok(fallbackProfile.expire <= 300);
+
+  const pdfProfile = getRuokavuorotCacheLifeProfile("pdf");
+  assert.equal(pdfProfile.revalidate, 86400);
+  assert.equal(pdfProfile.expire, 604800);
+
+  const imageProfile = getRuokavuorotCacheLifeProfile("image");
+  assert.equal(imageProfile.revalidate, 86400);
+  assert.equal(imageProfile.expire, 604800);
 });

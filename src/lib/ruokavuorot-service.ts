@@ -254,6 +254,52 @@ export interface RuokavuorotFetchDeps {
   parsePdfImpl?: (buffer: Uint8Array) => Promise<ParsedRuokavuorotTable | null>;
 }
 
+function extractDriveConfirmUrl(html: string, baseUrl: string): string | null {
+  // 1. Check for direct confirm link (e.g. /uc?export=download&confirm=...&id=...)
+  const hrefMatch = html.match(
+    /href="([^"]*?(?:export=download[^"]*?confirm=|confirm=[^"]*?export=download)[^"]*)"/i
+  );
+  if (hrefMatch?.[1]) {
+    const decoded = hrefMatch[1].replace(/&amp;/g, "&");
+    try {
+      return new URL(decoded, baseUrl).toString();
+    } catch {
+      return null;
+    }
+  }
+
+  // 2. Check for Drive's download-form with hidden inputs (drive.usercontent.google.com)
+  const formMatch = html.match(
+    /<form[^>]*id=["']download-form["'][^>]*action=["']([^"']+)["'][^>]*>([\s\S]*?)<\/form>/i
+  );
+  if (formMatch?.[1]) {
+    try {
+      const target = new URL(formMatch[1].replace(/&amp;/g, "&"), baseUrl);
+      const inputs = formMatch[2].matchAll(
+        /<input[^>]*name=["']([^"']+)["'][^>]*value=["']([^"']*)["'][^>]*>/gi
+      );
+      for (const input of inputs) {
+        target.searchParams.set(input[1], input[2]);
+      }
+      if (target.searchParams.has("confirm") || target.searchParams.has("id")) {
+        return target.toString();
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
+}
+
+function logFallbackReason(reason: string, detail?: string): void {
+  if (detail) {
+    console.warn(`[ruokavuorot] fallback reason: ${reason} (${detail})`);
+  } else {
+    console.warn(`[ruokavuorot] fallback reason: ${reason}`);
+  }
+}
+
 async function fetchAndParseRuokavuorot(
   directUrl: string,
   deps: RuokavuorotFetchDeps = {}
@@ -262,47 +308,39 @@ async function fetchAndParseRuokavuorot(
   const parsePdfImpl = deps.parsePdfImpl ?? parseRuokavuorotPdfBuffer;
 
   if (!isAllowedRuokavuorotUrl(directUrl)) {
+    logFallbackReason("URL rejected by allowlist", directUrl);
     return { kind: "fallback", parsedTable: null, imageUrl: null };
   }
 
   const backoff = backoffByUrl.get(directUrl);
   if (backoff && Date.now() < backoff.until) {
-    return (
-      fallbackByUrl.get(directUrl) ?? {
-        kind: "fallback",
-        parsedTable: null,
-        imageUrl: null,
-      }
-    );
+    const cached = fallbackByUrl.get(directUrl);
+    if (cached) return cached;
+    logFallbackReason("backoff active", directUrl);
+    return { kind: "fallback", parsedTable: null, imageUrl: null };
   }
 
   try {
     const fetched = await fetchWithAllowlistedRedirects(directUrl, fetchImpl);
     if (!fetched) {
-      return (
-        fallbackByUrl.get(directUrl) ?? {
-          kind: "fallback",
-          parsedTable: null,
-          imageUrl: null,
-        }
-      );
+      const cached = fallbackByUrl.get(directUrl);
+      if (cached) return cached;
+      logFallbackReason("redirect chain failed or blocked by allowlist", directUrl);
+      return { kind: "fallback", parsedTable: null, imageUrl: null };
     }
 
-    const { res, finalUrl } = fetched;
+    let { res, finalUrl } = fetched;
 
     if (res.status === 429 || !res.ok) {
       await res.body?.cancel().catch(() => {});
       recordFailureBackoff(directUrl);
-      return (
-        fallbackByUrl.get(directUrl) ?? {
-          kind: "fallback",
-          parsedTable: null,
-          imageUrl: null,
-        }
-      );
+      const cached = fallbackByUrl.get(directUrl);
+      if (cached) return cached;
+      logFallbackReason(`HTTP ${res.status}`, finalUrl);
+      return { kind: "fallback", parsedTable: null, imageUrl: null };
     }
 
-    const contentType = res.headers.get("content-type")?.toLowerCase() ?? "";
+    let contentType = res.headers.get("content-type")?.toLowerCase() ?? "";
     if (contentType.startsWith("image/")) {
       await res.body?.cancel().catch(() => {});
       backoffByUrl.delete(directUrl);
@@ -315,9 +353,41 @@ async function fetchAndParseRuokavuorot(
       return imageResult;
     }
 
-    const bytes = await readResponseBytesWithLimit(res, MAX_RUOKAVUOROT_BYTES);
+    let bytes = await readResponseBytesWithLimit(res, MAX_RUOKAVUOROT_BYTES);
     if (!bytes) {
+      logFallbackReason("response exceeded 5 MB size limit", finalUrl);
       return { kind: "fallback", parsedTable: null, imageUrl: null };
+    }
+
+    // Handle Google Drive HTML download confirmation page if returned instead of PDF
+    if (contentType.includes("text/html")) {
+      const html = new TextDecoder().decode(bytes.subarray(0, 64 * 1024));
+      const confirmUrl = extractDriveConfirmUrl(html, finalUrl);
+      if (confirmUrl && isAllowedRuokavuorotUrl(confirmUrl)) {
+        const confirmedFetch = await fetchWithAllowlistedRedirects(
+          confirmUrl,
+          fetchImpl
+        );
+        if (confirmedFetch && confirmedFetch.res.ok) {
+          res = confirmedFetch.res;
+          finalUrl = confirmedFetch.finalUrl;
+          contentType = res.headers.get("content-type")?.toLowerCase() ?? "";
+          const confirmedBytes = await readResponseBytesWithLimit(
+            res,
+            MAX_RUOKAVUOROT_BYTES
+          );
+          if (!confirmedBytes) {
+            logFallbackReason(
+              "confirmed response exceeded 5 MB size limit",
+              finalUrl
+            );
+            return { kind: "fallback", parsedTable: null, imageUrl: null };
+          }
+          bytes = confirmedBytes;
+        } else {
+          await confirmedFetch?.res.body?.cancel().catch(() => {});
+        }
+      }
     }
 
     const isPdfMagic =
@@ -328,6 +398,10 @@ async function fetchAndParseRuokavuorot(
       bytes[3] === 0x46; // F
 
     if (!isPdfMagic && !contentType.includes("application/pdf")) {
+      logFallbackReason(
+        `non-PDF response (content-type: ${contentType || "none"})`,
+        finalUrl
+      );
       return { kind: "fallback", parsedTable: null, imageUrl: null };
     }
 
@@ -342,10 +416,14 @@ async function fetchAndParseRuokavuorot(
       setBoundedMapEntry(fallbackByUrl, directUrl, pdfResult);
       return pdfResult;
     }
-  } catch {
+
+    logFallbackReason("PDF parser returned null", finalUrl);
+  } catch (err) {
     recordFailureBackoff(directUrl);
     const cached = fallbackByUrl.get(directUrl);
     if (cached) return cached;
+    const message = err instanceof Error ? err.message : String(err);
+    logFallbackReason(`fetch or parse exception: ${message}`, directUrl);
   }
 
   return { kind: "fallback", parsedTable: null, imageUrl: null };
@@ -356,6 +434,7 @@ export async function resolveRuokavuorotUncached(
   deps: RuokavuorotFetchDeps = {}
 ): Promise<RuokavuorotResolvedData> {
   if (!schedule) {
+    logFallbackReason("schedule is null");
     return { kind: "fallback", parsedTable: null, imageUrl: null };
   }
 
@@ -363,6 +442,7 @@ export async function resolveRuokavuorotUncached(
   const directUrl = toDirectDownloadUrl(schedule.url);
 
   if (!isAllowedRuokavuorotUrl(directUrl)) {
+    logFallbackReason("URL rejected by allowlist", directUrl);
     return { kind: "fallback", parsedTable: null, imageUrl: null };
   }
 
@@ -390,16 +470,31 @@ export async function resolveRuokavuorotUncached(
   return promise;
 }
 
+export function getRuokavuorotCacheLifeProfile(
+  kind: RuokavuorotAttachmentKind
+): { stale: number; revalidate: number; expire: number } {
+  if (kind === "fallback") {
+    return {
+      stale: 30,
+      revalidate: 60,
+      expire: 300,
+    };
+  }
+  return {
+    stale: 86400,
+    revalidate: 86400,
+    expire: 604800,
+  };
+}
+
 export async function resolveRuokavuorotData(
   schedule: RuokavuorotSchedule | null
 ): Promise<RuokavuorotResolvedData> {
   "use cache";
   cacheTag("tilu-ruokavuorot");
-  cacheLife({
-    stale: 86400,
-    revalidate: 86400,
-    expire: 604800,
-  });
 
-  return resolveRuokavuorotUncached(schedule);
+  const resolved = await resolveRuokavuorotUncached(schedule);
+  cacheLife(getRuokavuorotCacheLifeProfile(resolved.kind));
+
+  return resolved;
 }
