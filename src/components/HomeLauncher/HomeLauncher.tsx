@@ -22,10 +22,10 @@ import {
   MIN_LIVE_CYCLE_SECONDS,
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
-import { Badge } from "./Badge";
-import { formatTimeLabel } from "./calendar-ui";
-import { SiteFooter } from "./SiteFooter";
-import { TiluLogo } from "./TiluLogo";
+import { Badge } from "@/components/Badge/Badge";
+import { formatTimeLabel } from "@/components/calendar-ui";
+import { SiteFooter } from "@/components/SiteFooter/SiteFooter";
+import { TiluLogo } from "@/components/TiluLogo/TiluLogo";
 import styles from "./HomeLauncher.module.css";
 
 interface HomeLauncherProps {

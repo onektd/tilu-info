@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { KtdLogo } from "@/components/KtdLogo";
-import { TiluLogo } from "@/components/TiluLogo";
+import { KtdLogo } from "@/components/KtdLogo/KtdLogo";
+import { TiluLogo } from "@/components/TiluLogo/TiluLogo";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {

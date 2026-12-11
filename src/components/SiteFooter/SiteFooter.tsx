@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { KtdLogo } from "./KtdLogo";
+import { KtdLogo } from "@/components/KtdLogo/KtdLogo";
 import styles from "./SiteFooter.module.css";
 
 export interface SiteFooterProps {

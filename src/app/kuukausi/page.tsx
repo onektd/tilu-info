@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MonthBoard } from "@/components/MonthBoard";
+import { MonthBoard } from "@/components/MonthBoard/MonthBoard";
 import { getCalendarPayload } from "@/lib/ics-service";
 
 export const metadata: Metadata = {

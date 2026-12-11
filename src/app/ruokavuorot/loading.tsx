@@ -1,5 +1,5 @@
-import { StudentShell } from "@/components/StudentShell";
-import { StudentSkeleton } from "@/components/StudentSkeleton";
+import { StudentShell } from "@/components/StudentShell/StudentShell";
+import { StudentSkeleton } from "@/components/StudentSkeleton/StudentSkeleton";
 
 export default function Loading() {
   return (

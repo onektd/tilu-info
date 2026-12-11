@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RuokavuorotPage } from "@/components/RuokavuorotPage";
+import { RuokavuorotPage } from "@/components/RuokavuorotPage/RuokavuorotPage";
 import { getCalendarPayload } from "@/lib/ics-service";
 
 export const metadata: Metadata = {

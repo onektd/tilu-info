@@ -5,15 +5,15 @@ import { getWeekStartDateKey } from "@/lib/date-utils";
 import { getKansliaOpenStatus, isExamWeek } from "@/lib/kanslia-parser";
 import type { KansliaPayload } from "@/lib/kanslia-types";
 import { useKioskState } from "@/lib/use-kiosk-clock";
-import { AutoScrollList } from "./AutoScrollList";
-import { BilingualText } from "./BilingualText";
-import { getStaffDensity } from "./calendar-ui";
+import { AutoScrollList } from "@/components/AutoScrollList/AutoScrollList";
+import { BilingualText } from "@/components/BilingualText/BilingualText";
+import { getStaffDensity } from "@/components/calendar-ui";
 import {
   KansliaScheduleCard,
   KansliaStatusCard,
   StaffContactCard,
-} from "./KansliaCards";
-import { KioskFrame } from "./KioskFrame";
+} from "@/components/KansliaCards/KansliaCards";
+import { KioskFrame } from "@/components/KioskFrame/KioskFrame";
 import styles from "./KansliaBoard.module.css";
 
 interface KansliaBoardProps {

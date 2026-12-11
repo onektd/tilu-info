@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import type { CalendarEvent } from "@/lib/calendar-types";
-import { Badge } from "./Badge";
-import { BilingualText } from "./BilingualText";
+import { Badge } from "@/components/Badge/Badge";
+import { BilingualText } from "@/components/BilingualText/BilingualText";
 import {
   CATEGORY_LABELS,
   formatTimeLabel,
   type EventLiveStatus,
-} from "./calendar-ui";
+} from "@/components/calendar-ui";
 import styles from "./EventCard.module.css";
 
 export interface EventCardProps {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { StudentCalendarPage } from "@/components/StudentCalendarPage";
+import { StudentCalendarPage } from "@/components/StudentCalendarPage/StudentCalendarPage";
 import { getCalendarPayload, TILU_ICS_URL } from "@/lib/ics-service";
 
 export const metadata: Metadata = {

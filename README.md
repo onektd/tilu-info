@@ -140,7 +140,7 @@ tilu-info/
 │   │   ├── robots.ts                # Crawler policy
 │   │   ├── layout.tsx               # Root layout and metadata
 │   │   └── globals.css              # Global design tokens and styles
-│   ├── components/                  # Student, staff, lunch, and kiosk UI
+│   ├── components/                  # Per-component folders (UI + CSS Modules)
 │   └── lib/                         # Parsers, data services, and caches
 ├── scripts/
 │   └── copy-pdf-worker.mjs          # Copies the PDF.js worker

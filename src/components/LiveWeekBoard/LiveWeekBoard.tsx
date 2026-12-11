@@ -29,13 +29,13 @@ import {
   partitionWeekEvents,
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
-import { BilingualText } from "./BilingualText";
-import { getEventStatuses } from "./calendar-ui";
-import { DayCard } from "./DayCard";
-import { EventCard } from "./EventCard";
-import { EventDetailModal } from "./EventDetailModal";
-import { KioskFrame } from "./KioskFrame";
-import { WeekBannerStrip } from "./WeekBannerStrip";
+import { BilingualText } from "@/components/BilingualText/BilingualText";
+import { getEventStatuses } from "@/components/calendar-ui";
+import { DayCard } from "@/components/DayCard/DayCard";
+import { EventCard } from "@/components/EventCard/EventCard";
+import { EventDetailModal } from "@/components/EventDetailModal/EventDetailModal";
+import { KioskFrame } from "@/components/KioskFrame/KioskFrame";
+import { WeekBannerStrip } from "@/components/WeekBannerStrip/WeekBannerStrip";
 import styles from "./LiveWeekBoard.module.css";
 
 interface LiveWeekBoardProps {

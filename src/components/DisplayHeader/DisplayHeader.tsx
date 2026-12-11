@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { Badge } from "./Badge";
-import { BilingualText } from "./BilingualText";
-import { HomeQrBadge } from "./HomeQrBadge";
-import { KtdLogo } from "./KtdLogo";
-import { TiluLogo } from "./TiluLogo";
+import { Badge } from "@/components/Badge/Badge";
+import { BilingualText } from "@/components/BilingualText/BilingualText";
+import { HomeQrBadge } from "@/components/HomeQrBadge/HomeQrBadge";
+import { KtdLogo } from "@/components/KtdLogo/KtdLogo";
+import { TiluLogo } from "@/components/TiluLogo/TiluLogo";
 import {
   formatFinnishShortDate,
   getEnglishWeekdayFullName,

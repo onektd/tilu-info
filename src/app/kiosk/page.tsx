@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HomeLauncher } from "@/components/HomeLauncher";
+import { HomeLauncher } from "@/components/HomeLauncher/HomeLauncher";
 import { getCalendarPayload } from "@/lib/ics-service";
 
 export const metadata: Metadata = {

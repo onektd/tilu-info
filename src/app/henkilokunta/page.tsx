@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { StaffDirectoryPage } from "@/components/StaffDirectoryPage";
+import { StaffDirectoryPage } from "@/components/StaffDirectoryPage/StaffDirectoryPage";
 import { getCalendarPayload } from "@/lib/ics-service";
 import { getKansliaPayload } from "@/lib/kanslia-service";
 

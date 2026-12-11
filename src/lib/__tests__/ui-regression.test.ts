@@ -52,7 +52,7 @@ function contrastRatio(hexA: string, hexB: string): number {
 }
 
 test("DayCard .dayName allows unhyphenated Finnish compound words to wrap inside flex .dayTitleGroup", () => {
-  const css = readCss("components/DayCard.module.css");
+  const css = readCss("components/DayCard/DayCard.module.css");
   const block = extractRuleBlock(css, ".dayName");
 
   const hasAnywhere = /overflow-wrap\s*:\s*anywhere\s*;/.test(block);
@@ -67,7 +67,7 @@ test("DayCard .dayName allows unhyphenated Finnish compound words to wrap inside
 });
 
 test("KansliaCards .staffName wraps within .staffHeaderBlock and .staffCard at 360px", () => {
-  const css = readCss("components/KansliaCards.module.css");
+  const css = readCss("components/KansliaCards/KansliaCards.module.css");
   const headerBlock = extractRuleBlock(css, ".staffHeaderBlock");
   const nameBlock = extractRuleBlock(css, ".staffName");
 
@@ -87,7 +87,7 @@ test("KansliaCards .staffName wraps within .staffHeaderBlock and .staffCard at 3
 
 test("StaffDirectoryPage .searchInput placeholder meets WCAG AA (>= 4.5:1) contrast against input background", () => {
   const globalsCss = readCss("app/globals.css");
-  const staffCss = readCss("components/StaffDirectoryPage.module.css");
+  const staffCss = readCss("components/StaffDirectoryPage/StaffDirectoryPage.module.css");
 
   const inputBlock = extractRuleBlock(staffCss, ".searchInput");
   const placeholderBlock = extractRuleBlock(staffCss, ".searchInput::placeholder");
@@ -122,17 +122,17 @@ test("StudentShell marks Kalenteri active for /, /viikko, and /kuukausi on initi
   assert.equal(getActiveStudentNavTab("/henkilokunta/"), "staff");
   assert.equal(getActiveStudentNavTab("/kanslia"), null);
 
-  const shellTsx = readCss("components/StudentShell.tsx");
+  const shellTsx = readCss("components/StudentShell/StudentShell.tsx");
   assert.match(shellTsx, /getActiveStudentNavTab/);
   assert.match(shellTsx, /isCalendar\s*\?\s*styles\.navTabActive\s*:\s*""/);
   assert.match(shellTsx, /aria-current=\{isCalendar\s*\?\s*"page"\s*:\s*undefined\}/);
 
-  const calendarPageTsx = readCss("components/StudentCalendarPage.tsx");
+  const calendarPageTsx = readCss("components/StudentCalendarPage/StudentCalendarPage.tsx");
   assert.match(calendarPageTsx, /<StudentShell\s+activeTab="calendar">/);
 });
 
 test("ModalDialog implements Tab/Shift+Tab focus trapping and Escape dismissal", () => {
-  const modalTsx = readCss("components/ModalDialog.tsx");
+  const modalTsx = readCss("components/ModalDialog/ModalDialog.tsx");
   assert.match(modalTsx, /event\.key === "Escape"/);
   assert.match(modalTsx, /event\.key === "Tab"/);
   assert.match(modalTsx, /event\.shiftKey/);
@@ -192,7 +192,7 @@ test("CSS uses fixed deterministic border-radius tokens with zero squircle or vi
 });
 
 test("Nested-box containers use symmetric padding so inner badges/cards have equal edge gaps", () => {
-  const kansliaCss = readCss("components/KansliaCards.module.css");
+  const kansliaCss = readCss("components/KansliaCards/KansliaCards.module.css");
   for (const selector of [
     ".statusCard",
     ".statusCard.surface_kiosk",
@@ -207,28 +207,28 @@ test("Nested-box containers use symmetric padding so inner badges/cards have equ
     );
   }
 
-  const bannerCss = readCss("components/WeekBannerStrip.module.css");
+  const bannerCss = readCss("components/WeekBannerStrip/WeekBannerStrip.module.css");
   assert.match(
     extractRuleBlock(bannerCss, ".weekBannerBtn"),
     /padding\s*:\s*var\(--p0\)\s*;/,
     "Expected symmetric padding in WeekBannerStrip .weekBannerBtn"
   );
 
-  const eventCardCss = readCss("components/EventCard.module.css");
+  const eventCardCss = readCss("components/EventCard/EventCard.module.css");
   assert.match(
     extractRuleBlock(eventCardCss, ".card"),
     /padding\s*:\s*var\(--p1\)\s*;/,
     "Expected symmetric padding in EventCard .card"
   );
 
-  const dayCardCss = readCss("components/DayCard.module.css");
+  const dayCardCss = readCss("components/DayCard/DayCard.module.css");
   assert.match(
     extractRuleBlock(dayCardCss, ".surface_student"),
     /padding\s*:\s*var\(--p0\)\s*;/,
     "Expected symmetric padding in DayCard .surface_student"
   );
 
-  const headerCss = readCss("components/DisplayHeader.module.css");
+  const headerCss = readCss("components/DisplayHeader/DisplayHeader.module.css");
   assert.match(
     extractRuleBlock(headerCss, ".header"),
     /padding\s*:\s*var\(--p0\)\s+var\(--s-5\)\s*;/,
@@ -237,17 +237,17 @@ test("Nested-box containers use symmetric padding so inner badges/cards have equ
 });
 
 test("Buttons, segmented controls, inputs, and status badges follow component-tier rounding rules", () => {
-  const calendarCss = readCss("components/StudentCalendarPage.module.css");
+  const calendarCss = readCss("components/StudentCalendarPage/StudentCalendarPage.module.css");
   assert.match(
     extractRuleBlock(calendarCss, ".navBtn,\n.todayBtn,\n.subscribeBtn"),
     /border-radius\s*:\s*var\(--r-md\)\s*;/
   );
 
-  const shellCss = readCss("components/StudentShell.module.css");
+  const shellCss = readCss("components/StudentShell/StudentShell.module.css");
   const navBlock = extractRuleBlock(shellCss, ".nav");
   assert.match(navBlock, /border-radius\s*:\s*var\(--r-md\)\s*;/);
 
-  const kansliaCss = readCss("components/KansliaCards.module.css");
+  const kansliaCss = readCss("components/KansliaCards/KansliaCards.module.css");
   assert.match(
     extractRuleBlock(kansliaCss, ".copyBtn"),
     /border-radius\s*:\s*var\(--r-md\)\s*;/
@@ -257,7 +257,7 @@ test("Buttons, segmented controls, inputs, and status badges follow component-ti
     /border-radius\s*:\s*var\(--r-pill\)\s*;/
   );
 
-  const popoverCss = readCss("components/EventDetailModal.module.css");
+  const popoverCss = readCss("components/EventDetailModal/EventDetailModal.module.css");
   assert.match(
     extractRuleBlock(popoverCss, ".closeBtn"),
     /border-radius\s*:\s*var\(--r-md\)\s*;/

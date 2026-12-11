@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ModalDialog } from "./ModalDialog";
+import { ModalDialog } from "@/components/ModalDialog/ModalDialog";
 import styles from "./SubscribeModal.module.css";
 
 interface SubscribeModalProps {

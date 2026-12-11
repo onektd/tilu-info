@@ -18,14 +18,14 @@ import {
   readCalendarClientCache,
   writeCalendarClientCache,
 } from "@/lib/student-client-cache";
-import { Badge } from "./Badge";
-import { CATEGORY_LABELS_FI } from "./calendar-ui";
-import { DayCard } from "./DayCard";
-import { EventCard } from "./EventCard";
-import { EventDetailModal } from "./EventDetailModal";
-import { StudentShell } from "./StudentShell";
-import { SubscribeModal } from "./SubscribeModal";
-import { WeekBannerStrip } from "./WeekBannerStrip";
+import { Badge } from "@/components/Badge/Badge";
+import { CATEGORY_LABELS_FI } from "@/components/calendar-ui";
+import { DayCard } from "@/components/DayCard/DayCard";
+import { EventCard } from "@/components/EventCard/EventCard";
+import { EventDetailModal } from "@/components/EventDetailModal/EventDetailModal";
+import { StudentShell } from "@/components/StudentShell/StudentShell";
+import { SubscribeModal } from "@/components/SubscribeModal/SubscribeModal";
+import { WeekBannerStrip } from "@/components/WeekBannerStrip/WeekBannerStrip";
 import styles from "./StudentCalendarPage.module.css";
 
 interface StudentCalendarPageProps {

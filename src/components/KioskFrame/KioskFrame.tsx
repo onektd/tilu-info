@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, type ReactNode } from "react";
 import type { HelsinkiParts } from "@/lib/date-utils";
-import { DisplayHeader } from "./DisplayHeader";
+import { DisplayHeader } from "@/components/DisplayHeader/DisplayHeader";
 import styles from "./KioskFrame.module.css";
 
 export interface KioskFrameProps {

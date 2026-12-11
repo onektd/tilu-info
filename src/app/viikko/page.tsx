@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { WeekBoard } from "@/components/WeekBoard";
+import { WeekBoard } from "@/components/WeekBoard/WeekBoard";
 import { getCalendarPayload } from "@/lib/ics-service";
 
 export const metadata: Metadata = {

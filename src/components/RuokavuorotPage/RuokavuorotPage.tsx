@@ -14,7 +14,7 @@ import {
   toDirectDownloadUrl,
   type RuokavuorotResolvedData,
 } from "@/lib/ruokavuorot-service";
-import { StudentShell } from "./StudentShell";
+import { StudentShell } from "@/components/StudentShell/StudentShell";
 import styles from "./RuokavuorotPage.module.css";
 
 interface RuokavuorotPageProps {

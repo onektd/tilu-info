@@ -15,9 +15,9 @@ import {
   getWeekdayFullName,
   getWeekdayIndexMondayFirst,
 } from "@/lib/date-utils";
-import { Badge } from "./Badge";
-import { BilingualText } from "./BilingualText";
-import { CATEGORY_LABELS, CATEGORY_LABELS_FI } from "./calendar-ui";
+import { Badge } from "@/components/Badge/Badge";
+import { BilingualText } from "@/components/BilingualText/BilingualText";
+import { CATEGORY_LABELS, CATEGORY_LABELS_FI } from "@/components/calendar-ui";
 import styles from "./EventDetailModal.module.css";
 
 type PopoverPlacement = "right" | "left" | "bottom" | "top" | "center" | "mobile";

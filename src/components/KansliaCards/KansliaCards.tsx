@@ -2,9 +2,9 @@ import type {
   KansliaOpenStatus,
   SecretaryContact,
 } from "@/lib/kanslia-types";
-import { Badge } from "./Badge";
-import { BilingualText } from "./BilingualText";
-import { translateRoleToEn, type StaffDensity } from "./calendar-ui";
+import { Badge } from "@/components/Badge/Badge";
+import { BilingualText } from "@/components/BilingualText/BilingualText";
+import { translateRoleToEn, type StaffDensity } from "@/components/calendar-ui";
 import styles from "./KansliaCards.module.css";
 
 export interface KansliaStatusCardProps {

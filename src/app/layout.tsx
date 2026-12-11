@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
-import { KioskFadeInOverlay } from "@/components/KioskFadeInOverlay";
+import { KioskFadeInOverlay } from "@/components/KioskFadeInOverlay/KioskFadeInOverlay";
 import "./globals.css";
 
 const poppins = Poppins({

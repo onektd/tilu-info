@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LiveWeekBoard } from "@/components/LiveWeekBoard";
+import { LiveWeekBoard } from "@/components/LiveWeekBoard/LiveWeekBoard";
 import { getCalendarPayload } from "@/lib/ics-service";
 
 export const metadata: Metadata = {

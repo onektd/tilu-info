@@ -11,14 +11,14 @@ import {
   writeKansliaClientCache,
 } from "@/lib/student-client-cache";
 import type { KansliaPayload } from "@/lib/kanslia-types";
-import { Badge } from "./Badge";
-import { getStaffDensity } from "./calendar-ui";
+import { Badge } from "@/components/Badge/Badge";
+import { getStaffDensity } from "@/components/calendar-ui";
 import {
   KansliaScheduleCard,
   KansliaStatusCard,
   StaffContactCard,
-} from "./KansliaCards";
-import { StudentShell } from "./StudentShell";
+} from "@/components/KansliaCards/KansliaCards";
+import { StudentShell } from "@/components/StudentShell/StudentShell";
 import styles from "./StaffDirectoryPage.module.css";
 
 interface StaffDirectoryPageProps {

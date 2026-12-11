@@ -6,9 +6,9 @@ import type { ReactNode } from "react";
 import {
   getActiveStudentNavTab,
   type StudentNavTab,
-} from "./calendar-ui";
-import { SiteFooter } from "./SiteFooter";
-import { TiluLogo } from "./TiluLogo";
+} from "@/components/calendar-ui";
+import { SiteFooter } from "@/components/SiteFooter/SiteFooter";
+import { TiluLogo } from "@/components/TiluLogo/TiluLogo";
 import styles from "./StudentShell.module.css";
 
 interface StudentShellProps {

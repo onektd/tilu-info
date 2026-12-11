@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { AutoScrollList } from "./AutoScrollList";
-import { Badge } from "./Badge";
-import { BilingualText } from "./BilingualText";
+import { AutoScrollList } from "@/components/AutoScrollList/AutoScrollList";
+import { Badge } from "@/components/Badge/Badge";
+import { BilingualText } from "@/components/BilingualText/BilingualText";
 import styles from "./DayCard.module.css";
 
 export interface DayCardAutoScrollOptions {

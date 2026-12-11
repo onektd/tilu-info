@@ -1,6 +1,6 @@
 import type { CalendarEvent } from "@/lib/calendar-types";
 import { formatDateRangeLabel } from "@/lib/date-utils";
-import { BilingualText } from "./BilingualText";
+import { BilingualText } from "@/components/BilingualText/BilingualText";
 import styles from "./WeekBannerStrip.module.css";
 
 export interface WeekBannerStripProps {

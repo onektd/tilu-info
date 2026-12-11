@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { KansliaBoard } from "@/components/KansliaBoard";
+import { KansliaBoard } from "@/components/KansliaBoard/KansliaBoard";
 import { getCalendarPayload } from "@/lib/ics-service";
 import { getKansliaPayload } from "@/lib/kanslia-service";
 
