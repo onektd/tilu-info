@@ -32,12 +32,11 @@ export function SiteFooter({ variant = "student" }: SiteFooterProps) {
         </div>
 
         <div className={styles.footerBottom}>
-          <p className={styles.footerSummary}>
-            Julkiset tiedot, virheet mahdollisia · Viralliset tiedot Wilmasta
-          </p>
+          <div className={styles.footerLegalRow}>
           <Link href="/ehdot" className={styles.noticeLink}>
-            Evästeet, tietosuoja &amp; ehdot / Privacy &amp; Terms
+            Evästeet, tietosuoja &amp; ehdot
           </Link>
+          </div>
         </div>
       </footer>
     );
@@ -58,10 +57,10 @@ export function SiteFooter({ variant = "student" }: SiteFooterProps) {
 
         <div className={styles.footerContacts}>
           <a
-            href="mailto:tikkurilanlukio@vantaa.fi"
+            href="mailto:hello@ktd.one"
             className={styles.footerLink}
           >
-            tikkurilanlukio@vantaa.fi
+            hello@ktd.one
           </a>
         </div>
       </div>
@@ -69,7 +68,10 @@ export function SiteFooter({ variant = "student" }: SiteFooterProps) {
       <div className={styles.footerBottom}>
         <div className={styles.footerLegalRow}>
           <p className={styles.footerSummary}>
-            Julkiset tiedot, virheet mahdollisia
+            Tiedot perustuvat julkisiin lähteisiin. Emme vastaa mahdollisista virheistä.
+          </p>
+          <p className={styles.middleDot}  >
+            ·
           </p>
           <Link href="/ehdot" className={styles.noticeLink}>
             Evästeet, tietosuoja &amp; ehdot
