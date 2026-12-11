@@ -157,8 +157,8 @@ export function getIsoWeekInfo(dateKey: string): { week: number; isoYear: number
 }
 
 /**
- * Parses URL hash like "#1", "#2", "#3" into a 0-based offset.
- * "#1" -> 0 (current), "#2" -> 1 (next), "" or invalid -> 0.
+ * Parses URL hash like "", "#1", "#2" into a 0-based offset.
+ * "" / "#0" / invalid -> 0 (current), "#1" -> 1 (next), "#2" -> 2, etc.
  * Caps at a sensible range [0, 52] to prevent bogus hashes.
  */
 export function parseHashOffset(hash: string): number {
@@ -166,7 +166,7 @@ export function parseHashOffset(hash: string): number {
   if (!cleaned) return 0;
   const parsed = Number.parseInt(cleaned, 10);
   if (!Number.isFinite(parsed) || parsed < 1) return 0;
-  return Math.min(parsed - 1, 52);
+  return Math.min(parsed, 52);
 }
 
 /**
@@ -250,7 +250,7 @@ export function buildLiveUrl(
 }
 
 /**
- * Builds a hash-offset kiosk path (e.g. /viikko#1 or /viikko?border=24&fadein=true#1).
+ * Builds a hash-offset kiosk path (e.g. /viikko, /viikko#1, or /viikko?border=24&fadein=true#1).
  */
 export function buildOffsetKioskUrl(
   basePath: "/viikko" | "/kuukausi",
@@ -269,7 +269,10 @@ export function buildOffsetKioskUrl(
     params.set("fadein", "true");
   }
   const query = params.toString();
-  const hash = `#${offset + 1}`;
+  const normalizedOffset = Number.isFinite(offset)
+    ? Math.min(Math.max(Math.round(offset), 0), 52)
+    : 0;
+  const hash = normalizedOffset > 0 ? `#${normalizedOffset}` : "";
   return query ? `${basePath}?${query}${hash}` : `${basePath}${hash}`;
 }
 

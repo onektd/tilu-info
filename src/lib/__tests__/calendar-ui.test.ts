@@ -62,20 +62,20 @@ test("formatOffsetBadgeLabel handles non-positive, +1, and +N offsets for week a
   assert.equal(formatOffsetBadgeLabel("month", -1), null);
 
   assert.deepEqual(formatOffsetBadgeLabel("week", 1), {
-    fi: "Seuraava viikko (#2)",
-    en: "Next week (#2)",
+    fi: "Seuraava viikko (#1)",
+    en: "Next week (#1)",
   });
   assert.deepEqual(formatOffsetBadgeLabel("week", 2), {
-    fi: "+2 viikkoa (#3)",
-    en: "+2 weeks (#3)",
+    fi: "+2 viikkoa (#2)",
+    en: "+2 weeks (#2)",
   });
   assert.deepEqual(formatOffsetBadgeLabel("month", 1), {
-    fi: "Seuraava kuukausi (#2)",
-    en: "Next month (#2)",
+    fi: "Seuraava kuukausi (#1)",
+    en: "Next month (#1)",
   });
   assert.deepEqual(formatOffsetBadgeLabel("month", 3), {
-    fi: "+3 kuukautta (#4)",
-    en: "+3 months (#4)",
+    fi: "+3 kuukautta (#3)",
+    en: "+3 months (#3)",
   });
 });
 

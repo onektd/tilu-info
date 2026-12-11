@@ -25,13 +25,13 @@ import {
   toGoogleDrivePreviewUrl,
 } from "../ics-parser";
 
-test("parseHashOffset maps #1 to 0, #2 to 1, and handles invalid inputs", () => {
+test("parseHashOffset maps empty/#0 to 0, #1 to 1, #2 to 2, and handles invalid inputs", () => {
   assert.equal(parseHashOffset(""), 0);
   assert.equal(parseHashOffset("#"), 0);
-  assert.equal(parseHashOffset("#1"), 0);
-  assert.equal(parseHashOffset("#2"), 1);
-  assert.equal(parseHashOffset("#4"), 3);
   assert.equal(parseHashOffset("#0"), 0);
+  assert.equal(parseHashOffset("#1"), 1);
+  assert.equal(parseHashOffset("#2"), 2);
+  assert.equal(parseHashOffset("#4"), 4);
   assert.equal(parseHashOffset("#-2"), 0);
   assert.equal(parseHashOffset("#foobar"), 0);
   assert.equal(parseHashOffset("#200"), 52);
@@ -85,15 +85,15 @@ test("buildLiveUrl omits default values and formats query params cleanly", () =>
 });
 
 test("buildOffsetKioskUrl formats /viikko and /kuukausi URLs with optional border and fadein", () => {
-  assert.equal(buildOffsetKioskUrl("/viikko", 0, 0), "/viikko#1");
-  assert.equal(buildOffsetKioskUrl("/viikko", 0, 0, true), "/viikko?fadein=true#1");
-  assert.equal(buildOffsetKioskUrl("/viikko", 1, 24), "/viikko?border=24#2");
+  assert.equal(buildOffsetKioskUrl("/viikko", 0, 0), "/viikko");
+  assert.equal(buildOffsetKioskUrl("/viikko", 0, 0, true), "/viikko?fadein=true");
+  assert.equal(buildOffsetKioskUrl("/viikko", 1, 24), "/viikko?border=24#1");
   assert.equal(
     buildOffsetKioskUrl("/viikko", 1, 24, true),
-    "/viikko?border=24&fadein=true#2"
+    "/viikko?border=24&fadein=true#1"
   );
-  assert.equal(buildOffsetKioskUrl("/kuukausi", 2, 48), "/kuukausi?border=48#3");
-  assert.equal(buildOffsetKioskUrl("/kuukausi", 0, 500), "/kuukausi?border=240#1");
+  assert.equal(buildOffsetKioskUrl("/kuukausi", 2, 48), "/kuukausi?border=48#2");
+  assert.equal(buildOffsetKioskUrl("/kuukausi", 0, 500), "/kuukausi?border=240");
 });
 
 test("buildKansliaUrl formats /kanslia URLs with optional border and fadein", () => {

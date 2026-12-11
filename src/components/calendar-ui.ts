@@ -24,19 +24,19 @@ export function formatOffsetBadgeLabel(
   if (offset <= 0) return null;
   if (unit === "week") {
     if (offset === 1) {
-      return { fi: "Seuraava viikko (#2)", en: "Next week (#2)" };
+      return { fi: "Seuraava viikko (#1)", en: "Next week (#1)" };
     }
     return {
-      fi: `+${offset} viikkoa (#${offset + 1})`,
-      en: `+${offset} weeks (#${offset + 1})`,
+      fi: `+${offset} viikkoa (#${offset})`,
+      en: `+${offset} weeks (#${offset})`,
     };
   }
   if (offset === 1) {
-    return { fi: "Seuraava kuukausi (#2)", en: "Next month (#2)" };
+    return { fi: "Seuraava kuukausi (#1)", en: "Next month (#1)" };
   }
   return {
-    fi: `+${offset} kuukautta (#${offset + 1})`,
-    en: `+${offset} months (#${offset + 1})`,
+    fi: `+${offset} kuukautta (#${offset})`,
+    en: `+${offset} months (#${offset})`,
   };
 }
 
