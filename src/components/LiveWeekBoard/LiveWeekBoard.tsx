@@ -22,12 +22,18 @@ import {
   getEnglishWeekdayFullName,
   getIsoWeekInfo,
   getPeriodLabelForRange,
+  getVisibleWeekDayIndices,
   getWeekdayFullName,
   getWeekdayIndexMondayFirst,
   getWeekStartDateKey,
-  hasWeekendEventsInWeek,
+  getWeekendDayFlags,
   partitionWeekEvents,
 } from "@/lib/date-utils";
+import {
+  getAdaptiveTimelineConfig,
+  getTimelineState,
+  type LiveTimelineState,
+} from "@/lib/live-timeline";
 import { useKioskState } from "@/lib/use-kiosk-clock";
 import { BilingualText } from "@/components/BilingualText/BilingualText";
 import { getEventStatuses } from "@/components/calendar-ui";
@@ -41,11 +47,6 @@ import styles from "./LiveWeekBoard.module.css";
 interface LiveWeekBoardProps {
   payload: CalendarPayload;
 }
-
-const BASE_CYCLE_DURATION_MS = 30000;
-const BASE_OVERVIEW_END_MS = 3500;
-const BASE_OTHER_DAYS_END_MS = 22500;
-const BASE_NEXT_WEEK_AT_MS = 23200;
 
 interface DayViewModel {
   idx: number;
@@ -72,39 +73,6 @@ interface WeekViewModel {
   days: DayViewModel[];
 }
 
-interface TimelineState {
-  isNextWeek: boolean;
-  focusedOtherIdx: number | null;
-}
-
-function getTimelineState(
-  elapsedMs: number,
-  otherCount: number,
-  cycleDurationMs: number
-): TimelineState {
-  const scale = cycleDurationMs / BASE_CYCLE_DURATION_MS;
-  const overviewEndMs = BASE_OVERVIEW_END_MS * scale;
-  const otherDaysEndMs = BASE_OTHER_DAYS_END_MS * scale;
-  const nextWeekAtMs = BASE_NEXT_WEEK_AT_MS * scale;
-
-  if (elapsedMs < overviewEndMs) {
-    return { isNextWeek: false, focusedOtherIdx: null };
-  }
-  if (elapsedMs < otherDaysEndMs && otherCount > 0) {
-    const windowMs = otherDaysEndMs - overviewEndMs;
-    const progressInWindow = elapsedMs - overviewEndMs;
-    const idx = Math.min(
-      otherCount - 1,
-      Math.floor((progressInWindow / windowMs) * otherCount)
-    );
-    return { isNextWeek: false, focusedOtherIdx: idx };
-  }
-  if (elapsedMs < nextWeekAtMs) {
-    return { isNextWeek: false, focusedOtherIdx: null };
-  }
-  return { isNextWeek: true, focusedOtherIdx: null };
-}
-
 function buildWeekViewModel(
   payload: CalendarPayload,
   nowDateKey: string,
@@ -113,13 +81,21 @@ function buildWeekViewModel(
   const mondayKey = getWeekStartDateKey(nowDateKey, offset);
   const { week, isoYear } = getIsoWeekInfo(mondayKey);
 
-  const hasWeekendEvents = hasWeekendEventsInWeek(payload.events, mondayKey);
-  const isCurrentWeekend =
-    offset === 0 && getWeekdayIndexMondayFirst(nowDateKey) >= 5;
-  const includeWeekend = hasWeekendEvents || isCurrentWeekend;
+  const todayKeyForWeek = offset === 0 ? nowDateKey : undefined;
+  const { includeSaturday, includeSunday, maxDayIndex } = getWeekendDayFlags(
+    payload.events,
+    mondayKey,
+    todayKeyForWeek
+  );
+  const hasWeekendEvents = includeSaturday || includeSunday;
+  const visibleDayIndices = getVisibleWeekDayIndices(
+    payload.events,
+    mondayKey,
+    todayKeyForWeek
+  );
 
-  const dayCount = includeWeekend ? 7 : 5;
-  const weekEndKey = addDaysToDateKey(mondayKey, dayCount - 1);
+  const partitionDayCount = maxDayIndex + 1;
+  const weekEndKey = addDaysToDateKey(mondayKey, maxDayIndex);
   const periodLabel = getPeriodLabelForRange(
     payload.periods,
     mondayKey,
@@ -129,10 +105,10 @@ function buildWeekViewModel(
   const { spanningEvents, getDayEvents } = partitionWeekEvents(
     payload.events,
     mondayKey,
-    dayCount
+    partitionDayCount
   );
 
-  const allDays: DayViewModel[] = Array.from({ length: dayCount }, (_, idx) => {
+  const allDays: DayViewModel[] = visibleDayIndices.map((idx) => {
     const dateKey = addDaysToDateKey(mondayKey, idx);
     return {
       idx,
@@ -152,7 +128,7 @@ function buildWeekViewModel(
   const rangeLabel =
     days.length > 0
       ? formatDateRangeLabel(days[0].dateKey, days[days.length - 1].dateKey)
-      : formatWeekRangeLabel(mondayKey, includeWeekend);
+      : formatWeekRangeLabel(mondayKey, maxDayIndex);
 
   return {
     mondayKey,
@@ -160,7 +136,7 @@ function buildWeekViewModel(
     week,
     isoYear,
     hasWeekendEvents,
-    dayCount,
+    dayCount: days.length,
     rangeLabel,
     periodLabel,
     spanningEvents,
@@ -437,7 +413,25 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
     return anyWithEvents.length > 0 ? anyWithEvents : nonToday;
   }, [currentWeek.days]);
 
-  const [timeline, setTimeline] = useState<TimelineState>({
+  const currentWeekEventCount = useMemo(
+    () =>
+      currentWeek.spanningEvents.length +
+      currentWeek.days.reduce((sum, day) => sum + day.events.length, 0),
+    [currentWeek]
+  );
+
+  const weekdayIdx = getWeekdayIndexMondayFirst(nowParts.dateKey);
+  const timelineConfig = useMemo(
+    () =>
+      getAdaptiveTimelineConfig({
+        weekdayIdx,
+        hour: nowParts.hour,
+        currentWeekEventCount,
+      }),
+    [weekdayIdx, nowParts.hour, currentWeekEventCount]
+  );
+
+  const [timeline, setTimeline] = useState<LiveTimelineState>({
     isNextWeek: false,
     focusedOtherIdx: null,
   });
@@ -455,7 +449,12 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
       elapsedRef.current = (elapsedRef.current + delta) % cycleDurationMs;
       const elapsed = elapsedRef.current;
 
-      const nextState = getTimelineState(elapsed, otherCount, cycleDurationMs);
+      const nextState = getTimelineState(
+        elapsed,
+        otherCount,
+        cycleDurationMs,
+        timelineConfig
+      );
 
       setTimeline((prev) =>
         prev.isNextWeek === nextState.isNextWeek &&
@@ -475,7 +474,7 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [otherDaysToExpand.length, cycleDurationMs, isPaused]);
+  }, [otherDaysToExpand.length, cycleDurationMs, timelineConfig, isPaused]);
 
   const focusedOtherDay =
     !timeline.isNextWeek && timeline.focusedOtherIdx !== null

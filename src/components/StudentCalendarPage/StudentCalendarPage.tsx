@@ -9,9 +9,10 @@ import {
   getHelsinkiParts,
   getIsoWeekInfo,
   getPeriodLabelForRange,
+  getVisibleWeekDayIndices,
   getWeekdayFullName,
   getWeekStartDateKey,
-  hasWeekendEventsInWeek,
+  getWeekendDayFlags,
   partitionWeekEvents,
 } from "@/lib/date-utils";
 import {
@@ -79,10 +80,19 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
 
   const mondayKey = getWeekStartDateKey(todayKey, weekOffset);
   const { week } = getIsoWeekInfo(mondayKey);
-  const hasWeekend = hasWeekendEventsInWeek(effectivePayload.events, mondayKey);
-  const dayCount = hasWeekend ? 7 : 5;
-  const weekEndKey = addDaysToDateKey(mondayKey, dayCount - 1);
-  const rangeLabel = formatWeekRangeLabel(mondayKey, hasWeekend);
+  const { maxDayIndex } = getWeekendDayFlags(
+    effectivePayload.events,
+    mondayKey,
+    todayKey
+  );
+  const visibleDayIndices = getVisibleWeekDayIndices(
+    effectivePayload.events,
+    mondayKey,
+    todayKey
+  );
+  const partitionDayCount = maxDayIndex + 1;
+  const weekEndKey = addDaysToDateKey(mondayKey, maxDayIndex);
+  const rangeLabel = formatWeekRangeLabel(mondayKey, maxDayIndex);
   const periodLabel = getPeriodLabelForRange(effectivePayload.periods, mondayKey, weekEndKey);
 
   useEffect(() => {
@@ -105,10 +115,10 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
   const { spanningEvents, getDayEvents } = partitionWeekEvents(
     effectivePayload.events,
     mondayKey,
-    dayCount
+    partitionDayCount
   );
 
-  const days = Array.from({ length: dayCount }, (_, idx) => {
+  const days = visibleDayIndices.map((idx) => {
     const dateKey = addDaysToDateKey(mondayKey, idx);
     return {
       dateKey,
@@ -121,7 +131,7 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
     };
   });
 
-  const gridStyle = { "--day-count": dayCount } as CSSProperties;
+  const gridStyle = { "--day-count": days.length } as CSSProperties;
 
   return (
     <StudentShell activeTab="calendar">

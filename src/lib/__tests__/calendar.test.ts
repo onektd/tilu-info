@@ -542,3 +542,77 @@ test("parseIcsTextToPayload breaks same-date Ruokavuorot ties by LAST-MODIFIED /
     "https://drive.google.com/file/d/newSameDay/view"
   );
 });
+
+
+test("getVisibleWeekDayIndices and getWeekendDayFlags show Saturday and Sunday independently", async () => {
+  const {
+    formatWeekRangeLabel,
+    getVisibleWeekDayIndices,
+    getWeekendDayFlags,
+  } = await import("../date-utils");
+
+  // Week starting Monday 2026-12-14 (Sat = 2026-12-19, Sun = 2026-12-20)
+  const satOnlyIcs = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "BEGIN:VEVENT",
+    "UID:joulujuhla-sat",
+    "DTSTART;VALUE=DATE:20261219",
+    "DTEND;VALUE=DATE:20261220",
+    "SUMMARY:Joulujuhla",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  const satPayload = parseIcsTextToPayload(
+    satOnlyIcs,
+    new Date("2026-12-14T08:00:00Z")
+  );
+  assert.deepEqual(
+    getVisibleWeekDayIndices(satPayload.events, "2026-12-14"),
+    [0, 1, 2, 3, 4, 5]
+  );
+  const satFlags = getWeekendDayFlags(satPayload.events, "2026-12-14");
+  assert.deepEqual(satFlags, {
+    includeSaturday: true,
+    includeSunday: false,
+    maxDayIndex: 5,
+  });
+  assert.equal(
+    formatWeekRangeLabel("2026-12-14", satFlags.maxDayIndex),
+    "14.–19.12.2026"
+  );
+
+  // Sunday-only event
+  const sunOnlyIcs = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "BEGIN:VEVENT",
+    "UID:sun-event",
+    "DTSTART;VALUE=DATE:20261220",
+    "DTEND;VALUE=DATE:20261221",
+    "SUMMARY:Sunnuntain tapahtuma",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  const sunPayload = parseIcsTextToPayload(
+    sunOnlyIcs,
+    new Date("2026-12-14T08:00:00Z")
+  );
+  assert.deepEqual(
+    getVisibleWeekDayIndices(sunPayload.events, "2026-12-14"),
+    [0, 1, 2, 3, 4, 6]
+  );
+  assert.deepEqual(getWeekendDayFlags(sunPayload.events, "2026-12-14"), {
+    includeSaturday: false,
+    includeSunday: true,
+    maxDayIndex: 6,
+  });
+
+  // Today is Saturday with no events: Saturday is preserved, empty Sunday is excluded
+  assert.deepEqual(
+    getVisibleWeekDayIndices([], "2026-12-14", "2026-12-19"),
+    [0, 1, 2, 3, 4, 5]
+  );
+});

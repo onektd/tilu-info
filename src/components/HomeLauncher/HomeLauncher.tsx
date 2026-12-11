@@ -17,7 +17,7 @@ import {
   getTargetYearMonth,
   getWeekdayIndexMondayFirst,
   getWeekStartDateKey,
-  hasWeekendEventsInWeek,
+  getWeekendDayFlags,
   MAX_LIVE_CYCLE_SECONDS,
   MIN_LIVE_CYCLE_SECONDS,
 } from "@/lib/date-utils";
@@ -384,11 +384,12 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               {WEEK_OFFSETS.map((offset) => {
                 const mondayKey = getWeekStartDateKey(nowParts.dateKey, offset);
                 const { week } = getIsoWeekInfo(mondayKey);
-                const includeWeekend = hasWeekendEventsInWeek(
+                const { maxDayIndex } = getWeekendDayFlags(
                   payload.events,
-                  mondayKey
+                  mondayKey,
+                  offset === 0 ? nowParts.dateKey : undefined
                 );
-                const range = formatWeekRangeLabel(mondayKey, includeWeekend);
+                const range = formatWeekRangeLabel(mondayKey, maxDayIndex);
                 const href = buildOffsetKioskUrl(
                   "/viikko",
                   offset,

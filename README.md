@@ -44,7 +44,7 @@ Tilu Info brings school calendar, lunch, staff, and office information into one 
 
 <ul>
   <li>Large-screen live, week, month, and office boards; <code>/kiosk</code> is the display launcher.</li>
-  <li>Timed live-board rotation, a Helsinki-time clock, and the active period indicator.</li>
+  <li>Adaptive live-board rotation (shifting focus toward next week late in the week), a Helsinki-time clock, and the active period indicator.</li>
   <li>Live open/closed status and opening hours on the <code>/kanslia</code> board.</li>
   <li>QR shortcut from the launcher to the student-facing site.</li>
   <li>Finnish/English labels with the shared <code>BilingualText</code> component.</li>
@@ -59,7 +59,7 @@ Tilu Info brings school calendar, lunch, staff, and office information into one 
 | Route | Purpose |
 | --- | --- |
 | `/` | Student calendar and `.ics` subscription options |
-| `/live` | Automatically cycling live calendar board |
+| `/live` | Adaptive automatically cycling live calendar board |
 | `/viikko` | Week calendar board |
 | `/kuukausi` | Month calendar board |
 | `/ruokavuorot` | Lunch-shift schedule and search |

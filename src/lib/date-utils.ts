@@ -356,8 +356,17 @@ export function formatDateRangeLabel(
   return `${start.day}.${start.month}.${start.year}–${end.day}.${end.month}.${end.year}`;
 }
 
-export function formatWeekRangeLabel(mondayDateKey: string, includeWeekend: boolean): string {
-  const endKey = addDaysToDateKey(mondayDateKey, includeWeekend ? 6 : 4);
+export function formatWeekRangeLabel(
+  mondayDateKey: string,
+  includeWeekendOrMaxDayIndex: boolean | number
+): string {
+  const endOffset =
+    typeof includeWeekendOrMaxDayIndex === "number"
+      ? includeWeekendOrMaxDayIndex
+      : includeWeekendOrMaxDayIndex
+        ? 6
+        : 4;
+  const endKey = addDaysToDateKey(mondayDateKey, endOffset);
   return formatDateRangeLabel(mondayDateKey, endKey);
 }
 
@@ -488,6 +497,60 @@ export function partitionWeekEvents(
   };
 }
 
+export interface WeekendDayFlags {
+  includeSaturday: boolean;
+  includeSunday: boolean;
+  /** Highest weekday index (4 = Fri, 5 = Sat, 6 = Sun) needed for partitioning & range labels. */
+  maxDayIndex: number;
+}
+
+/**
+ * Determines independently whether Saturday (idx 5) and Sunday (idx 6) should be
+ * shown for the week starting at `mondayKey` (true if that day has dedicated
+ * non-spanning events, or matches `todayDateKey`).
+ */
+export function getWeekendDayFlags(
+  events: CalendarEvent[],
+  mondayKey: string,
+  todayDateKey?: string
+): WeekendDayFlags {
+  const { spanningEvents } = partitionWeekEvents(events, mondayKey, 5);
+  const spanningIds = new Set(spanningEvents.map((ev) => ev.id));
+  const saturdayKey = addDaysToDateKey(mondayKey, 5);
+  const sundayKey = addDaysToDateKey(mondayKey, 6);
+
+  const includeSaturday =
+    saturdayKey === todayDateKey ||
+    getEventsForDateKey(events, saturdayKey).some((ev) => !spanningIds.has(ev.id));
+  const includeSunday =
+    sundayKey === todayDateKey ||
+    getEventsForDateKey(events, sundayKey).some((ev) => !spanningIds.has(ev.id));
+
+  const maxDayIndex = includeSunday ? 6 : includeSaturday ? 5 : 4;
+  return { includeSaturday, includeSunday, maxDayIndex };
+}
+
+/**
+ * Returns the 0-based weekday indices (Mon=0..Sun=6) to render for a week:
+ * always Mon–Fri (0..4), plus Saturday (5) and/or Sunday (6) independently
+ * when that day has dedicated events or matches `todayDateKey`.
+ */
+export function getVisibleWeekDayIndices(
+  events: CalendarEvent[],
+  mondayKey: string,
+  todayDateKey?: string
+): number[] {
+  const { includeSaturday, includeSunday } = getWeekendDayFlags(
+    events,
+    mondayKey,
+    todayDateKey
+  );
+  const indices = [0, 1, 2, 3, 4];
+  if (includeSaturday) indices.push(5);
+  if (includeSunday) indices.push(6);
+  return indices;
+}
+
 /**
  * Returns true if Saturday or Sunday of the week starting at `mondayKey` has any
  * dedicated events (excluding week-spanning all-day banner events).
@@ -496,14 +559,8 @@ export function hasWeekendEventsInWeek(
   events: CalendarEvent[],
   mondayKey: string
 ): boolean {
-  const { spanningEvents } = partitionWeekEvents(events, mondayKey, 5);
-  const spanningIds = new Set(spanningEvents.map((ev) => ev.id));
-  const saturdayKey = addDaysToDateKey(mondayKey, 5);
-  const sundayKey = addDaysToDateKey(mondayKey, 6);
-  return (
-    getEventsForDateKey(events, saturdayKey).some((ev) => !spanningIds.has(ev.id)) ||
-    getEventsForDateKey(events, sundayKey).some((ev) => !spanningIds.has(ev.id))
-  );
+  const { includeSaturday, includeSunday } = getWeekendDayFlags(events, mondayKey);
+  return includeSaturday || includeSunday;
 }
 
 /**

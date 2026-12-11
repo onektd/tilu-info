@@ -10,9 +10,10 @@ import {
   getEnglishWeekdayFullName,
   getIsoWeekInfo,
   getPeriodLabelForRange,
+  getVisibleWeekDayIndices,
   getWeekdayFullName,
   getWeekStartDateKey,
-  hasWeekendEventsInWeek,
+  getWeekendDayFlags,
   partitionWeekEvents,
 } from "@/lib/date-utils";
 import { useKioskState } from "@/lib/use-kiosk-clock";
@@ -40,10 +41,19 @@ export function WeekBoard({ payload }: WeekBoardProps) {
   const mondayKey = getWeekStartDateKey(nowParts.dateKey, offset);
   const { week } = getIsoWeekInfo(mondayKey);
 
-  const hasWeekendEvents = hasWeekendEventsInWeek(payload.events, mondayKey);
+  const { maxDayIndex } = getWeekendDayFlags(
+    payload.events,
+    mondayKey,
+    nowParts.dateKey
+  );
+  const visibleDayIndices = getVisibleWeekDayIndices(
+    payload.events,
+    mondayKey,
+    nowParts.dateKey
+  );
 
-  const dayCount = hasWeekendEvents ? 7 : 5;
-  const weekEndKey = addDaysToDateKey(mondayKey, dayCount - 1);
+  const partitionDayCount = maxDayIndex + 1;
+  const weekEndKey = addDaysToDateKey(mondayKey, maxDayIndex);
   const periodLabel = getPeriodLabelForRange(
     payload.periods,
     mondayKey,
@@ -53,10 +63,10 @@ export function WeekBoard({ payload }: WeekBoardProps) {
   const { spanningEvents, getDayEvents } = partitionWeekEvents(
     payload.events,
     mondayKey,
-    dayCount
+    partitionDayCount
   );
 
-  const days = Array.from({ length: dayCount }, (_, idx) => {
+  const days = visibleDayIndices.map((idx) => {
     const dateKey = addDaysToDateKey(mondayKey, idx);
     return {
       idx,
@@ -71,9 +81,9 @@ export function WeekBoard({ payload }: WeekBoardProps) {
     };
   });
 
-  const rangeLabel = formatWeekRangeLabel(mondayKey, hasWeekendEvents);
+  const rangeLabel = formatWeekRangeLabel(mondayKey, maxDayIndex);
   const offsetBadge = formatOffsetBadgeLabel("week", offset);
-  const gridStyle = { "--day-count": dayCount } as CSSProperties;
+  const gridStyle = { "--day-count": days.length } as CSSProperties;
 
   return (
     <KioskFrame
