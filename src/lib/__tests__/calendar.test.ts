@@ -135,6 +135,25 @@ test("categorizeEvent detects exams, abi events, holidays, and festivities", () 
   assert.equal(categorizeEvent("Opopäivystys kirjaston edessä", null), "general");
 });
 
+test("categorizeEvent detects YO matriculation exams without false-positives", () => {
+  // Positive matches
+  assert.equal(categorizeEvent("YO-koe", null), "yo");
+  assert.equal(categorizeEvent("YO: Äidinkieli", null), "yo");
+  assert.equal(categorizeEvent("YO-kirjoitukset", null), "yo");
+  assert.equal(categorizeEvent("YO matematiikka", null), "yo");
+  assert.equal(categorizeEvent("yo englanti", null), "yo");
+  assert.equal(categorizeEvent("Ylioppilaskoe", null), "yo");
+  assert.equal(categorizeEvent("Ylioppilastutkinto", null), "yo");
+  assert.equal(categorizeEvent("Ylioppilaskirjoitukset", null), "yo");
+
+  // Non-matches (words containing "yo" as substring or non-exam ylioppilas events)
+  assert.equal(categorizeEvent("Tokyo-teemapäivä", null), "event");
+  assert.equal(categorizeEvent("Crayon-työpaja", null), "general");
+  assert.equal(categorizeEvent("Yolo-kerho", null), "general");
+  assert.equal(categorizeEvent("Kyoto-vierailu", null), "event");
+  assert.equal(categorizeEvent("Ylioppilasjuhla", null), "abi");
+});
+
 test("parseIcsTextToPayload handles DATE, UTC, DST, milestones, and RRULE overrides", () => {
   const sampleIcs = [
     "BEGIN:VCALENDAR",

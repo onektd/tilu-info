@@ -72,6 +72,10 @@
   flex-shrink: 0;
 }
 
+.weekBannerBtn[data-category="yo"] .categoryDot {
+  background: var(--ytl-gold);
+}
+
 .weekBannerBtn[data-category="exam"] .categoryDot {
   background: var(--cat-exam-accent);
 }

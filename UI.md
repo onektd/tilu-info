@@ -13,7 +13,7 @@ Contents: 1 Principles · 2 Border-radius hierarchy & surface geometry · 3 Spac
 3. **Intentional radius hierarchy (no pinched `4px` inner corners).** Outer panels, toolbars, and modals use `20px`–`24px` (`--r-xl` / `--r-2xl`); inner cards use `12px`–`16px` (`--r-md` / `--r-lg`) with matched `12px`–`16px` padding; all interactive buttons, segmented tabs, search inputs, and status/category pills use true capsules (`--r-pill: 9999px`). Never use `corner-shape: squircle`, percentage radii (except `50%` on true circles), or viewport-scaled radii.
 4. **Tokens only.** No raw `px` radii, no raw hex colors, and no raw `font-weight`/`font-size` numbers in component CSS. The only exceptions are `1px` borders/dividers, `3px` progress track height, `50%` for circular dots, and `viewport.themeColor` (`"#ffffff"`) in `src/app/layout.tsx`.
 5. **One font, four weights.** Poppins `400` / `500` / `600` / `700` (`latin` + `latin-ext`), all loaded via `next/font/google`. Never use `300`, `800`, `900`, `Inter`, or `Plus_Jakarta_Sans`.
-6. **Tilu red is the only brand accent.** Category colors (`exam`, `abi`, `holiday`, `event`, `general`) are semantic and delivered via category-tinted calendar cards (`--cat-{name}-bg`, `--cat-{name}-border`, `--cat-{name}-accent` left bar) and `MonthBoard` / `EventDetailModal` accents — without redundant wrapping category badges on week cards.
+6. **Tilu red is the only brand accent.** Category colors (`yo`, `exam`, `abi`, `holiday`, `event`, `general`) are semantic and delivered via category-tinted calendar cards (`--cat-{name}-bg`, `--cat-{name}-border`, `--cat-{name}-accent` left bar; `--ytl-gold-*` animated metallic gold gradient for `yo` matriculation exams) and `MonthBoard` / `EventDetailModal` accents — without redundant wrapping category badges on week cards.
 7. **Two surfaces, one system.** The student site (mobile-first, fixed type scale) and the wall-mounted kiosk displays (`/live`, `/viikko`, `/kuukausi`, `/kanslia`, fluid `.kiosk` type scale) share every color, radius, motion, and spacing token.
 8. **Never make kiosk UI dense.** Kiosk displays must stay effortless to read from across a room: minimum `--t-sm` fluid body copy, generous `--s-*` spacing, max 2 columns on `/kanslia` staff cards, and `QR_QUIET_ZONE = 2` on `HomeQrBadge`.
 
@@ -180,6 +180,7 @@ text-box: trim-both cap alphabetic;
 
 | Category | Accent (dot) | Bg (pill) | Border | Ink (text on bg) | Contrast |
 | :-- | :-- | :-- | :-- | :-- | :-- |
+| `yo` YTL gold | `#d6ae66` | `#f9f1df` / `#eed9ab` / `#f3e2bc` | `#c99b49` | `#5c4112` | `~8.0:1` / `~6.5:1` |
 | `exam` amber | `#d97706` | `#fffbeb` | `#fde68a` | `#92400e` | `6.84:1` |
 | `abi` indigo | `#4f46e5` | `#eef2ff` | `#c7d2fe` | `#3730a3` | `8.88:1` |
 | `holiday` emerald | `#059669` | `#ecfdf5` | `#a7f3d0` | `#065f46` | `7.29:1` |
@@ -189,6 +190,7 @@ text-box: trim-both cap alphabetic;
 ### 5.5 Status & special tokens
 - **Status:** `--ok: #059669` (pair with `--cat-holiday-bg` / `--cat-holiday-ink`) · `--warn: #d97706` (pair with `--cat-exam-bg` / `--cat-exam-ink`) · `--danger: var(--red-600)` (pair with `--red-50` / `--red-700`).
 - **KTD Intro Gradient (`KioskFadeInOverlay`):** `--ktd-grad-1`..`--ktd-grad-5` live in `globals.css`.
+- **YTL Gold (`yo` matriculation exams):** `--ytl-gold`, `--ytl-gold-light`, `--ytl-gold-mid`, `--ytl-gold-highlight`, `--ytl-gold-border`, `--ytl-gold-ink`, `--ytl-gold-shadow`, `--ytl-gold-shadow-hover` live in `globals.css`.
 
 ---
 
@@ -219,7 +221,7 @@ text-box: trim-both cap alphabetic;
 ### 7.2 Accessibility media queries
 - `@media (prefers-reduced-motion: reduce)`:
   - `globals.css` sets `scroll-behavior: auto; transition-property: opacity;` and `button:active:not(:disabled) { transform: none; }`.
-  - Every CSS Module using `--ease-pop` transforms or `@keyframes` (`modalPop`, `popoverIn*`, `copyPop`, `badgePulse`, hover/active `translateY`/`scale`) MUST also provide explicit `@media (prefers-reduced-motion: reduce)` overrides (`transform: none; animation: none; transition: none;` as appropriate).
+  - Every CSS Module using `--ease-pop` transforms or `@keyframes` (`modalPop`, `popoverIn*`, `copyPop`, `badgePulse`, `ytlGoldShimmer`, hover/active `translateY`/`scale`) MUST also provide explicit `@media (prefers-reduced-motion: reduce)` overrides (`transform: none; animation: none; transition: none;` as appropriate).
 - `@media (prefers-reduced-transparency: reduce)`:
   - `globals.css` overrides `--bg-glass: #ffffff; --glass-blur: none;`, automatically making sticky/kiosk headers opaque.
 - `@media (prefers-contrast: more)`:
@@ -238,7 +240,7 @@ text-box: trim-both cap alphabetic;
 | `SiteFooter` | `SiteFooter/SiteFooter.tsx` | Non-card editorial footer (`student` & `launcher` variants) with `border-top: 1px solid var(--border-hairline)`, `KtdLogo`, Finnish disclaimer, `/ehdot` link (`--r-xs`), `hello@ktd.one`, and subtle inline `/kiosk` link (`--r-xs`) |
 | `ModalDialog` | `ModalDialog/ModalDialog.tsx` | Portal modal (`Escape`, `Tab`/`Shift+Tab` trap, `aria-modal="true"`); `--r-2xl` (`24px`) `--bg-surface`, `--p0: var(--s-4)` (`16px`), `modalPop` (`340ms var(--ease-pop)`), `44px` (`--s-11`) circular `--r-pill` `.closeBtn` |
 | `WeekBannerStrip` | `WeekBannerStrip/WeekBannerStrip.tsx` | Clean white card (`--bg-surface`, `--r-lg` `16px`, symmetric `--p0: var(--s-3)` `12px`, hairline inset ring + `--shadow-1`), `8px` category dot + category `Badge`, `--r-pill` `.bannerDatePill`, wraps below `1024px`, `--ease-pop` press |
-| `EventCard` | `EventCard/EventCard.tsx` | Clean white `<button>` card (`--bg-surface`, `--r-md` `12px`, symmetric `--p1: var(--s-3)` `12px`, hairline inset ring); `8px` circular `.categoryDot` (`--cat-*-accent`) + subtle category `Badge` `pill`; hover lift (`translateY(-1px)` + `--shadow-1`) and `--ease-pop` press (`scale(0.97)`) |
+| `EventCard` | `EventCard/EventCard.tsx` | Category-tinted `<button>` card (`--r-md` `12px`, symmetric `--p1: var(--s-3)` `12px`, `--s-1` left accent bar); `yo` variant uses `--ytl-gold-*` tokens with `ytlGoldShimmer` (`7s ease-in-out infinite`, static under `prefers-reduced-motion`), `--ytl-gold-shadow`, and `--ytl-gold-ink` text; hover lift (`translateY(-1px)` + `--shadow-1`) and `--ease-pop` press (`scale(0.97)`) |
 | `DayCard` | `DayCard/DayCard.tsx` | Clean `#f5f5f7` (`--bg-tonal`) panel (`--r-lg` `16px` student / `--kiosk-panel-radius` `20px` kiosk, `--p0: var(--s-3)` `12px`, hairline inset ring); `.dayWeekend` stays `#f5f5f7`; `.dayToday` uses `--bg-today` (`#fff4f3`) + hairline `--accent-border` + pulsing `6px` dot on `'Tänään'` |
 | `KansliaCards` | `KansliaCards/KansliaCards.tsx` | Shared `KansliaStatusCard` (`--r-md` student / `--r-lg` kiosk, symmetric `--p1`, `6px`/`8px` pulsing `.statusDot`), `KansliaScheduleCard` (`--bg-surface`, `--r-md`/`--r-lg`, `--bg-today` active), `StaffContactCard` (`--bg-surface`, `--r-lg` `16px`) → `.contactRow` (`--bg-tonal`, `--r-md` `12px`, symmetric `--p2`) → `.copyBtn` (`--r-pill` + `copyPop` `280ms var(--ease-pop)`) |
 | `StudentShell` | `StudentShell/StudentShell.tsx` | Full-width sticky frosted glass `<header>` (`--bg-glass` + `--glass-blur`, `border-bottom: 1px solid var(--border-hairline)`), inner `.headerInner` aligned to `1360px`; segmented `.nav` (`--r-pill`, `--bg-tonal`) with JS-measured sliding `.navIndicator` pill (`--bg-surface`, `--shadow-1`, `320ms var(--ease-pop)`) |
@@ -251,7 +253,7 @@ text-box: trim-both cap alphabetic;
 | `KansliaBoard` | `KansliaBoard/KansliaBoard.tsx` | Tonal `.panel` (`--kiosk-panel-radius` `20px`, `--p0: var(--s-4)` `16px`, hairline ring), hairline dividers, `--r-md` `.emptyNotice`, max 2-column `.secretaryList` inside `AutoScrollList` |
 | `DisplayHeader`, `HomeQrBadge` | `DisplayHeader/DisplayHeader.tsx`, `HomeQrBadge/HomeQrBadge.tsx` | Frosted glass kiosk header (`--r-xl` `20px`, `--bg-glass` + `--glass-blur`, `--p0: var(--s-2)` `padding-inline: var(--s-5)`), hairline dividers, `--t-3xl` / `--w-semibold` clock; `HomeQrBadge` (`--r-md` outer, `--r-sm` inner, `QR_QUIET_ZONE = 2`) |
 | `KioskFrame` | `KioskFrame/KioskFrame.tsx` | Pure white `#ffffff` canvas (`--bg-canvas`), applies `.kiosk` fluid-type scope, `--kiosk-safe-border` (`?border=`), `--kiosk-pad-*`, `--kiosk-gap`, `DisplayHeader` |
-| `EventDetailModal` | `EventDetailModal/EventDetailModal.tsx` | Anchored popover (`--r-xl` `20px`, `--bg-surface`, `--shadow-3`, `280ms var(--ease-pop)` entrance, `180ms var(--ease)` re-anchor); `44px` circular `--r-pill` `.closeBtn`; `--r-md` `--bg-tonal` `.infoBlock` & `.attachmentLink`; `8px` circular `.categoryDot` |
+| `EventDetailModal` | `EventDetailModal/EventDetailModal.tsx` | Anchored popover (`--r-xl` `20px`, `--bg-surface`, `--shadow-3`, `280ms var(--ease-pop)` entrance, `180ms var(--ease)` re-anchor); `44px` circular `--r-pill` `.closeBtn`; `--r-md` `--bg-tonal` `.infoBlock` (gold-tinted for `yo`) & `.attachmentLink`; `8px` circular `.categoryDot` |
 | `SubscribeModal` | `SubscribeModal/SubscribeModal.tsx` | Uses `ModalDialog` (`--r-2xl` `24px`) → `.optionBtn` (`--bg-tonal`, `--r-md` `12px`, `copyPop` feedback) → `.optionIcon` (`--bg-surface`, `--r-sm` `10px`) |
 | `StudentSkeleton` | `StudentSkeleton/StudentSkeleton.tsx` | Route skeleton inside `StudentShell`; tonal `.panel` (`--r-xl` `20px`) & `.dayCard` (`--r-lg` `16px`) with explicit `--r-md` (`12px`) / `--r-pill` skeleton blocks; respects `prefers-reduced-motion` |
 | `TiluLogo`, `KtdLogo` | `TiluLogo/TiluLogo.tsx`, `KtdLogo/KtdLogo.tsx` | Brand wordmarks; no radius |

@@ -1,3 +1,13 @@
+@keyframes ytlGoldShimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
 .card {
   --p1: var(--s-3);
   width: 100%;
@@ -54,6 +64,36 @@
   gap: var(--s-2);
   min-width: 0;
   max-width: 100%;
+}
+
+.card[data-category="yo"] {
+  border-color: var(--ytl-gold-border);
+  border-left: var(--s-1) solid var(--ytl-gold);
+  background: linear-gradient(
+    125deg,
+    var(--ytl-gold-light) 0%,
+    var(--ytl-gold-mid) 35%,
+    var(--ytl-gold-light) 55%,
+    var(--ytl-gold-highlight) 80%,
+    var(--ytl-gold-light) 100%
+  );
+  background-size: 220% 220%;
+  box-shadow: var(--ytl-gold-shadow);
+  animation: ytlGoldShimmer 7s ease-in-out infinite;
+}
+
+.card[data-category="yo"]:hover {
+  box-shadow: var(--ytl-gold-shadow-hover);
+}
+
+.card[data-category="yo"] .eventTime,
+.card[data-category="yo"] .eventTitle,
+.card[data-category="yo"] .locationInline,
+.card[data-category="yo"] .locationRow,
+.card[data-category="yo"] .chevron,
+.card[data-category="yo"] .descSnippet,
+.card[data-category="yo"] .descFull {
+  color: var(--ytl-gold-ink);
 }
 
 .card[data-category="exam"] {
@@ -204,6 +244,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .card[data-category="yo"] {
+    animation: none;
+    background-position: 0% 50%;
+  }
+
   .card:hover,
   .card:active:not(:disabled),
   .card:hover .chevron {

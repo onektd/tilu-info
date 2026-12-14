@@ -186,6 +186,13 @@
   background: var(--cat-general-accent);
 }
 
+.categoryDot[data-category="yo"] {
+  background: var(--ytl-gold);
+  box-shadow:
+    0 0 0 2px var(--ytl-gold-light),
+    0 0 0 3px var(--ytl-gold-border);
+}
+
 .categoryDot[data-category="exam"] {
   background: var(--cat-exam-accent);
 }
@@ -216,6 +223,16 @@
   background: var(--bg-tonal);
   border: none;
   box-shadow: inset 0 0 0 1px var(--border-hairline);
+}
+
+.infoBlock[data-category="yo"] {
+  background: var(--ytl-gold-light);
+  box-shadow: inset 0 0 0 1px var(--ytl-gold-border);
+}
+
+.infoBlock[data-category="yo"] .locationRow,
+.infoBlock[data-category="yo"] .locationLabel {
+  color: var(--ytl-gold-ink);
 }
 
 .badges {

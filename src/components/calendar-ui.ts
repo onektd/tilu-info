@@ -2,6 +2,7 @@ import type { CalendarEvent, EventCategory } from "@/lib/calendar-types";
 import { getEventDayTimeInfo, type HelsinkiParts } from "@/lib/date-utils";
 
 export const CATEGORY_LABELS: Record<EventCategory, { fi: string; en: string }> = {
+  yo: { fi: "YO-koe", en: "Matriculation Exam" },
   exam: { fi: "Koe / Arviointi", en: "Exam" },
   abi: { fi: "Abi", en: "Seniors" },
   holiday: { fi: "Loma", en: "Holiday" },
@@ -10,6 +11,7 @@ export const CATEGORY_LABELS: Record<EventCategory, { fi: string; en: string }> 
 };
 
 export const CATEGORY_LABELS_FI: Record<EventCategory, string> = {
+  yo: CATEGORY_LABELS.yo.fi,
   exam: CATEGORY_LABELS.exam.fi,
   abi: CATEGORY_LABELS.abi.fi,
   holiday: CATEGORY_LABELS.holiday.fi,

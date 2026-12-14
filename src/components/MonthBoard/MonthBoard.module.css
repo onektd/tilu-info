@@ -269,6 +269,25 @@
   flex-shrink: 0;
 }
 
+.eventPill[data-category="yo"] {
+  background: linear-gradient(
+    125deg,
+    var(--ytl-gold-light) 0%,
+    var(--ytl-gold-mid) 50%,
+    var(--ytl-gold-light) 100%
+  );
+  box-shadow: inset 0 0 0 1px var(--ytl-gold-border);
+}
+
+.eventPill[data-category="yo"] .pillDot {
+  background: var(--ytl-gold);
+}
+
+.eventPill[data-category="yo"] .pillTime,
+.eventPill[data-category="yo"] .pillTitle {
+  color: var(--ytl-gold-ink);
+}
+
 .eventPill[data-category="exam"] .pillDot {
   background: var(--cat-exam-accent);
 }

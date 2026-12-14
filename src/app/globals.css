@@ -99,6 +99,16 @@
   --cat-exam-border: #fde68a;
   --cat-exam-ink: #92400e;
 
+  /* YTL Gold (Matriculation Exam / YO) */
+  --ytl-gold: #d6ae66;
+  --ytl-gold-light: #f9f1df;
+  --ytl-gold-mid: #eed9ab;
+  --ytl-gold-highlight: #f3e2bc;
+  --ytl-gold-border: #c99b49;
+  --ytl-gold-ink: #5c4112;
+  --ytl-gold-shadow: 0 2px 10px rgb(214 174 102 / 0.22), 0 1px 3px rgb(92 65 18 / 0.08);
+  --ytl-gold-shadow-hover: 0 4px 14px rgb(214 174 102 / 0.30), 0 2px 6px rgb(92 65 18 / 0.10);
+
   --cat-abi-accent: #4f46e5;
   --cat-abi-bg: #eef2ff;
   --cat-abi-border: #c7d2fe;

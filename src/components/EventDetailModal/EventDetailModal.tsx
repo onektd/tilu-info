@@ -286,7 +286,7 @@ export function EventDetailModal({
       </div>
 
       <div className={styles.body}>
-        <div className={styles.infoBlock}>
+        <div className={styles.infoBlock} data-category={event.category}>
           <div className={styles.badges}>
             <Badge
               variant="category"

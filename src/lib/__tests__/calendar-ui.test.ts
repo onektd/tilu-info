@@ -46,12 +46,13 @@ function makeNow(hour: number, minute: number, dateKey = "2026-12-09"): Helsinki
 }
 
 test("CATEGORY_LABELS and CATEGORY_LABELS_FI cover every category with FI/EN strings", () => {
-  const categories: EventCategory[] = ["exam", "abi", "holiday", "event", "general"];
+  const categories: EventCategory[] = ["yo", "exam", "abi", "holiday", "event", "general"];
   for (const cat of categories) {
     assert.ok(CATEGORY_LABELS[cat].fi.length > 0);
     assert.ok(CATEGORY_LABELS[cat].en.length > 0);
     assert.equal(CATEGORY_LABELS_FI[cat], CATEGORY_LABELS[cat].fi);
   }
+  assert.deepEqual(CATEGORY_LABELS.yo, { fi: "YO-koe", en: "Matriculation Exam" });
   assert.deepEqual(CATEGORY_LABELS.event, { fi: "Tapahtuma", en: "Event" });
 });
 

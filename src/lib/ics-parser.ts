@@ -83,6 +83,13 @@ export function cleanDescriptionFull(raw: string | undefined): string | null {
   return normalized || null;
 }
 
+const YO_EXAM_PATTERN =
+  /\byo\b|ylioppilasko(?:e|ke)|ylioppilastutkin|ylioppilaskirjoituk/i;
+
+export function isYoExamTitle(title: string): boolean {
+  return YO_EXAM_PATTERN.test(title);
+}
+
 export function categorizeEvent(title: string, description: string | null): EventCategory {
   const hay = `${title} ${description ?? ""}`.toLowerCase();
 
@@ -94,8 +101,12 @@ export function categorizeEvent(title: string, description: string | null): Even
     return "holiday";
   }
 
+  if (isYoExamTitle(title)) {
+    return "yo";
+  }
+
   if (
-    /(uusinta|\bkoe\b|koeviikko|\byo-|\byo\b|ylioppilas|kirjoituk|preli|palkki\s*[1-8]|arvioinnit|arviointi)/.test(
+    /(uusinta|\bkoe\b|koeviikko|kirjoituk|preli|palkki\s*[1-8]|arvioinnit|arviointi)/.test(
       hay
     )
   ) {
