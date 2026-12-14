@@ -21,9 +21,8 @@
 }
 
 .weekBannerBtn {
-  --r0: var(--r-md);
-  --p0: var(--s-2);
-  --r1: max(calc(var(--r0) - var(--p0)), var(--r-min));
+  --r0: var(--r-lg);
+  --p0: var(--s-3);
   flex: 1 1 280px;
   min-width: 0;
   display: flex;
@@ -32,22 +31,20 @@
   gap: var(--s-2) var(--s-3);
   padding: var(--p0);
   border-radius: var(--r0);
-  border: 1px solid var(--border-subtle);
-  border-left: var(--s-1) solid var(--cat-general-accent);
+  border: none;
   background: var(--bg-surface);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1px var(--border-hairline), var(--shadow-1);
   text-align: left;
   cursor: pointer;
   transition:
-    transform 120ms var(--ease),
-    box-shadow 150ms var(--ease),
-    border-color 150ms var(--ease),
-    filter 150ms var(--ease);
+    transform 220ms var(--ease-pop),
+    box-shadow 180ms var(--ease),
+    background-color 180ms var(--ease);
 }
 
 .weekBannerBtn:hover {
-  filter: brightness(0.975);
-  box-shadow: var(--shadow-2);
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 0 1px var(--border-subtle), var(--shadow-2);
 }
 
 .weekBannerBtn:hover .chevron {
@@ -58,34 +55,41 @@
   transform: scale(0.97);
 }
 
-.weekBannerBtn[data-category="exam"] {
-  border-color: var(--cat-exam-border);
-  border-left: var(--s-1) solid var(--cat-exam-accent);
-  background: var(--cat-exam-bg);
+.bannerMeta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  min-width: 0;
+  max-width: 100%;
 }
 
-.weekBannerBtn[data-category="abi"] {
-  border-color: var(--cat-abi-border);
-  border-left: var(--s-1) solid var(--cat-abi-accent);
-  background: var(--cat-abi-bg);
+.categoryDot {
+  width: var(--s-2);
+  height: var(--s-2);
+  border-radius: 50%;
+  background: var(--cat-general-accent);
+  flex-shrink: 0;
 }
 
-.weekBannerBtn[data-category="holiday"] {
-  border-color: var(--cat-holiday-border);
-  border-left: var(--s-1) solid var(--cat-holiday-accent);
-  background: var(--cat-holiday-bg);
+.weekBannerBtn[data-category="exam"] .categoryDot {
+  background: var(--cat-exam-accent);
 }
 
-.weekBannerBtn[data-category="event"] {
-  border-color: var(--cat-event-border);
-  border-left: var(--s-1) solid var(--cat-event-accent);
-  background: var(--cat-event-bg);
+.weekBannerBtn[data-category="abi"] .categoryDot {
+  background: var(--cat-abi-accent);
 }
 
-.weekBannerBtn[data-category="general"] {
-  border-color: var(--cat-general-border);
-  border-left: var(--s-1) solid var(--cat-general-accent);
-  background: var(--cat-general-bg);
+.weekBannerBtn[data-category="holiday"] .categoryDot {
+  background: var(--cat-holiday-accent);
+}
+
+.weekBannerBtn[data-category="event"] .categoryDot {
+  background: var(--cat-event-accent);
+}
+
+.weekBannerBtn[data-category="general"] .categoryDot {
+  background: var(--cat-general-accent);
 }
 
 .bannerDatePill {
@@ -96,8 +100,9 @@
   align-items: center;
   justify-content: center;
   padding: var(--s-1) var(--s-2);
-  border-radius: var(--r1);
-  background: rgb(24 21 21 / 0.06);
+  border-radius: var(--r-pill);
+  background: var(--bg-tonal);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
   color: var(--ink-secondary);
   font-size: var(--t-xs);
   font-weight: var(--w-medium);
@@ -134,11 +139,16 @@
   font-weight: var(--w-medium);
   color: var(--ink-secondary);
   line-height: 1;
-  transition: transform 150ms var(--ease);
+  transition: transform 200ms var(--ease-pop);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .weekBannerBtn {
+    flex-wrap: nowrap;
+  }
+
+  .bannerMeta {
+    flex-shrink: 0;
     flex-wrap: nowrap;
   }
 
@@ -159,5 +169,11 @@
 @media (prefers-reduced-motion: reduce) {
   .animated {
     animation: none;
+  }
+
+  .weekBannerBtn:hover,
+  .weekBannerBtn:active:not(:disabled),
+  .weekBannerBtn:hover .chevron {
+    transform: none;
   }
 }

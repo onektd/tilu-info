@@ -7,14 +7,14 @@
 
 .weekLayer {
   position: absolute;
-  inset: 0;
+  inset: var(--s-1) var(--s-1) calc(var(--s-3) + var(--s-1)) var(--s-1);
   display: flex;
   flex-direction: column;
   gap: var(--kiosk-gap);
   will-change: transform, opacity;
   transition:
     transform 0.72s var(--ease),
-    opacity 0.6s ease;
+    opacity 0.6s var(--ease);
 }
 
 .weekLayerActive {
@@ -41,11 +41,12 @@
 
 .progressTrack {
   position: absolute;
-  left: var(--kiosk-safe-border, 0px);
-  right: var(--kiosk-safe-border, 0px);
-  bottom: var(--kiosk-safe-border, 0px);
-  height: var(--s-1);
-  background: rgb(24 21 21 / 0.06);
+  left: var(--s-1);
+  right: var(--s-1);
+  bottom: 0;
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: var(--border-hairline);
   overflow: hidden;
   z-index: 10;
 }
@@ -54,6 +55,7 @@
   width: 100%;
   height: 100%;
   background: var(--accent);
+  border-radius: var(--r-pill);
   transform-origin: left center;
   transform: scaleX(0);
   will-change: transform;
@@ -94,11 +96,14 @@
 
   .progressTrack {
     position: fixed;
+    left: var(--kiosk-safe-border, 0px);
+    right: var(--kiosk-safe-border, 0px);
+    bottom: var(--kiosk-safe-border, 0px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .weekLayer {
-    transition: opacity 0.35s ease;
+    transition: opacity 0.35s var(--ease);
   }
 }

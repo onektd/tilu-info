@@ -309,7 +309,12 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             <div className={styles.liveCard}>
               <Link href={liveHref} prefetch={false} className={styles.liveLink}>
                 <div className={styles.liveMeta}>
-                  <Badge variant="brandSolid" size="xs" radiusLevel="pill">
+                  <Badge
+                    variant="brandSolid"
+                    size="xs"
+                    radiusLevel="pill"
+                    pulseDot
+                  >
                     Animated Kiosk View
                   </Badge>
                   <span className={styles.routeTag}>{liveHref}</span>
@@ -325,7 +330,9 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               </Link>
               <button
                 type="button"
-                className={styles.liveCopyBtn}
+                className={`${styles.liveCopyBtn} ${
+                  copiedPath === liveHref ? styles.copyBtnDone : ""
+                }`}
                 onClick={() => handleCopy(liveHref)}
                 aria-label={`Copy URL ${liveHref}`}
               >
@@ -425,7 +432,9 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                     </Link>
                     <button
                       type="button"
-                      className={styles.copyBtn}
+                      className={`${styles.copyBtn} ${
+                        copiedPath === href ? styles.copyBtnDone : ""
+                      }`}
                       onClick={() => handleCopy(href)}
                       aria-label={`Copy URL ${href}`}
                     >
@@ -523,7 +532,9 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                     </Link>
                     <button
                       type="button"
-                      className={styles.copyBtn}
+                      className={`${styles.copyBtn} ${
+                        copiedPath === href ? styles.copyBtnDone : ""
+                      }`}
                       onClick={() => handleCopy(href)}
                       aria-label={`Copy URL ${href}`}
                     >
@@ -566,7 +577,12 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
             <div className={styles.liveCard}>
               <Link href={kansliaHref} prefetch={false} className={styles.liveLink}>
                 <div className={styles.liveMeta}>
-                  <Badge variant="brandSolid" size="xs" radiusLevel="pill">
+                  <Badge
+                    variant="brandSolid"
+                    size="xs"
+                    radiusLevel="pill"
+                    pulseDot
+                  >
                     Auto-Updated Info
                   </Badge>
                   <span className={styles.routeTag}>{kansliaHref}</span>
@@ -582,7 +598,9 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               </Link>
               <button
                 type="button"
-                className={styles.liveCopyBtn}
+                className={`${styles.liveCopyBtn} ${
+                  copiedPath === kansliaHref ? styles.copyBtnDone : ""
+                }`}
                 onClick={() => handleCopy(kansliaHref)}
                 aria-label={`Copy URL ${kansliaHref}`}
               >

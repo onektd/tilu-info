@@ -1,6 +1,8 @@
 import type { CalendarEvent } from "@/lib/calendar-types";
 import { formatDateRangeLabel } from "@/lib/date-utils";
+import { Badge } from "@/components/Badge/Badge";
 import { BilingualText } from "@/components/BilingualText/BilingualText";
+import { CATEGORY_LABELS } from "@/components/calendar-ui";
 import styles from "./WeekBannerStrip.module.css";
 
 export interface WeekBannerStripProps {
@@ -40,6 +42,14 @@ export function WeekBannerStrip({
           event.startDateKey,
           event.endDateKey
         );
+        const resolvedCategoryLabel = bilingual ? (
+          <BilingualText
+            fi={CATEGORY_LABELS[event.category].fi}
+            en={CATEGORY_LABELS[event.category].en}
+          />
+        ) : (
+          CATEGORY_LABELS[event.category].fi
+        );
 
         return (
           <button
@@ -50,20 +60,31 @@ export function WeekBannerStrip({
             data-event-popover-trigger="true"
             onClick={(e) => onSelectEvent(event, event.startDateKey, e.currentTarget)}
           >
-            <span className={`${styles.bannerDatePill} tabular-nums`}>
-              {coversFullWeek ? (
-                bilingual ? (
-                  <>
-                    <BilingualText fi="Koko viikko" en="All week" />
-                    {" · "}
-                    {dateRange}
-                  </>
+            <span className={styles.bannerMeta}>
+              <span className={styles.categoryDot} aria-hidden="true" />
+              <span className={`${styles.bannerDatePill} tabular-nums`}>
+                {coversFullWeek ? (
+                  bilingual ? (
+                    <>
+                      <BilingualText fi="Koko viikko" en="All week" />
+                      {" · "}
+                      {dateRange}
+                    </>
+                  ) : (
+                    `Koko viikko · ${dateRange}`
+                  )
                 ) : (
-                  `Koko viikko · ${dateRange}`
-                )
-              ) : (
-                dateRange
-              )}
+                  dateRange
+                )}
+              </span>
+              <Badge
+                variant="category"
+                category={event.category}
+                size="xs"
+                radiusLevel="pill"
+              >
+                {resolvedCategoryLabel}
+              </Badge>
             </span>
 
             <span className={styles.bannerTitle} lang="fi">

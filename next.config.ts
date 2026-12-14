@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["192.168.0.109", "10.210.46.45"],
+  allowedDevOrigins: ["192.168.0.109", "10.210.47.12"],
   cacheComponents: true,
   partialPrefetching: true,
   async headers() {

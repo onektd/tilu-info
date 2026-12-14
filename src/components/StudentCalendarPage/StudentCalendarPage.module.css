@@ -1,11 +1,10 @@
 .toolbar {
   --r0: var(--r-xl);
   --p0: var(--s-4);
-  --r1: max(calc(var(--r0) - var(--p0)), var(--r-min));
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  background: var(--bg-tonal);
+  border: none;
   border-radius: var(--r0);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
   padding: var(--p0);
   display: flex;
   flex-direction: column;
@@ -61,16 +60,17 @@
 .todayBtn,
 .subscribeBtn {
   min-height: var(--s-10);
-  padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-md);
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-pill);
+  border: none;
   font-size: var(--t-sm);
   font-weight: var(--w-medium);
   line-height: 1.3;
   cursor: pointer;
   transition:
     background-color 150ms var(--ease),
-    border-color 150ms var(--ease),
-    transform 120ms var(--ease);
+    box-shadow 150ms var(--ease),
+    transform 200ms var(--ease-pop);
 }
 
 .navBtn:active:not(:disabled),
@@ -87,20 +87,20 @@
 .navBtn {
   flex: 1 1 auto;
   min-width: 0;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
   color: var(--ink-primary);
 }
 
 .navBtn:hover:not(:disabled) {
-  border-color: var(--border-strong);
-  background: var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-strong), var(--shadow-1);
 }
 
 .todayBtn {
   flex: 0 0 auto;
   background: var(--bg-today);
-  border: 1px solid var(--accent-border);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
   color: var(--accent-ink);
 }
 
@@ -111,13 +111,13 @@
 .subscribeBtn {
   width: 100%;
   background: var(--red-600);
-  border: 1px solid var(--red-600);
+  box-shadow: inset 0 0 0 1px var(--red-600);
   color: var(--n-0);
 }
 
 .subscribeBtn:hover {
   background: var(--red-700);
-  border-color: var(--red-700);
+  box-shadow: inset 0 0 0 1px var(--red-700);
 }
 
 @keyframes weekSlideIn {
@@ -186,5 +186,11 @@
 @media (prefers-reduced-motion: reduce) {
   .grid {
     animation: weekFadeIn 180ms ease-out both;
+  }
+
+  .navBtn:active:not(:disabled),
+  .todayBtn:active:not(:disabled),
+  .subscribeBtn:active:not(:disabled) {
+    transform: none;
   }
 }

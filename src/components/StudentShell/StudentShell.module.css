@@ -13,29 +13,35 @@
   min-height: 100vh;
   background: var(--bg-canvas);
   color: var(--ink-primary);
-  padding: var(--s-4) var(--s-3) var(--s-8);
-}
-
-.container {
-  max-width: 1360px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-4);
 }
 
 .header {
-  --r0: var(--r-xl);
-  --p0: var(--s-3);
-  --r1: max(calc(var(--r0) - var(--p0)), var(--r-min));
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--r0);
-  box-shadow: var(--shadow-1);
-  padding: var(--p0);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.headerInner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--s-3);
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
+}
+
+.container {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--s-4) var(--s-3) var(--s-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
 }
 
 .brandRow {
@@ -52,7 +58,7 @@
   gap: var(--s-3);
   text-decoration: none;
   color: inherit;
-  border-radius: var(--r1);
+  border-radius: var(--r-xs);
 }
 
 .headerAction {
@@ -61,17 +67,39 @@
 }
 
 .nav {
-  --p1: var(--s-1);
-  --r2: max(calc(var(--r-md) - var(--p1)), var(--r-min));
+  position: relative;
   display: flex;
   gap: var(--s-1);
-  padding: var(--p1);
-  border-radius: var(--r-md);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
+  padding: var(--s-1);
+  border-radius: var(--r-pill);
+  background: var(--bg-tonal);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+}
+
+.navIndicator {
+  position: absolute;
+  top: var(--s-1);
+  bottom: var(--s-1);
+  left: 0;
+  border-radius: var(--r-pill);
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-hairline), var(--shadow-1);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, width;
+}
+
+.nav[data-indicator-ready="true"] .navIndicator {
+  opacity: 1;
+  transition:
+    transform 320ms var(--ease-pop),
+    width 320ms var(--ease-pop);
 }
 
 .navTab {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-width: 0;
   min-height: var(--s-10);
@@ -80,19 +108,17 @@
   justify-content: center;
   white-space: nowrap;
   padding: var(--s-2) var(--s-3);
-  border-radius: var(--r2);
+  border-radius: var(--r-pill);
   font-size: var(--t-sm);
   font-weight: var(--w-medium);
   text-decoration: none;
   color: var(--ink-secondary);
   background: transparent;
-  border: 1px solid transparent;
+  border: none;
   transition:
     background-color 150ms var(--ease),
     color 150ms var(--ease),
-    border-color 150ms var(--ease),
-    box-shadow 150ms var(--ease),
-    transform 120ms var(--ease);
+    transform 180ms var(--ease-pop);
 }
 
 .navTab:active:not(:disabled) {
@@ -101,21 +127,22 @@
 
 .navTab:hover {
   color: var(--ink-primary);
-  background: rgb(255 255 255 / 0.6);
 }
 
 .navTabActive {
   background: var(--bg-surface);
   color: var(--ink-primary);
   font-weight: var(--w-semibold);
-  border-color: var(--border-subtle);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1px var(--border-hairline), var(--shadow-1);
+}
+
+.nav[data-indicator-ready="true"] .navTabActive {
+  background: transparent;
+  box-shadow: none;
 }
 
 .navTabActive:hover {
-  background: var(--bg-surface);
   color: var(--ink-primary);
-  border-color: var(--border-subtle);
 }
 
 .main {
@@ -126,15 +153,15 @@
 }
 
 @media (min-width: 768px) {
-  .page {
-    padding: var(--s-6) var(--s-6) var(--s-10);
-  }
-
-  .header {
+  .headerInner {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: var(--p0) var(--s-4);
+    padding: var(--s-3) var(--s-6);
+  }
+
+  .container {
+    padding: var(--s-6) var(--s-6) var(--s-10);
   }
 
   .brandRow {
@@ -158,8 +185,24 @@
   }
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  .header {
+    backdrop-filter: none;
+    background: var(--bg-surface);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .main {
     animation: none;
+  }
+
+  .navIndicator,
+  .nav[data-indicator-ready="true"] .navIndicator {
+    transition: none;
+  }
+
+  .navTab:active:not(:disabled) {
+    transform: none;
   }
 }

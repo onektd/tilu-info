@@ -7,10 +7,11 @@
   justify-content: space-between;
   gap: var(--s-6);
   padding: var(--p0) var(--s-5);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur);
+  border: none;
   border-radius: var(--r0);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1px var(--border-hairline), var(--shadow-1);
   flex-shrink: 0;
   min-height: clamp(82px, 9.4dvh, 106px);
 }
@@ -25,7 +26,7 @@
 .divider {
   width: 1px;
   height: clamp(32px, 4.2vh, 48px);
-  background: var(--border-subtle);
+  background: var(--border-hairline);
   flex-shrink: 0;
 }
 
@@ -111,7 +112,7 @@
 .brandDivider {
   width: 1px;
   height: clamp(28px, 3.8dvh, 44px);
-  background: var(--border-subtle);
+  background: var(--border-hairline);
   flex-shrink: 0;
 }
 
@@ -193,7 +194,7 @@
     align-items: center;
     gap: var(--s-2) var(--s-3);
     padding-top: var(--s-2);
-    border-top: 1px solid var(--border-subtle);
+    border-top: 1px solid var(--border-hairline);
   }
 
   .timeCluster {
@@ -214,5 +215,12 @@
   .divider,
   .brandDivider {
     display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .header {
+    background: var(--bg-surface);
+    backdrop-filter: none;
   }
 }

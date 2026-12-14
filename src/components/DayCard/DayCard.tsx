@@ -45,7 +45,7 @@ export function DayCard({
   children,
 }: DayCardProps) {
   const pill = isToday ? (
-    <Badge variant="brandSolid" size="xs" radiusLevel="pill">
+    <Badge variant="brandSolid" size="xs" radiusLevel="pill" pulseDot>
       {bilingual ? <BilingualText fi="Tänään" en="Today" /> : "Tänään"}
     </Badge>
   ) : focusState === "focused" ? (

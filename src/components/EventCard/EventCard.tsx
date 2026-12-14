@@ -59,13 +59,15 @@ export function EventCard({
       onClick={(e) => onSelect(event, dateKey, e.currentTarget)}
     >
       <span className={styles.topRow}>
-        {time.isAllDay ? (
-          <Badge variant="neutral" size="xs" radiusLevel="pill">
-            {bilingual ? <BilingualText fi={time.fi} en={time.en} /> : time.fi}
-          </Badge>
-        ) : (
-          <span className={`${styles.eventTime} tabular-nums`}>{time.fi}</span>
-        )}
+        <span className={styles.topLeft}>
+          {time.isAllDay ? (
+            <Badge variant="neutral" size="xs" radiusLevel="pill">
+              {bilingual ? <BilingualText fi={time.fi} en={time.en} /> : time.fi}
+            </Badge>
+          ) : (
+            <span className={`${styles.eventTime} tabular-nums`}>{time.fi}</span>
+          )}
+        </span>
 
         <span className={styles.topRight}>
           {event.location && descriptionMode !== "none" ? (

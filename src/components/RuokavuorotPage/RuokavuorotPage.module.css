@@ -1,13 +1,10 @@
 .section {
   --r0: var(--r-xl);
-  --p0: var(--s-3);
-  --r1: max(calc(var(--r0) - var(--p0)), var(--r-min));
-  --p1: var(--s-2);
-  --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  --p0: var(--s-4);
+  background: var(--bg-tonal);
+  border: none;
   border-radius: var(--r0);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
   padding: var(--p0);
   display: flex;
   flex-direction: column;
@@ -53,10 +50,11 @@
   justify-content: center;
   gap: var(--s-1);
   min-height: var(--s-10);
-  padding: var(--s-1_5) var(--s-3);
-  border-radius: var(--r-md);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
+  padding: var(--s-1_5) var(--s-4);
+  border-radius: var(--r-pill);
+  background: var(--bg-surface);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
   color: var(--ink-primary);
   font-size: var(--t-sm);
   font-weight: var(--w-medium);
@@ -64,13 +62,13 @@
   white-space: nowrap;
   transition:
     background-color 150ms var(--ease),
-    border-color 150ms var(--ease),
-    transform 120ms var(--ease);
+    box-shadow 150ms var(--ease),
+    transform 200ms var(--ease-pop);
 }
 
 .openLink:hover {
-  background: var(--bg-canvas);
-  border-color: var(--border-strong);
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-strong), var(--shadow-1);
 }
 
 .openLink:active:not(:disabled) {
@@ -112,16 +110,17 @@
   width: 100%;
   min-height: var(--s-10);
   padding: var(--s-2) var(--s-10) var(--s-2) var(--s-10);
-  border-radius: var(--r-md);
-  border: 1px solid var(--border-strong);
-  background: var(--bg-canvas);
+  border-radius: var(--r-pill);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  background: var(--bg-surface);
   color: var(--ink-primary);
   font-family: var(--font);
   font-size: var(--t-sm);
   font-weight: var(--w-medium);
   line-height: 1.4;
   transition:
-    border-color 150ms var(--ease),
+    box-shadow 150ms var(--ease),
     background-color 150ms var(--ease);
 }
 
@@ -133,7 +132,7 @@
 .searchInput:focus-visible {
   outline: 2px solid var(--red-500);
   outline-offset: 2px;
-  border-color: var(--accent-strong);
+  box-shadow: inset 0 0 0 1px var(--accent-strong);
   background: var(--bg-surface);
 }
 
@@ -157,7 +156,7 @@
 }
 
 .clearButton:hover {
-  background: var(--bg-subtle);
+  background: var(--bg-tonal);
   color: var(--ink-primary);
 }
 
@@ -191,21 +190,21 @@
 
 .dayTabs {
   --p1: var(--s-1);
-  --r2: max(calc(var(--r-md) - var(--p1)), var(--r-min));
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--s-1_5);
+  gap: var(--s-1);
   padding: var(--p1);
-  border-radius: var(--r-md);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-pill);
+  background: var(--bg-tonal);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
 }
 
 .dayTab {
   min-height: var(--s-10);
   padding: var(--s-1_5) var(--s-2);
-  border-radius: var(--r2);
-  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  border: none;
   background: transparent;
   color: var(--ink-secondary);
   font-family: var(--font);
@@ -215,9 +214,8 @@
   transition:
     background-color 150ms var(--ease),
     color 150ms var(--ease),
-    border-color 150ms var(--ease),
     box-shadow 150ms var(--ease),
-    transform 120ms var(--ease);
+    transform 200ms var(--ease-pop);
 }
 
 .dayTab:active:not(:disabled) {
@@ -228,8 +226,7 @@
   background: var(--bg-surface);
   color: var(--ink-primary);
   font-weight: var(--w-semibold);
-  border-color: var(--border-subtle);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1px var(--border-hairline), var(--shadow-1);
 }
 
 .mobileDayBanner {
@@ -261,9 +258,10 @@
 
 .mobileCard {
   padding: var(--s-3);
-  border-radius: var(--r1);
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
@@ -289,7 +287,7 @@
   align-items: center;
   padding: var(--s-1) var(--s-2);
   border-radius: var(--r-pill);
-  background: var(--bg-subtle);
+  background: var(--bg-tonal);
   color: var(--ink-primary);
   font-size: var(--t-xs);
   font-weight: var(--w-semibold);
@@ -300,9 +298,9 @@
 /* Desktop (>= 768px) table */
 .tableFrame {
   width: 100%;
-  border-radius: var(--r1);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-canvas);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
   overflow: hidden;
 }
 
@@ -320,8 +318,8 @@
 }
 
 .scheduleTable thead th {
-  background: var(--bg-subtle);
-  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-tonal);
+  border-bottom: 1px solid var(--border-hairline);
   padding: var(--s-3) var(--s-4);
   vertical-align: top;
 }
@@ -371,8 +369,8 @@
   padding: var(--s-4);
   vertical-align: top;
   background: var(--bg-surface);
-  border-right: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
 }
 
 .shiftCellInner {
@@ -395,7 +393,8 @@
   padding: var(--s-1) var(--s-2);
   border-radius: var(--r-pill);
   background: var(--red-50);
-  border: 1px solid var(--red-200);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--red-200);
   color: var(--red-700);
   font-size: var(--t-sm);
   font-weight: var(--w-semibold);
@@ -407,8 +406,8 @@
 .courseCell {
   padding: var(--s-4);
   vertical-align: top;
-  border-right: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
 }
 
 .courseCell:last-child {
@@ -428,11 +427,12 @@
   display: inline-flex;
   align-items: center;
   padding: var(--s-1) var(--s-2);
-  border-radius: var(--r-sm);
-  background: var(--bg-subtle);
+  border-radius: var(--r-pill);
+  background: var(--bg-tonal);
   color: var(--ink-primary);
   font-size: var(--t-xs);
   font-weight: var(--w-medium);
+  font-variant-numeric: tabular-nums;
   line-height: 1.25;
   transition:
     background-color 150ms var(--ease),
@@ -472,24 +472,25 @@
   justify-content: center;
   align-items: center;
   padding: var(--s-2);
-  border-radius: var(--r1);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-canvas);
+  border-radius: var(--r-md);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  background: var(--bg-surface);
 }
 
 .scheduleImage {
   display: block;
   max-width: 100%;
   height: auto;
-  border-radius: var(--r2);
+  border-radius: var(--r-sm);
 }
 
 .viewerWrap {
   width: 100%;
-  border-radius: var(--r1);
+  border-radius: var(--r-md);
   overflow: hidden;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
 }
 
 .viewerFrame {
@@ -518,24 +519,27 @@
 .loadingBar {
   width: min(320px, 100%);
   height: var(--s-10);
-  border-radius: var(--r1);
-  background: var(--bg-subtle);
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
   animation: loadingPulse 1.6s var(--ease) infinite;
 }
 
 .loadingBody {
   width: 100%;
   height: clamp(280px, 42vh, 420px);
-  border-radius: var(--r1);
-  background: var(--bg-subtle);
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
   animation: loadingPulse 1.6s var(--ease) infinite;
 }
 
 .emptyState {
   padding: var(--s-6) var(--s-4);
-  border-radius: var(--r1);
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
   text-align: center;
 }
 
@@ -551,6 +555,11 @@
     animation: none;
     opacity: 0.75;
   }
+
+  .openLink:active:not(:disabled),
+  .dayTab:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 @media (pointer: coarse) {
@@ -561,7 +570,7 @@
   }
 
   .clearButton {
-    width: var(--s-10);
-    height: var(--s-10);
+    width: var(--s-11);
+    height: var(--s-11);
   }
 }

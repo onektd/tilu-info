@@ -155,12 +155,13 @@ function collectCssFiles(dir: string): string[] {
 test("CSS uses fixed deterministic border-radius tokens with zero squircle or viewport-scaled radii", () => {
   const globalsCss = readCss("app/globals.css");
   for (const [token, value] of [
+    ["--r-2xl", "24px"],
     ["--r-xl", "20px"],
     ["--r-lg", "16px"],
     ["--r-md", "12px"],
-    ["--r-sm", "8px"],
-    ["--r-xs", "4px"],
-    ["--r-min", "4px"],
+    ["--r-sm", "10px"],
+    ["--r-xs", "6px"],
+    ["--r-min", "6px"],
     ["--r-pill", "9999px"],
   ]) {
     assert.match(
@@ -169,6 +170,12 @@ test("CSS uses fixed deterministic border-radius tokens with zero squircle or vi
       `Expected ${token}: ${value}; in globals.css`
     );
   }
+
+  assert.match(
+    globalsCss,
+    /--ease-pop\s*:\s*[^;]+;/,
+    "Expected --ease-pop motion token in globals.css"
+  );
 
   for (const filePath of collectCssFiles(SRC_ROOT)) {
     const css = fs.readFileSync(filePath, "utf8");
@@ -240,17 +247,17 @@ test("Buttons, segmented controls, inputs, and status badges follow component-ti
   const calendarCss = readCss("components/StudentCalendarPage/StudentCalendarPage.module.css");
   assert.match(
     extractRuleBlock(calendarCss, ".navBtn,\n.todayBtn,\n.subscribeBtn"),
-    /border-radius\s*:\s*var\(--r-md\)\s*;/
+    /border-radius\s*:\s*var\(--r-pill\)\s*;/
   );
 
   const shellCss = readCss("components/StudentShell/StudentShell.module.css");
   const navBlock = extractRuleBlock(shellCss, ".nav");
-  assert.match(navBlock, /border-radius\s*:\s*var\(--r-md\)\s*;/);
+  assert.match(navBlock, /border-radius\s*:\s*var\(--r-pill\)\s*;/);
 
   const kansliaCss = readCss("components/KansliaCards/KansliaCards.module.css");
   assert.match(
     extractRuleBlock(kansliaCss, ".copyBtn"),
-    /border-radius\s*:\s*var\(--r-md\)\s*;/
+    /border-radius\s*:\s*var\(--r-pill\)\s*;/
   );
   assert.match(
     extractRuleBlock(kansliaCss, ".statusBadge"),
@@ -260,6 +267,95 @@ test("Buttons, segmented controls, inputs, and status badges follow component-ti
   const popoverCss = readCss("components/EventDetailModal/EventDetailModal.module.css");
   assert.match(
     extractRuleBlock(popoverCss, ".closeBtn"),
-    /border-radius\s*:\s*var\(--r-md\)\s*;/
+    /border-radius\s*:\s*var\(--r-pill\)\s*;/
+  );
+
+  const modalCss = readCss("components/ModalDialog/ModalDialog.module.css");
+  assert.match(
+    extractRuleBlock(modalCss, ".closeBtn"),
+    /border-radius\s*:\s*var\(--r-pill\)\s*;/
+  );
+});
+
+test("White canvas, tonal grey surfaces, themeColor, and reduced transparency fallbacks are configured", () => {
+  const layoutTsx = readCss("app/layout.tsx");
+  assert.match(
+    layoutTsx,
+    /viewport\s*:\s*Viewport\s*=\s*\{[\s\S]*?themeColor\s*:\s*["']#ffffff["']/i,
+    "Expected viewport.themeColor in src/app/layout.tsx to be #ffffff"
+  );
+
+  const globalsCss = readCss("app/globals.css");
+  assert.equal(
+    parseHexToken(globalsCss, "--bg-canvas").toLowerCase(),
+    "#ffffff",
+    "Expected --bg-canvas to resolve to #ffffff in globals.css"
+  );
+  assert.equal(
+    parseHexToken(globalsCss, "--bg-tonal").toLowerCase(),
+    "#f5f5f7",
+    "Expected --bg-tonal to resolve to #f5f5f7 in globals.css"
+  );
+
+  const reducedTransparencyMatch = globalsCss.match(
+    /@media\s*\(\s*prefers-reduced-transparency\s*:\s*reduce\s*\)\s*\{([\s\S]*?\n\})/
+  );
+  assert.ok(
+    reducedTransparencyMatch,
+    "Expected @media (prefers-reduced-transparency: reduce) rule in globals.css"
+  );
+  assert.match(
+    reducedTransparencyMatch[1],
+    /--bg-glass\s*:/,
+    "Expected --bg-glass fallback inside prefers-reduced-transparency in globals.css"
+  );
+  assert.match(
+    reducedTransparencyMatch[1],
+    /--glass-blur\s*:\s*none\s*;/,
+    "Expected --glass-blur: none inside prefers-reduced-transparency in globals.css"
+  );
+});
+
+test("EventCard uses category-tinted background and border-left accent without wrapping category badge", () => {
+  const eventCardCss = readCss("components/EventCard/EventCard.module.css");
+  assert.match(
+    eventCardCss,
+    /border-left\s*:\s*var\(--s-1\)\s+solid\s+var\(--cat-/,
+    "Expected EventCard.module.css to use category border-left accent"
+  );
+
+  const eventCardTsx = readCss("components/EventCard/EventCard.tsx");
+  const topRightMatch = eventCardTsx.match(/styles\.topRight[\s\S]*?<\/span>\s*<\/span>/);
+  assert.ok(topRightMatch, "Expected styles.topRight block in EventCard.tsx");
+  assert.doesNotMatch(
+    topRightMatch[0],
+    /variant="category"/,
+    "EventCard.tsx topRight should not render wrapping category Badge"
+  );
+});
+
+test("DayCard keeps weekends on --bg-tonal and passes pulseDot on Tänään badge", () => {
+  const dayCardCss = readCss("components/DayCard/DayCard.module.css");
+  const weekendBlock = extractRuleBlock(dayCardCss, ".dayWeekend");
+  assert.match(
+    weekendBlock,
+    /background(?:-color)?\s*:\s*var\(--bg-tonal\)\s*;/,
+    "Expected DayCard .dayWeekend to use var(--bg-tonal)"
+  );
+
+  const dayCardTsx = readCss("components/DayCard/DayCard.tsx");
+  assert.match(
+    dayCardTsx,
+    /isToday[\s\S]*?<Badge[^>]*\bpulseDot\b[^>]*>[\s\S]*?Tänään/,
+    "Expected DayCard.tsx to pass pulseDot on the 'Tänään' Badge"
+  );
+});
+
+test("ehdot/page.module.css has no invalid var(--s-9) token references", () => {
+  const ehdotCss = readCss("app/ehdot/page.module.css");
+  assert.doesNotMatch(
+    ehdotCss,
+    /var\(--s-9\)/,
+    "ehdot/page.module.css must not reference undefined var(--s-9)"
   );
 });

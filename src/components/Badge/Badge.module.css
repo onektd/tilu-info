@@ -5,8 +5,8 @@
     transform: scale(1);
   }
   50% {
-    opacity: 0.45;
-    transform: scale(0.75);
+    opacity: 0.55;
+    transform: scale(0.8);
   }
 }
 
@@ -23,7 +23,8 @@
   letter-spacing: 0.01em;
   white-space: nowrap;
   max-width: 100%;
-  border: 1px solid transparent;
+  border: none;
+  box-shadow: inset 0 0 0 1px transparent;
 }
 
 .size_xs {
@@ -61,90 +62,90 @@
 }
 
 .variant_neutral {
-  background: var(--bg-subtle);
-  border-color: var(--border-subtle);
+  background: var(--bg-tonal);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
   color: var(--ink-secondary);
 }
 
 .variant_brand {
   background: var(--red-50);
-  border-color: var(--red-200);
+  box-shadow: inset 0 0 0 1px var(--red-200);
   color: var(--red-700);
 }
 
 .variant_brandSolid {
   background: var(--red-600);
-  border-color: var(--red-600);
+  box-shadow: inset 0 0 0 1px var(--red-600);
   color: var(--n-0);
 }
 
 .variant_inverse {
   background: var(--n-900);
-  border-color: var(--n-900);
+  box-shadow: inset 0 0 0 1px var(--n-900);
   color: var(--n-0);
 }
 
 .variant_ok {
   background: var(--cat-holiday-bg);
-  border-color: var(--cat-holiday-border);
+  box-shadow: inset 0 0 0 1px var(--cat-holiday-border);
   color: var(--cat-holiday-ink);
 }
 
 .variant_warn {
   background: var(--cat-exam-bg);
-  border-color: var(--cat-exam-border);
+  box-shadow: inset 0 0 0 1px var(--cat-exam-border);
   color: var(--cat-exam-ink);
 }
 
 .variant_danger {
   background: var(--red-50);
-  border-color: var(--red-200);
+  box-shadow: inset 0 0 0 1px var(--red-200);
   color: var(--red-700);
 }
 
 .variant_category {
-  background: var(--bg-subtle);
-  border-color: var(--border-subtle);
+  background: var(--bg-tonal);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
   color: var(--ink-secondary);
 }
 
 .variant_category[data-category="exam"] {
   background: var(--cat-exam-bg);
-  border-color: var(--cat-exam-border);
+  box-shadow: inset 0 0 0 1px var(--cat-exam-border);
   color: var(--cat-exam-ink);
 }
 
 .variant_category[data-category="abi"] {
   background: var(--cat-abi-bg);
-  border-color: var(--cat-abi-border);
+  box-shadow: inset 0 0 0 1px var(--cat-abi-border);
   color: var(--cat-abi-ink);
 }
 
 .variant_category[data-category="holiday"] {
   background: var(--cat-holiday-bg);
-  border-color: var(--cat-holiday-border);
+  box-shadow: inset 0 0 0 1px var(--cat-holiday-border);
   color: var(--cat-holiday-ink);
 }
 
 .variant_category[data-category="event"] {
   background: var(--cat-event-bg);
-  border-color: var(--cat-event-border);
+  box-shadow: inset 0 0 0 1px var(--cat-event-border);
   color: var(--cat-event-ink);
 }
 
 .variant_category[data-category="general"] {
   background: var(--cat-general-bg);
-  border-color: var(--cat-general-border);
+  box-shadow: inset 0 0 0 1px var(--cat-general-border);
   color: var(--cat-general-ink);
 }
 
 .pulseDot {
-  width: var(--s-2);
-  height: var(--s-2);
+  width: var(--s-1_5);
+  height: var(--s-1_5);
   border-radius: 50%;
   background: currentColor;
   flex-shrink: 0;
-  animation: badgePulse 1.4s ease-in-out infinite;
+  animation: badgePulse 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

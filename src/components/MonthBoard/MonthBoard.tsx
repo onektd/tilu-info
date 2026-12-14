@@ -176,6 +176,7 @@ export function MonthBoard({ payload }: MonthBoardProps) {
                       </div>
                       {isToday ? (
                         <span className={styles.todayTag}>
+                          <span className={styles.todayDot} aria-hidden="true" />
                           <BilingualText fi="Tänään" en="Today" />
                         </span>
                       ) : null}
@@ -198,13 +199,25 @@ export function MonthBoard({ payload }: MonthBoardProps) {
                           }
                         >
                           {!ev.allDay && ev.startTimeLabel ? (
-                            <span className={`${styles.pillTime} tabular-nums`}>
-                              {ev.startTimeLabel}
+                            <>
+                              <span className={styles.pillTop}>
+                                <span className={styles.pillDot} aria-hidden="true" />
+                                <span className={`${styles.pillTime} tabular-nums`}>
+                                  {ev.startTimeLabel}
+                                </span>
+                              </span>
+                              <span className={styles.pillTitle} lang="fi">
+                                {ev.title}
+                              </span>
+                            </>
+                          ) : (
+                            <span className={styles.pillInline}>
+                              <span className={styles.pillDot} aria-hidden="true" />
+                              <span className={styles.pillTitle} lang="fi">
+                                {ev.title}
+                              </span>
                             </span>
-                          ) : null}
-                          <span className={styles.pillTitle} lang="fi">
-                            {ev.title}
-                          </span>
+                          )}
                         </button>
                       ))}
 

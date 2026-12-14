@@ -1,30 +1,53 @@
+@keyframes badgePulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes copyPop {
+  0% {
+    transform: scale(0.92);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .statusCard {
-  --r1: max(calc(var(--r0, var(--r-xl)) - var(--p0, var(--s-3))), var(--r-min));
   --p1: var(--s-2);
-  --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));
   display: flex;
   flex-direction: column;
   padding: var(--p1);
-  border-radius: var(--r1);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-canvas);
+  border-radius: var(--r-md);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  background: var(--bg-surface);
   flex-shrink: 0;
 }
 
 .statusCard.surface_kiosk {
   --p1: var(--s-3);
-  --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));
   padding: var(--p1);
+  border-radius: var(--r-lg);
 }
 
 .statusCardOpen {
   background: var(--cat-holiday-bg);
-  border-color: var(--cat-holiday-border);
+  box-shadow: inset 0 0 0 1px var(--cat-holiday-border);
 }
 
 .statusCardClosed {
   background: var(--red-50);
-  border-color: var(--red-200);
+  box-shadow: inset 0 0 0 1px var(--red-200);
 }
 
 .statusTop {
@@ -49,7 +72,7 @@
   line-height: 1;
   text-box: trim-both cap alphabetic;
   white-space: nowrap;
-  border: 1px solid transparent;
+  border: none;
 }
 
 .surface_kiosk .statusBadge {
@@ -61,26 +84,30 @@
 .statusOpen {
   background: var(--bg-surface);
   color: var(--cat-holiday-ink);
-  border-color: var(--cat-holiday-border);
+  box-shadow: inset 0 0 0 1px var(--cat-holiday-border);
 }
 
 .statusClosed {
   background: var(--bg-surface);
   color: var(--red-700);
-  border-color: var(--red-200);
+  box-shadow: inset 0 0 0 1px var(--red-200);
 }
 
 .statusDot {
-  width: var(--s-2);
-  height: var(--s-2);
+  width: var(--s-1_5);
+  height: var(--s-1_5);
   border-radius: 50%;
   background: currentColor;
   flex-shrink: 0;
 }
 
+.statusOpen .statusDot {
+  animation: badgePulse 1.6s ease-in-out infinite;
+}
+
 .surface_kiosk .statusDot {
-  width: var(--s-3);
-  height: var(--s-3);
+  width: var(--s-2);
+  height: var(--s-2);
 }
 
 .statusDetail {
@@ -94,27 +121,28 @@
 }
 
 .scheduleBox {
-  --r1: max(calc(var(--r0, var(--r-xl)) - var(--p0, var(--s-3))), var(--r-min));
   --p1: var(--s-3);
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: var(--s-1_5);
   padding: var(--p1);
-  border-radius: var(--r1);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-canvas);
+  border-radius: var(--r-md);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  background: var(--bg-surface);
 }
 
 .scheduleBox.surface_kiosk {
   --p1: var(--s-4);
   padding: var(--p1);
+  border-radius: var(--r-lg);
   gap: var(--s-2);
 }
 
 .scheduleBoxActive {
   background: var(--bg-today);
-  border-color: var(--accent-border);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
 }
 
 .scheduleTitleRow {
@@ -161,25 +189,22 @@
 }
 
 .staffCard {
-  --r1: max(calc(var(--r0, var(--r-xl)) - var(--p0, var(--s-3))), var(--r-min));
   --p1: var(--s-3);
-  --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));
-  --p2: var(--s-1_5);
-  --r3: max(calc(var(--r2) - var(--p2)), var(--r-min));
+  --p2: var(--s-2);
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   min-width: 0;
   gap: var(--s-3);
   padding: var(--p1);
-  border-radius: var(--r1);
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
 }
 
 .staffCard.surface_kiosk {
   --p1: var(--s-4);
-  --r2: max(calc(var(--r1) - var(--p1)), var(--r-min));
   gap: var(--s-3);
 }
 
@@ -257,17 +282,17 @@
   min-height: calc(var(--s-10) + var(--s-1));
   gap: var(--s-2);
   padding: var(--p2);
-  border-radius: max(var(--r2), var(--r-sm));
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  background: var(--bg-tonal);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
   transition:
-    border-color 140ms var(--ease),
+    box-shadow 140ms var(--ease),
     background-color 140ms var(--ease);
 }
 
 .surface_kiosk .contactRow {
   --p2: var(--s-3);
-  --r3: max(calc(var(--r2) - var(--p2)), var(--r-min));
   min-height: var(--s-12);
   padding: var(--p2);
   gap: var(--s-4);
@@ -281,7 +306,7 @@
 }
 
 .contactRow:hover {
-  border-color: var(--accent-border);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
   background: var(--bg-today);
 }
 
@@ -344,8 +369,9 @@
 .copyBtn {
   height: var(--s-8);
   padding: 0 var(--s-3);
-  border-radius: var(--r-md);
-  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
   background: var(--bg-surface);
   color: var(--ink-primary);
   font-size: var(--t-xs);
@@ -353,10 +379,10 @@
   cursor: pointer;
   flex-shrink: 0;
   transition:
-    border-color 150ms var(--ease),
+    box-shadow 150ms var(--ease),
     color 150ms var(--ease),
     background-color 150ms var(--ease),
-    transform 120ms var(--ease);
+    transform 200ms var(--ease-pop);
 }
 
 .copyBtn:active:not(:disabled) {
@@ -364,23 +390,44 @@
 }
 
 .copyBtn:hover {
-  border-color: var(--accent-strong);
+  box-shadow: inset 0 0 0 1px var(--accent-strong);
   color: var(--accent-strong);
 }
 
 .copyBtnDone {
-  border-color: var(--cat-holiday-border);
+  box-shadow: inset 0 0 0 1px var(--cat-holiday-border);
   background: var(--cat-holiday-bg);
   color: var(--cat-holiday-ink);
+  animation: copyPop 280ms var(--ease-pop);
 }
 
 .copyBtnDone:hover {
-  border-color: var(--cat-holiday-border);
+  box-shadow: inset 0 0 0 1px var(--cat-holiday-border);
   color: var(--cat-holiday-ink);
 }
 
 @media (max-width: 768px) {
   .surface_kiosk .contactLabel {
     min-width: var(--s-16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statusOpen .statusDot,
+  .copyBtnDone {
+    animation: none;
+  }
+
+  .copyBtn:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .copyBtn {
+    min-height: var(--s-11);
+    min-width: var(--s-11);
+    height: auto;
+    padding: var(--s-2) var(--s-3);
   }
 }

@@ -119,7 +119,7 @@ flowchart LR
 
 ### Design system
 
-The interface uses CSS Modules and shared components. [UI.md](./UI.md) documents the 4px spacing scale, fixed radius tokens, and the concentric rule for nested surfaces, as well as typography, color, and motion guidance.
+The interface uses CSS Modules and shared components. [UI.md](./UI.md) documents the pure white (`#ffffff`) canvas and `#f5f5f7` tonal surfaces, hairline inset rings, frosted glass headers, 4px spacing scale, intentional border-radius hierarchy (avoiding pinched `4px` inner corners), Poppins typography, Tilu Red (`#eb3b32`) accent palette, and `--ease` / `--ease-pop` motion guidance.
 
 ## Project structure
 
