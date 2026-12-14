@@ -34,7 +34,7 @@ interface StudentCalendarPageProps {
   icsUrl: string;
 }
 
-const MIN_WEEK_OFFSET = -1;
+const MIN_WEEK_OFFSET = -14;
 
 export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProps) {
   const [weekOffset, setWeekOffset] = useState(0);

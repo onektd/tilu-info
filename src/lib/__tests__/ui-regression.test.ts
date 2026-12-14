@@ -359,3 +359,25 @@ test("ehdot/page.module.css has no invalid var(--s-9) token references", () => {
     "ehdot/page.module.css must not reference undefined var(--s-9)"
   );
 });
+
+test("StudentCalendarPage allows at least 14 weeks (~3+ months) of backward navigation", () => {
+  const studentPageTsx = readCss("components/StudentCalendarPage/StudentCalendarPage.tsx");
+  const minOffsetMatch = studentPageTsx.match(/const\s+MIN_WEEK_OFFSET\s*=\s*(-?\d+)\s*;/);
+  assert.ok(minOffsetMatch, "Expected MIN_WEEK_OFFSET constant in StudentCalendarPage.tsx");
+
+  const minOffset = Number.parseInt(minOffsetMatch[1], 10);
+  assert.ok(
+    minOffset <= -14,
+    `Expected MIN_WEEK_OFFSET (${minOffset}) to allow at least 14 weeks backward`
+  );
+  assert.match(
+    studentPageTsx,
+    /disabled=\{weekOffset <= MIN_WEEK_OFFSET\}/,
+    "Expected ← Edellinen button to be disabled when weekOffset <= MIN_WEEK_OFFSET"
+  );
+  assert.match(
+    studentPageTsx,
+    /disabled=\{weekOffset === 0\}/,
+    "Expected Tänään button to remain enabled whenever weekOffset !== 0"
+  );
+});

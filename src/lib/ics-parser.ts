@@ -18,7 +18,7 @@ import {
 } from "./date-utils";
 import { extractClassroomLocation } from "./classroom-parser";
 
-const LOOKBACK_DAYS = 14;
+const LOOKBACK_DAYS = 110;
 const LOOKAHEAD_DAYS = 365;
 
 function extractParamText(value: ParameterValue | undefined): string {

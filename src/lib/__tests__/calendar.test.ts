@@ -616,3 +616,64 @@ test("getVisibleWeekDayIndices and getWeekendDayFlags show Saturday and Sunday i
     [0, 1, 2, 3, 4, 5]
   );
 });
+
+test("parseIcsTextToPayload retains single and recurring events at least 3 months (14 weeks) in the past", () => {
+  // Reference date: 2026-12-14; 14 weeks earlier is 2026-09-07 (98 days back), 105 days earlier is 2026-08-31.
+  const now = new Date("2026-12-14T10:00:00Z");
+  const sampleIcs = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "BEGIN:VEVENT",
+    "UID:past-105d",
+    "DTSTART;VALUE=DATE:20260831",
+    "DTEND;VALUE=DATE:20260901",
+    "SUMMARY:Lukuvuoden alku",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:past-too-old",
+    "DTSTART;VALUE=DATE:20260801",
+    "DTEND;VALUE=DATE:20260802",
+    "SUMMARY:Vanha kesätapahtuma",
+    "END:VEVENT",
+    "BEGIN:VEVENT",
+    "UID:past-rrule",
+    "DTSTART;TZID=Europe/Helsinki:20260907T090000",
+    "DTEND;TZID=Europe/Helsinki:20260907T100000",
+    "RRULE:FREQ=WEEKLY;COUNT=3",
+    "SUMMARY:Viikkoinfo",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  const payload = parseIcsTextToPayload(sampleIcs, now);
+
+  assert.ok(
+    payload.fromDateKey <= "2026-08-31",
+    `Expected fromDateKey (${payload.fromDateKey}) to cover at least 105 days before 2026-12-14`
+  );
+  assert.ok(
+    getEventsForDateKey(payload.events, "2026-08-31").some(
+      (e) => e.title === "Lukuvuoden alku"
+    ),
+    "Expected single event 105 days in the past to be retained"
+  );
+  assert.equal(
+    getEventsForDateKey(payload.events, "2026-08-01").some(
+      (e) => e.title === "Vanha kesätapahtuma"
+    ),
+    false,
+    "Expected events older than the lookback window to be excluded"
+  );
+  assert.ok(
+    getEventsForDateKey(payload.events, "2026-09-07").some(
+      (e) => e.title === "Viikkoinfo"
+    ),
+    "Expected recurring event 14 weeks in the past to be expanded and retained"
+  );
+  assert.ok(
+    getEventsForDateKey(payload.events, "2026-09-21").some(
+      (e) => e.title === "Viikkoinfo"
+    ),
+    "Expected subsequent recurring instances in the past window to be retained"
+  );
+});
