@@ -124,8 +124,9 @@ test("StudentShell marks Kalenteri active for /, /viikko, and /kuukausi on initi
 
   const shellTsx = readCss("components/StudentShell/StudentShell.tsx");
   assert.match(shellTsx, /getActiveStudentNavTab/);
-  assert.match(shellTsx, /isCalendar\s*\?\s*styles\.navTabActive\s*:\s*""/);
-  assert.match(shellTsx, /aria-current=\{isCalendar\s*\?\s*"page"\s*:\s*undefined\}/);
+  assert.match(shellTsx, /tab:\s*"calendar",\s*href:\s*"\/",\s*label:\s*"Kalenteri"/);
+  assert.match(shellTsx, /isActive\s*\?\s*styles\.navTabActive\s*:\s*""/);
+  assert.match(shellTsx, /aria-current=\{isActive\s*\?\s*"page"\s*:\s*undefined\}/);
 
   const calendarPageTsx = readCss("components/StudentCalendarPage/StudentCalendarPage.tsx");
   assert.match(calendarPageTsx, /<StudentShell\s+activeTab="calendar">/);
@@ -379,5 +380,36 @@ test("StudentCalendarPage allows at least 14 weeks (~3+ months) of backward navi
     studentPageTsx,
     /disabled=\{weekOffset === 0\}/,
     "Expected Tänään button to remain enabled whenever weekOffset !== 0"
+  );
+});
+
+test("StudentShell renders 4 nav tab icons and uses a 4-column stacked grid on mobile (< 640px)", () => {
+  const shellTsx = readCss("components/StudentShell/StudentShell.tsx");
+  assert.match(shellTsx, /NavTabIcon/, "Expected inline NavTabIcon in StudentShell.tsx");
+  assert.match(shellTsx, /width:\s*16/, "Expected 16px icon width in StudentShell.tsx");
+  assert.match(shellTsx, /strokeWidth:\s*1\.8/, "Expected strokeWidth 1.8 in StudentShell.tsx");
+
+  const shellCss = readCss("components/StudentShell/StudentShell.module.css");
+  const mobileBlockMatch = shellCss.match(/@media\s*\(max-width:\s*639px\)\s*\{([\s\S]*?\n\})/);
+  assert.ok(mobileBlockMatch, "Expected @media (max-width: 639px) block in StudentShell.module.css");
+  assert.match(
+    mobileBlockMatch[1],
+    /grid-template-columns\s*:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)\s*;/,
+    "Expected 4-column equal grid for mobile .nav"
+  );
+  assert.match(
+    mobileBlockMatch[1],
+    /flex-direction\s*:\s*column\s*;/,
+    "Expected stacked icon + label in mobile .navTab"
+  );
+  assert.match(
+    mobileBlockMatch[1],
+    /font-size\s*:\s*var\(--t-2xs\)\s*;/,
+    "Expected --t-2xs font-size in mobile .navTab"
+  );
+  assert.match(
+    mobileBlockMatch[1],
+    /min-height\s*:\s*var\(--s-12\)\s*;/,
+    "Expected 48px (--s-12) touch target min-height in mobile .navTab"
   );
 });

@@ -23,6 +23,74 @@ let lastIndicatorRect: {
   tab: StudentNavTab;
 } | null = null;
 
+const NAV_ITEMS: Array<{
+  tab: Exclude<StudentNavTab, null>;
+  href: string;
+  label: string;
+}> = [
+  { tab: "calendar", href: "/", label: "Kalenteri" },
+  { tab: "ruokavuorot", href: "/ruokavuorot", label: "Ruokavuorot" },
+  { tab: "ruokalistat", href: "/ruokalistat", label: "Ruokalistat" },
+  { tab: "staff", href: "/henkilokunta", label: "Henkilökunta" },
+];
+
+function NavTabIcon({
+  tab,
+  className,
+}: {
+  tab: Exclude<StudentNavTab, null>;
+  className?: string;
+}) {
+  const shared = {
+    width: 16,
+    height: 16,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    className,
+    "aria-hidden": true as const,
+  };
+
+  switch (tab) {
+    case "calendar":
+      return (
+        <svg {...shared}>
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      );
+    case "ruokavuorot":
+      return (
+        <svg {...shared}>
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15.5 14" />
+        </svg>
+      );
+    case "ruokalistat":
+      return (
+        <svg {...shared}>
+          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+          <path d="M7 2v20" />
+          <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+        </svg>
+      );
+    case "staff":
+      return (
+        <svg {...shared}>
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      );
+  }
+}
+
 export function StudentShell({
   children,
   headerAction,
@@ -30,10 +98,6 @@ export function StudentShell({
 }: StudentShellProps) {
   const pathname = usePathname();
   const resolvedTab = activeTab ?? getActiveStudentNavTab(pathname);
-  const isCalendar = resolvedTab === "calendar";
-  const isRuokavuorot = resolvedTab === "ruokavuorot";
-  const isRuokalistat = resolvedTab === "ruokalistat";
-  const isStaff = resolvedTab === "staff";
 
   const navRef = useRef<HTMLElement | null>(null);
   const indicatorRef = useRef<HTMLSpanElement | null>(null);
@@ -149,44 +213,23 @@ export function StudentShell({
               className={styles.navIndicator}
               aria-hidden="true"
             />
-            <Link
-              href="/"
-              prefetch={false}
-              className={`${styles.navTab} ${
-                isCalendar ? styles.navTabActive : ""
-              }`}
-              aria-current={isCalendar ? "page" : undefined}
-            >
-              Kalenteri
-            </Link>
-            <Link
-              href="/ruokavuorot"
-              prefetch={false}
-              className={`${styles.navTab} ${
-                isRuokavuorot ? styles.navTabActive : ""
-              }`}
-              aria-current={isRuokavuorot ? "page" : undefined}
-            >
-              Ruokavuorot
-            </Link>
-            <Link
-              href="/ruokalistat"
-              prefetch={false}
-              className={`${styles.navTab} ${
-                isRuokalistat ? styles.navTabActive : ""
-              }`}
-              aria-current={isRuokalistat ? "page" : undefined}
-            >
-              Ruokalistat
-            </Link>
-            <Link
-              href="/henkilokunta"
-              prefetch={false}
-              className={`${styles.navTab} ${isStaff ? styles.navTabActive : ""}`}
-              aria-current={isStaff ? "page" : undefined}
-            >
-              Henkilökunta
-            </Link>
+            {NAV_ITEMS.map((item) => {
+              const isActive = resolvedTab === item.tab;
+              return (
+                <Link
+                  key={item.tab}
+                  href={item.href}
+                  prefetch={false}
+                  className={`${styles.navTab} ${
+                    isActive ? styles.navTabActive : ""
+                  }`}
+                  aria-current={isActive ? "page" : undefined}
+                >
+                  <NavTabIcon tab={item.tab} className={styles.navIcon} />
+                  <span className={styles.navLabel}>{item.label}</span>
+                </Link>
+              );
+            })}
           </nav>
         </div>
       </header>

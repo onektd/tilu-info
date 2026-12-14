@@ -95,13 +95,13 @@
 }
 
 .navBtnPrev {
-  border-top-right-radius: var(--r-xs);
-  border-bottom-right-radius: var(--r-xs);
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 .navBtnNext {
-  border-top-left-radius: var(--r-xs);
-  border-bottom-left-radius: var(--r-xs);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
 }
 
 .navBtn:focus-visible,
@@ -120,7 +120,7 @@
   min-width: 0;
   white-space: nowrap;
   padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-xs);
+  border-radius: 0;
   background: var(--bg-today);
   box-shadow: inset 0 0 0 1px var(--accent-border);
   color: var(--accent-ink);
