@@ -178,17 +178,45 @@
   }
 }
 
-@media (max-width: 600px) {
-  .middleDot {
-    display: none;
-  }
-}
-
 @media (pointer: coarse) {
   .noticeLink,
   .contactLink,
   .kioskLink {
     min-height: var(--s-11);
+  }
+}
+
+@media (max-width: 639px) {
+  .footer {
+    margin-top: var(--s-1);
+    padding-block: var(--s-4) var(--s-2);
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--s-1_5) var(--s-4);
+  }
+
+  .left,
+  .meta,
+  .right,
+  .contactRow {
+    display: contents;
+  }
+
+  .summary {
+    flex: 0 0 100%;
+  }
+
+  .middleDot {
+    display: none;
+  }
+
+  .noticeLink,
+  .contactLink,
+  .kioskLink {
+    min-height: var(--s-10);
+    font-size: var(--t-xs);
   }
 }
 
