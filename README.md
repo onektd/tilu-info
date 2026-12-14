@@ -30,7 +30,7 @@ Tilu Info brings school calendar, lunch, staff, and office information into one 
 ### Student Web App
 
 <ul>
-  <li>Week (<code>/viikko</code>) and month (<code>/kuukausi</code>) calendar views.</li>
+  <li>Week and month calendar views on <code>/</code>.</li>
   <li>Event details in anchored desktop popovers, with a mobile bottom-sheet layout.</li>
   <li><code>.ics</code> calendar subscription modal for Apple Calendar, Outlook, and Google Calendar.</li>
   <li>Searchable lunch shifts (<code>/ruokavuorot</code>) from calendar-linked PDFs, with direct image display where available.</li>
@@ -46,7 +46,7 @@ Tilu Info brings school calendar, lunch, staff, and office information into one 
 <ul>
   <li>Large-screen live, week, month, and office boards; <code>/kiosk</code> is the display launcher.</li>
   <li>Adaptive live-board rotation (shifting focus toward next week late in the week), a Helsinki-time clock, and the active period indicator.</li>
-  <li>Live open/closed status and opening hours on the <code>/kanslia</code> board.</li>
+  <li>Live open/closed status and opening hours on the <code>/kiosk/kanslia</code> board.</li>
   <li>QR shortcut from the launcher to the student-facing site.</li>
   <li>Finnish/English labels with the shared <code>BilingualText</code> component.</li>
 </ul>
@@ -60,14 +60,14 @@ Tilu Info brings school calendar, lunch, staff, and office information into one 
 | Route | Purpose |
 | --- | --- |
 | `/` | Student calendar and `.ics` subscription options |
-| `/live` | Adaptive automatically cycling live calendar board |
-| `/viikko` | Week calendar board |
-| `/kuukausi` | Month calendar board |
 | `/ruokavuorot` | Lunch-shift schedule and search |
 | `/ruokalistat` | Weekly school lunch menu from CGI Aromi |
 | `/henkilokunta` | Staff directory and office information |
-| `/kanslia` | Office contacts, hours, and live open/closed status |
 | `/kiosk` | Kiosk display launcher and QR shortcut |
+| `/kiosk/live` | Adaptive automatically cycling live calendar board (legacy alias: `/live`) |
+| `/kiosk/viikko` | Week calendar board |
+| `/kiosk/kuukausi` | Month calendar board |
+| `/kiosk/kanslia` | Office contacts, hours, and live open/closed status (legacy alias: `/kanslia`) |
 | `/kiosk/misc` | Kiosk weekly lunch menu display |
 | `/ehdot` | Data sources, privacy, cookies, and terms |
 | `/api/aromi` | Allowlisted proxy for CGI Aromi lunch menu and nutrition JSON endpoints |
@@ -101,8 +101,8 @@ flowchart LR
   end
 
   subgraph Pages["Next.js App Router"]
-    CalendarPages["/, /live, /viikko, /kuukausi"]
-    OfficePages["/henkilokunta, /kanslia"]
+    CalendarPages["/, /kiosk/live, /kiosk/viikko, /kiosk/kuukausi"]
+    OfficePages["/henkilokunta, /kiosk/kanslia"]
     LunchPage["/ruokavuorot"]
   end
 

@@ -106,8 +106,8 @@ test("StaffDirectoryPage .searchInput placeholder meets WCAG AA (>= 4.5:1) contr
   );
 });
 
-test("StudentShell marks Kalenteri active for /, /viikko, and /kuukausi on initial render", () => {
-  for (const route of ["/", "/index.html", "/viikko", "/viikko/", "/kuukausi", "/kuukausi/", "", null, undefined]) {
+test("StudentShell marks Kalenteri active for / on initial render and excludes kiosk routes", () => {
+  for (const route of ["/", "/index.html", "", null, undefined]) {
     assert.equal(
       getActiveStudentNavTab(route),
       "calendar",
@@ -121,6 +121,10 @@ test("StudentShell marks Kalenteri active for /, /viikko, and /kuukausi on initi
   assert.equal(getActiveStudentNavTab("/henkilokunta"), "staff");
   assert.equal(getActiveStudentNavTab("/henkilokunta/"), "staff");
   assert.equal(getActiveStudentNavTab("/kanslia"), null);
+  assert.equal(getActiveStudentNavTab("/kiosk/live"), null);
+  assert.equal(getActiveStudentNavTab("/kiosk/viikko"), null);
+  assert.equal(getActiveStudentNavTab("/kiosk/kuukausi"), null);
+  assert.equal(getActiveStudentNavTab("/kiosk/kanslia"), null);
 
   const shellTsx = readCss("components/StudentShell/StudentShell.tsx");
   assert.match(shellTsx, /getActiveStudentNavTab/);

@@ -137,7 +137,7 @@ export function formatTimeLabel(
 
 export type StudentNavTab = "calendar" | "ruokavuorot" | "ruokalistat" | "staff";
 
-const CALENDAR_ROUTES = new Set(["/", "/viikko", "/kuukausi"]);
+const CALENDAR_ROUTES = new Set(["/"]);
 
 /**
  * Normalizes a pathname by stripping `/index.html` and trailing slashes,

@@ -5,7 +5,7 @@ import { getCalendarPayload } from "@/lib/ics-service";
 export const metadata: Metadata = {
   title: "Kiosk-näkymät — Tikkurilan lukio",
   description:
-    "Tikkurilan lukion infonäyttöjen hallinta- ja käynnistyssivu (/live, /viikko, /kuukausi, /kanslia).",
+    "Tikkurilan lukion infonäyttöjen hallinta- ja käynnistyssivu (/kiosk/live, /kiosk/viikko, /kiosk/kuukausi, /kiosk/kanslia, /kiosk/misc).",
 };
 
 export default async function KioskLauncherPage() {

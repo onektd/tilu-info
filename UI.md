@@ -14,8 +14,8 @@ Contents: 1 Principles · 2 Border-radius hierarchy & surface geometry · 3 Spac
 4. **Tokens only.** No raw `px` radii, no raw hex colors, and no raw `font-weight`/`font-size` numbers in component CSS. The only exceptions are `1px` borders/dividers, `3px` progress track height, `50%` for circular dots, and `viewport.themeColor` (`"#ffffff"`) in `src/app/layout.tsx`.
 5. **One font, four weights.** Poppins `400` / `500` / `600` / `700` (`latin` + `latin-ext`), all loaded via `next/font/google`. Never use `300`, `800`, `900`, `Inter`, or `Plus_Jakarta_Sans`.
 6. **Tilu red is the only brand accent.** Category colors (`yo`, `exam`, `abi`, `holiday`, `event`, `general`) are semantic and delivered via category-tinted calendar cards (`--cat-{name}-bg`, `--cat-{name}-border`, `--cat-{name}-accent` left bar; `--ytl-gold-*` animated metallic gold gradient for `yo` matriculation exams) and `MonthBoard` / `EventDetailModal` accents — without redundant wrapping category badges on week cards.
-7. **Two surfaces, one system.** The student site (mobile-first, fixed type scale) and the wall-mounted kiosk displays (`/live`, `/viikko`, `/kuukausi`, `/kanslia`, fluid `.kiosk` type scale) share every color, radius, motion, and spacing token.
-8. **Never make kiosk UI dense.** Kiosk displays must stay effortless to read from across a room: minimum `--t-sm` fluid body copy, generous `--s-*` spacing, max 2 columns on `/kanslia` staff cards, and `QR_QUIET_ZONE = 2` on `HomeQrBadge`.
+7. **Two surfaces, one system.** The student site (mobile-first, fixed type scale) and the wall-mounted kiosk displays (`/kiosk/live`, `/kiosk/viikko`, `/kiosk/kuukausi`, `/kiosk/kanslia`, `/kiosk/misc`, fluid `.kiosk` type scale) share every color, radius, motion, and spacing token.
+8. **Never make kiosk UI dense.** Kiosk displays must stay effortless to read from across a room: minimum `--t-sm` fluid body copy, generous `--s-*` spacing, max 2 columns on `/kiosk/kanslia` staff cards, and `QR_QUIET_ZONE = 2` on `HomeQrBadge`.
 
 ---
 

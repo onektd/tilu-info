@@ -356,7 +356,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               Kiosk route:{" "}
               <code>
                 {buildOffsetKioskUrl(
-                  "/viikko",
+                  "/kiosk/viikko",
                   0,
                   effectiveWeekBorderPx,
                   weekFadeIn
@@ -365,7 +365,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               ,{" "}
               <code>
                 {buildOffsetKioskUrl(
-                  "/viikko",
+                  "/kiosk/viikko",
                   1,
                   effectiveWeekBorderPx,
                   weekFadeIn
@@ -403,7 +403,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                 );
                 const range = formatWeekRangeLabel(mondayKey, maxDayIndex);
                 const href = buildOffsetKioskUrl(
-                  "/viikko",
+                  "/kiosk/viikko",
                   offset,
                   effectiveWeekBorderPx,
                   weekFadeIn
@@ -461,7 +461,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               Kiosk route:{" "}
               <code>
                 {buildOffsetKioskUrl(
-                  "/kuukausi",
+                  "/kiosk/kuukausi",
                   0,
                   effectiveMonthBorderPx,
                   monthFadeIn
@@ -470,7 +470,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
               ,{" "}
               <code>
                 {buildOffsetKioskUrl(
-                  "/kuukausi",
+                  "/kiosk/kuukausi",
                   1,
                   effectiveMonthBorderPx,
                   monthFadeIn
@@ -505,7 +505,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                 );
                 const monthName = getEnglishMonthName(month);
                 const href = buildOffsetKioskUrl(
-                  "/kuukausi",
+                  "/kiosk/kuukausi",
                   offset,
                   effectiveMonthBorderPx,
                   monthFadeIn

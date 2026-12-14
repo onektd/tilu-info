@@ -74,33 +74,51 @@ test("parseFadeInQueryParam parses ?fadein=true and ?fadein=1 accurately", () =>
 });
 
 test("buildLiveUrl omits default values and formats query params cleanly", () => {
-  assert.equal(buildLiveUrl(0, 30), "/live");
-  assert.equal(buildLiveUrl(0, 30, false), "/live");
-  assert.equal(buildLiveUrl(0, 30, true), "/live?fadein=true");
-  assert.equal(buildLiveUrl(24, 30), "/live?border=24");
-  assert.equal(buildLiveUrl(0, 45), "/live?cycle=45");
-  assert.equal(buildLiveUrl(24, 45), "/live?border=24&cycle=45");
-  assert.equal(buildLiveUrl(24, 45, true), "/live?border=24&cycle=45&fadein=true");
-  assert.equal(buildLiveUrl(500, 5), "/live?border=240&cycle=10");
-});
-
-test("buildOffsetKioskUrl formats /viikko and /kuukausi URLs with optional border and fadein", () => {
-  assert.equal(buildOffsetKioskUrl("/viikko", 0, 0), "/viikko");
-  assert.equal(buildOffsetKioskUrl("/viikko", 0, 0, true), "/viikko?fadein=true");
-  assert.equal(buildOffsetKioskUrl("/viikko", 1, 24), "/viikko?border=24#1");
+  assert.equal(buildLiveUrl(0, 30), "/kiosk/live");
+  assert.equal(buildLiveUrl(0, 30, false), "/kiosk/live");
+  assert.equal(buildLiveUrl(0, 30, true), "/kiosk/live?fadein=true");
+  assert.equal(buildLiveUrl(24, 30), "/kiosk/live?border=24");
+  assert.equal(buildLiveUrl(0, 45), "/kiosk/live?cycle=45");
+  assert.equal(buildLiveUrl(24, 45), "/kiosk/live?border=24&cycle=45");
   assert.equal(
-    buildOffsetKioskUrl("/viikko", 1, 24, true),
-    "/viikko?border=24&fadein=true#1"
+    buildLiveUrl(24, 45, true),
+    "/kiosk/live?border=24&cycle=45&fadein=true"
   );
-  assert.equal(buildOffsetKioskUrl("/kuukausi", 2, 48), "/kuukausi?border=48#2");
-  assert.equal(buildOffsetKioskUrl("/kuukausi", 0, 500), "/kuukausi?border=240");
+  assert.equal(buildLiveUrl(500, 5), "/kiosk/live?border=240&cycle=10");
 });
 
-test("buildKansliaUrl formats /kanslia URLs with optional border and fadein", () => {
-  assert.equal(buildKansliaUrl(0), "/kanslia");
-  assert.equal(buildKansliaUrl(0, true), "/kanslia?fadein=true");
-  assert.equal(buildKansliaUrl(24), "/kanslia?border=24");
-  assert.equal(buildKansliaUrl(24, true), "/kanslia?border=24&fadein=true");
+test("buildOffsetKioskUrl formats /kiosk/viikko and /kiosk/kuukausi URLs with optional border and fadein", () => {
+  assert.equal(buildOffsetKioskUrl("/kiosk/viikko", 0, 0), "/kiosk/viikko");
+  assert.equal(
+    buildOffsetKioskUrl("/kiosk/viikko", 0, 0, true),
+    "/kiosk/viikko?fadein=true"
+  );
+  assert.equal(
+    buildOffsetKioskUrl("/kiosk/viikko", 1, 24),
+    "/kiosk/viikko?border=24#1"
+  );
+  assert.equal(
+    buildOffsetKioskUrl("/kiosk/viikko", 1, 24, true),
+    "/kiosk/viikko?border=24&fadein=true#1"
+  );
+  assert.equal(
+    buildOffsetKioskUrl("/kiosk/kuukausi", 2, 48),
+    "/kiosk/kuukausi?border=48#2"
+  );
+  assert.equal(
+    buildOffsetKioskUrl("/kiosk/kuukausi", 0, 500),
+    "/kiosk/kuukausi?border=240"
+  );
+});
+
+test("buildKansliaUrl formats /kiosk/kanslia URLs with optional border and fadein", () => {
+  assert.equal(buildKansliaUrl(0), "/kiosk/kanslia");
+  assert.equal(buildKansliaUrl(0, true), "/kiosk/kanslia?fadein=true");
+  assert.equal(buildKansliaUrl(24), "/kiosk/kanslia?border=24");
+  assert.equal(
+    buildKansliaUrl(24, true),
+    "/kiosk/kanslia?border=24&fadein=true"
+  );
 });
 
 test("getIsoWeekInfo and getWeekStartDateKey calculate Helsinki weeks accurately", () => {

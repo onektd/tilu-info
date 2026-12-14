@@ -216,7 +216,7 @@ export function parseFadeInQueryParam(search: string): boolean {
 }
 
 /**
- * Builds a /live path with optional ?border=<px>&cycle=<s>&fadein=true query parameters,
+ * Builds a /kiosk/live path with optional ?border=<px>&cycle=<s>&fadein=true query parameters,
  * omitting values that match their defaults (border=0, cycle=30, fadein=false).
  */
 export function buildLiveUrl(
@@ -246,14 +246,14 @@ export function buildLiveUrl(
   }
 
   const query = params.toString();
-  return query ? `/live?${query}` : "/live";
+  return query ? `/kiosk/live?${query}` : "/kiosk/live";
 }
 
 /**
- * Builds a hash-offset kiosk path (e.g. /viikko, /viikko#1, or /viikko?border=24&fadein=true#1).
+ * Builds a hash-offset kiosk path (e.g. /kiosk/viikko, /kiosk/viikko#1, or /kiosk/viikko?border=24&fadein=true#1).
  */
 export function buildOffsetKioskUrl(
-  basePath: "/viikko" | "/kuukausi",
+  basePath: "/kiosk/viikko" | "/kiosk/kuukausi",
   offset: number,
   borderPx: number,
   fadeIn = false
@@ -277,7 +277,7 @@ export function buildOffsetKioskUrl(
 }
 
 /**
- * Builds a /kanslia path with optional ?border=<px>&fadein=true query parameters.
+ * Builds a /kiosk/kanslia path with optional ?border=<px>&fadein=true query parameters.
  */
 export function buildKansliaUrl(borderPx: number, fadeIn = false): string {
   const params = new URLSearchParams();
@@ -291,7 +291,7 @@ export function buildKansliaUrl(borderPx: number, fadeIn = false): string {
     params.set("fadein", "true");
   }
   const query = params.toString();
-  return query ? `/kanslia?${query}` : "/kanslia";
+  return query ? `/kiosk/kanslia?${query}` : "/kiosk/kanslia";
 }
 
 /**

@@ -35,7 +35,18 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/(|kiosk|kiosk/misc|live|viikko|kuukausi|kanslia)",
+        source:
+          "/(|kiosk|kiosk/live|kiosk/viikko|kiosk/kuukausi|kiosk/kanslia|kiosk/misc)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, s-maxage=600, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      // LEGACY PRODUCTION ALIASES: remove once all Info-TV displays use /kiosk/*
+      {
+        source: "/(live|kanslia)",
         headers: [
           {
             key: "Cache-Control",
