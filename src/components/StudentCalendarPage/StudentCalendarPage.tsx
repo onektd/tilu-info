@@ -149,20 +149,17 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
         </div>
 
         <div className={styles.controls}>
-          <div className={styles.navButtons}>
-            {weekOffset !== 0 ? (
-              <button
-                type="button"
-                className={styles.todayBtn}
-                onClick={() => setWeekOffset(0)}
-              >
-                Tänään
-              </button>
-            ) : null}
+          <div
+            className={styles.navSplitGroup}
+            role="group"
+            aria-label="Viikkonavigaatio"
+          >
             <button
               type="button"
-              className={styles.navBtn}
-              onClick={() => setWeekOffset((w) => Math.max(MIN_WEEK_OFFSET, w - 1))}
+              className={`${styles.navBtn} ${styles.navBtnPrev}`}
+              onClick={() =>
+                setWeekOffset((w) => Math.max(MIN_WEEK_OFFSET, w - 1))
+              }
               disabled={weekOffset <= MIN_WEEK_OFFSET}
               aria-label="Edellinen viikko"
             >
@@ -170,7 +167,16 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
             </button>
             <button
               type="button"
-              className={styles.navBtn}
+              className={styles.todayBtn}
+              onClick={() => setWeekOffset(0)}
+              disabled={weekOffset === 0}
+              aria-label="Nykyinen viikko"
+            >
+              Tänään
+            </button>
+            <button
+              type="button"
+              className={`${styles.navBtn} ${styles.navBtnNext}`}
               onClick={() => setWeekOffset((w) => w + 1)}
               aria-label="Seuraava viikko"
             >
