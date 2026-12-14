@@ -214,13 +214,13 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
         <header className={styles.hero}>
           <TiluLogo size="lg" />
           <div className={styles.heroText}>
-            <h1 className={styles.heading}>Adaptive Info Display System</h1>
+            <h1 className={styles.heading}>General Realtime Info Display</h1>
             <p className={styles.lead}>
               <strong className={`${styles.leadDate} tabular-nums`}>
                 {todayWeekday} {formatFinnishFullDate(nowParts.dateKey)}
               </strong>
               {" · "}
-              Adaptive Kiosk Display System developed by{" "}
+              General Realtime Info Display developed by{" "}
               <a
                 href="https://ktd.one"
                 target="_blank"

@@ -63,7 +63,7 @@ Tilu Info brings school calendar, lunch, staff, and office information into one 
 | `/ruokavuorot` | Lunch-shift schedule and search |
 | `/ruokalistat` | Weekly school lunch menu from CGI Aromi |
 | `/henkilokunta` | Staff directory and office information |
-| `/kiosk` | Kiosk display launcher and QR shortcut |
+| `/kiosk` | GRID (General Realtime Info Display) kiosk launcher and QR shortcut |
 | `/kiosk/live` | Adaptive automatically cycling live calendar board (legacy alias: `/live`) |
 | `/kiosk/viikko` | Week calendar board |
 | `/kiosk/kuukausi` | Month calendar board |
