@@ -76,13 +76,14 @@ Tilu Info brings school calendar, lunch, staff, and office information into one 
 
 ## Architecture and data pipeline
 
-Public sources are fetched and parsed on the server where possible. Next.js caches calendar and office data; functional browser caches reduce repeat loads. Lunch PDFs are fetched through a validated proxy and parsed in the browser.
+Calendar and school office sources are fetched and parsed on the server and cached via Next.js, backed by functional browser caches. Lunch-shift PDFs (`/api/ruokavuorot-pdf`) and Vantti CGI Aromi lunch menus and nutrients (`/api/aromi`) are fetched in the browser through allowlisted, stateless proxy endpoints, parsed client-side, and cached in `localStorage` (`student-client-cache`, `ruokavuorot-client-cache`, and the `lunch-service` week/nutrient caches).
 
 ```mermaid
 flowchart LR
   ICS[Public school ICS feed]
   Vantaa[School office webpage]
   Drive[Google Drive lunch attachments]
+  Aromi[Vantti CGI Aromi API]
 
   subgraph Server["Next.js server"]
     ICSService[ics-service]
@@ -90,20 +91,24 @@ flowchart LR
     ClassroomParser[classroom-parser<br/>room-name matching]
     KansliaService[kanslia-service]
     KansliaParser[kanslia-parser]
-    FoodService[ruokavuorot-service<br/>allow-listed PDF proxy]
+    FoodService["/api/ruokavuorot-pdf<br/>allowlisted PDF proxy"]
+    AromiProxy["/api/aromi<br/>allowlisted JSON proxy"]
     Cache[Next.js data cache]
   end
 
   subgraph Browser["Browser"]
     PDFParser[ruokavuorot-parser<br/>PDF.js text extraction]
+    LunchClient[lunch-service & lunch-parser<br/>client menu & nutrient parsing]
     StudentCache[student-client-cache]
     FoodCache[ruokavuorot-client-cache]
+    LunchCache[lunch-menu & nutrients<br/>localStorage cache]
   end
 
   subgraph Pages["Next.js App Router"]
     CalendarPages["/, /kiosk/live, /kiosk/viikko, /kiosk/kuukausi"]
     OfficePages["/henkilokunta, /kiosk/kanslia"]
     LunchPage["/ruokavuorot"]
+    MenuPages["/ruokalistat, /kiosk/misc"]
   end
 
   ICS --> ICSService --> ICSParser
@@ -115,11 +120,13 @@ flowchart LR
   ICSParser --> FoodService
   Drive --> FoodService --> PDFParser --> LunchPage
   PDFParser --> FoodCache
+  Aromi --> AromiProxy --> LunchClient --> MenuPages
+  LunchClient --> LunchCache
   CalendarPages --> StudentCache
   OfficePages --> StudentCache
 ```
 
-`classroom-parser` matches physical school classroom names and room numbers from a predefined room list in calendar event text. The lunch parser extracts schedule tables from PDF text, while the PDF proxy only permits approved public hosts.
+`classroom-parser` matches physical school classroom names and room numbers from a predefined room list in calendar event text. `ruokavuorot-parser` extracts schedule tables from PDF text fetched through the allowlisted `/api/ruokavuorot-pdf` proxy. `lunch-service` and `lunch-parser` handle dynamic `TikkurilaKO` restaurant ID resolution, `Lukio 2.aste` diner-group filtering, dietary legend mapping, and on-demand per-100g nutrient fetching via `/api/aromi`, caching weekly menus (`tilu:lunch-menu:v2:`) and meal nutrients (`tilu:lunch-nutrients:v1:`) in `localStorage`.
 
 ### Design system
 
@@ -131,15 +138,22 @@ The interface uses CSS Modules and shared components. [UI.md](./UI.md) documents
 tilu-info/
 ├── src/
 │   ├── app/                         # App Router pages, API, layout, robots policy
-│   │   ├── api/ruokavuorot-pdf/     # PDF proxy endpoint
+│   │   ├── api/
+│   │   │   ├── aromi/               # Allowlisted CGI Aromi JSON proxy
+│   │   │   └── ruokavuorot-pdf/     # Validated PDF proxy endpoint
 │   │   ├── ehdot/                   # Privacy and terms
 │   │   ├── henkilokunta/            # Staff directory
-│   │   ├── kanslia/                 # Office kiosk board
-│   │   ├── kuukausi/                # Month board
-│   │   ├── kiosk/                   # Kiosk launcher
-│   │   ├── live/                    # Live rotating board
+│   │   ├── kanslia/                 # Legacy production shim for /kiosk/kanslia
+│   │   ├── kiosk/                   # Kiosk launcher & display boards
+│   │   │   ├── kanslia/             # Office kiosk board
+│   │   │   ├── kuukausi/            # Month board
+│   │   │   ├── live/                # Live rotating board
+│   │   │   ├── misc/                # Kiosk weekly lunch menu board
+│   │   │   └── viikko/              # Week board
+│   │   ├── live/                    # Legacy production shim for /kiosk/live
+│   │   ├── ruokalistat/             # Weekly school lunch menu
 │   │   ├── ruokavuorot/             # Lunch shifts
-│   │   ├── viikko/                  # Week board
+│   │   ├── loading.tsx              # Root loading skeleton
 │   │   ├── page.tsx                 # Student calendar
 │   │   ├── robots.ts                # Crawler policy
 │   │   ├── layout.tsx               # Root layout and metadata
