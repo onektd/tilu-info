@@ -34,6 +34,7 @@ Tilu Info brings school calendar, lunch, staff, and office information into one 
   <li>Event details in anchored desktop popovers, with a mobile bottom-sheet layout.</li>
   <li><code>.ics</code> calendar subscription modal for Apple Calendar, Outlook, and Google Calendar.</li>
   <li>Searchable lunch shifts (<code>/ruokavuorot</code>) from calendar-linked PDFs, with direct image display where available.</li>
+  <li>Weekly school lunch menu (<code>/ruokalistat</code>) fetched from CGI Aromi.</li>
   <li>School office and published staff contacts (<code>/henkilokunta</code>).</li>
 </ul>
 
@@ -63,10 +64,13 @@ Tilu Info brings school calendar, lunch, staff, and office information into one 
 | `/viikko` | Week calendar board |
 | `/kuukausi` | Month calendar board |
 | `/ruokavuorot` | Lunch-shift schedule and search |
+| `/ruokalistat` | Weekly school lunch menu from CGI Aromi |
 | `/henkilokunta` | Staff directory and office information |
 | `/kanslia` | Office contacts, hours, and live open/closed status |
 | `/kiosk` | Kiosk display launcher and QR shortcut |
+| `/kiosk/misc` | Kiosk weekly lunch menu display |
 | `/ehdot` | Data sources, privacy, cookies, and terms |
+| `/api/aromi` | Allowlisted proxy for CGI Aromi lunch menu and nutrition JSON endpoints |
 | `/api/ruokavuorot-pdf` | Validated PDF proxy for the active lunch-shift attachment |
 | `/robots.txt` | Generated crawler policy; indexing is disallowed |
 

@@ -1,0 +1,187 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.mealCard {
+  width: 100%;
+  text-align: left;
+  font-family: var(--font);
+  background: var(--bg-surface);
+  border: none;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  padding: var(--s-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.mealCardInteractive {
+  cursor: pointer;
+  transition:
+    box-shadow 180ms var(--ease),
+    transform 200ms var(--ease-pop),
+    background-color 180ms var(--ease);
+}
+
+.mealCardInteractive:hover {
+  box-shadow: inset 0 0 0 1px var(--border-subtle), var(--shadow-1);
+  transform: translateY(-1px);
+}
+
+.mealCardInteractive:active {
+  transform: scale(0.99);
+}
+
+.mealHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.mealTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.mealDot {
+  width: var(--s-2);
+  height: var(--s-2);
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.mealDotStandard {
+  background: var(--accent);
+}
+
+.mealDotVeg {
+  background: var(--cat-holiday-accent);
+}
+
+.mealName {
+  margin: 0;
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.chevron {
+  flex: 0 0 auto;
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  line-height: 1;
+  color: var(--ink-secondary);
+  transition:
+    transform 150ms var(--ease),
+    color 150ms var(--ease);
+}
+
+.mealCardInteractive:hover .chevron,
+.mealCardInteractive:focus-visible .chevron {
+  transform: translateX(var(--s-0_5));
+  color: var(--ink-primary);
+}
+
+.dishList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.dishItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.dishName {
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  line-height: 1.4;
+  color: var(--ink-primary);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.surface_kiosk .dishName {
+  font-size: var(--t-sm);
+}
+
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+
+.tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-0_5) var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--bg-tonal);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  color: var(--ink-secondary);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tag[data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + var(--s-1_5));
+  transform: translateX(-50%);
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--r-xs);
+  background: var(--n-900);
+  color: var(--n-0);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: var(--shadow-2);
+  pointer-events: none;
+  z-index: 20;
+}
+
+.tagVeg {
+  background: var(--cat-holiday-bg);
+  box-shadow: inset 0 0 0 1px var(--cat-holiday-border);
+  color: var(--cat-holiday-ink);
+  font-weight: var(--w-semibold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mealCardInteractive,
+  .chevron {
+    transition: none;
+  }
+
+  .mealCardInteractive:hover,
+  .mealCardInteractive:active,
+  .mealCardInteractive:hover .chevron,
+  .mealCardInteractive:focus-visible .chevron {
+    transform: none;
+  }
+}

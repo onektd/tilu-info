@@ -18,12 +18,13 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Project Map
 
-- `src/app/` — Next.js App Router pages (`/`, `/live`, `/viikko`, `/kuukausi`, `/ruokavuorot`, `/henkilokunta`, `/kanslia`, `/kiosk`, `/ehdot`), `/api/ruokavuorot-pdf`, the generated `/robots.txt`, `layout.tsx`, and `globals.css`.
-- `src/components/` — Per-component folders (`src/components/<ComponentName>/<ComponentName>.tsx` and co-located `<ComponentName>.module.css`): shared primitives and dialogs (`AutoScrollList`, `Badge`, `BilingualText`, `DayCard`, `EventCard`, `EventDetailModal`, `ModalDialog`, `SiteFooter`, `StudentSkeleton`, `SubscribeModal`, `WeekBannerStrip`); student, staff, and lunch views (`StudentCalendarPage`, `StaffDirectoryPage`, `RuokavuorotPage`, `StudentShell`); kiosk views and frame (`HomeLauncher`, `HomeQrBadge`, `LiveWeekBoard`, `WeekBoard`, `MonthBoard`, `KansliaBoard`, `KansliaCards`, `KioskFrame`, `DisplayHeader`, `KioskFadeInOverlay`); logos (`TiluLogo`, `KtdLogo`); and shared helper `calendar-ui.ts`.
+- `src/app/` — Next.js App Router pages (`/`, `/live`, `/viikko`, `/kuukausi`, `/ruokavuorot`, `/ruokalistat`, `/henkilokunta`, `/kanslia`, `/kiosk`, `/kiosk/misc`, `/ehdot`), `/api/aromi`, `/api/ruokavuorot-pdf`, the generated `/robots.txt`, `layout.tsx`, and `globals.css`.
+- `src/components/` — Per-component folders (`src/components/<ComponentName>/<ComponentName>.tsx` and co-located `<ComponentName>.module.css`): shared primitives and dialogs (`AutoScrollList`, `Badge`, `BilingualText`, `DayCard`, `EventCard`, `EventDetailModal`, `LunchMealList`, `ModalDialog`, `SiteFooter`, `StudentSkeleton`, `SubscribeModal`, `WeekBannerStrip`); student, staff, and lunch views (`StudentCalendarPage`, `StaffDirectoryPage`, `RuokavuorotPage`, `RuokalistatPage`, `StudentShell`); kiosk views and frame (`HomeLauncher`, `HomeQrBadge`, `LiveWeekBoard`, `WeekBoard`, `MonthBoard`, `KansliaBoard`, `KansliaCards`, `LunchBoard`, `KioskFrame`, `DisplayHeader`, `KioskFadeInOverlay`); logos (`TiluLogo`, `KtdLogo`); and shared helper `calendar-ui.ts`.
 - `src/lib/` — Domain types, parsers, and cached data services:
   - Calendar ICS: `calendar-types.ts`, `ics-parser.ts`, `ics-service.ts`, `date-utils.ts`, `student-client-cache.ts`
   - Kanslia & staff: `kanslia-types.ts`, `kanslia-parser.ts`, `kanslia-service.ts`
   - Ruokavuorot (lunch shifts): `ruokavuorot-parser.ts`, `ruokavuorot-service.ts`, `ruokavuorot-client-cache.ts`, `google-drive.ts`, `classroom-parser.ts`
+  - Ruokalistat (CGI Aromi lunch menu): `lunch-types.ts`, `lunch-parser.ts`, `lunch-service.ts`
   - Kiosk state: `use-kiosk-clock.ts`
 - `src/lib/__tests__/` — Unit tests (`*.test.ts`) executed with `tsx --test`.
 - `scripts/copy-pdf-worker.mjs` — Copies `pdfjs-dist` worker to `public/pdf.worker.min.mjs` on `postinstall`/`prebuild`.

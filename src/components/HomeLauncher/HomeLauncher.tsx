@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { CalendarPayload } from "@/lib/calendar-types";
 import {
   buildKansliaUrl,
+  buildKioskMiscUrl,
   buildLiveUrl,
   buildOffsetKioskUrl,
   DEFAULT_LIVE_CYCLE_SECONDS,
@@ -169,18 +170,22 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
   const [monthFadeIn, setMonthFadeIn] = useState(false);
   const [kansliaBorderInput, setKansliaBorderInput] = useState("0");
   const [kansliaFadeIn, setKansliaFadeIn] = useState(false);
+  const [miscBorderInput, setMiscBorderInput] = useState("0");
+  const [miscFadeIn, setMiscFadeIn] = useState(false);
 
   const effectiveBorderPx = clampBorder(borderInput);
   const effectiveCycleSeconds = clampCycle(cycleInput);
   const effectiveWeekBorderPx = clampBorder(weekBorderInput);
   const effectiveMonthBorderPx = clampBorder(monthBorderInput);
   const effectiveKansliaBorderPx = clampBorder(kansliaBorderInput);
+  const effectiveMiscBorderPx = clampBorder(miscBorderInput);
   const liveHref = buildLiveUrl(
     effectiveBorderPx,
     effectiveCycleSeconds,
     liveFadeIn
   );
   const kansliaHref = buildKansliaUrl(effectiveKansliaBorderPx, kansliaFadeIn);
+  const miscHref = buildKioskMiscUrl(effectiveMiscBorderPx, miscFadeIn);
 
   const todayEvents = getEventsForDateKey(payload.events, nowParts.dateKey);
   const upcomingEventsCount = payload.events.filter(
@@ -605,6 +610,68 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                 aria-label={`Copy URL ${kansliaHref}`}
               >
                 {copiedPath === kansliaHref ? "Copied!" : "Copy Kiosk URL"}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.section} aria-labelledby="misc-heading">
+          <div className={styles.sectionHeader}>
+            <h2 id="misc-heading" className={styles.sectionTitle}>
+              Ruokalista / Lunch Menu
+            </h2>
+            <span className={styles.sectionHint}>
+              Kiosk route: <code>{miscHref}</code>
+            </span>
+          </div>
+
+          <div className={styles.sectionGroup}>
+            <div
+              className={styles.liveGenerator}
+              aria-label="Lunch menu URL settings"
+            >
+              <BorderControlField
+                id="misc-border-input"
+                value={miscBorderInput}
+                effectivePx={effectiveMiscBorderPx}
+                onChange={setMiscBorderInput}
+              />
+              <FadeInControlField
+                enabled={miscFadeIn}
+                onChange={setMiscFadeIn}
+              />
+            </div>
+
+            <div className={styles.liveCard}>
+              <Link href={miscHref} prefetch={false} className={styles.liveLink}>
+                <div className={styles.liveMeta}>
+                  <Badge
+                    variant="brandSolid"
+                    size="xs"
+                    radiusLevel="pill"
+                    pulseDot
+                  >
+                    Auto-Updated Info
+                  </Badge>
+                  <span className={styles.routeTag}>{miscHref}</span>
+                </div>
+                <div className={styles.liveTitle}>
+                  Weekly school lunch menu (Ma–Pe)
+                </div>
+                <p className={styles.liveDesc}>
+                  Fetches the weekly lunch menu from CGI Aromi for Tikkurilan
+                  lukio and highlights today&apos;s meals.
+                </p>
+              </Link>
+              <button
+                type="button"
+                className={`${styles.liveCopyBtn} ${
+                  copiedPath === miscHref ? styles.copyBtnDone : ""
+                }`}
+                onClick={() => handleCopy(miscHref)}
+                aria-label={`Copy URL ${miscHref}`}
+              >
+                {copiedPath === miscHref ? "Copied!" : "Copy Kiosk URL"}
               </button>
             </div>
           </div>

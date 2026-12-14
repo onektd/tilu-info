@@ -294,6 +294,24 @@ export function buildKansliaUrl(borderPx: number, fadeIn = false): string {
   return query ? `/kanslia?${query}` : "/kanslia";
 }
 
+/**
+ * Builds a /kiosk/misc path with optional ?border=<px>&fadein=true query parameters.
+ */
+export function buildKioskMiscUrl(borderPx: number, fadeIn = false): string {
+  const params = new URLSearchParams();
+  const clampedBorder = Number.isFinite(borderPx)
+    ? Math.min(Math.max(Math.round(borderPx), 0), 240)
+    : 0;
+  if (clampedBorder > 0) {
+    params.set("border", String(clampedBorder));
+  }
+  if (fadeIn) {
+    params.set("fadein", "true");
+  }
+  const query = params.toString();
+  return query ? `/kiosk/misc?${query}` : "/kiosk/misc";
+}
+
 export function getWeekStartDateKey(anchorDateKey: string, weekOffset: number): string {
   const weekdayIdx = getWeekdayIndexMondayFirst(anchorDateKey);
   const mondayKey = addDaysToDateKey(anchorDateKey, -weekdayIdx);

@@ -32,6 +32,7 @@ export function StudentShell({
   const resolvedTab = activeTab ?? getActiveStudentNavTab(pathname);
   const isCalendar = resolvedTab === "calendar";
   const isRuokavuorot = resolvedTab === "ruokavuorot";
+  const isRuokalistat = resolvedTab === "ruokalistat";
   const isStaff = resolvedTab === "staff";
 
   const navRef = useRef<HTMLElement | null>(null);
@@ -167,6 +168,16 @@ export function StudentShell({
               aria-current={isRuokavuorot ? "page" : undefined}
             >
               Ruokavuorot
+            </Link>
+            <Link
+              href="/ruokalistat"
+              prefetch={false}
+              className={`${styles.navTab} ${
+                isRuokalistat ? styles.navTabActive : ""
+              }`}
+              aria-current={isRuokalistat ? "page" : undefined}
+            >
+              Ruokalistat
             </Link>
             <Link
               href="/henkilokunta"

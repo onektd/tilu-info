@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/ruokavuorot",
+        source: "/(ruokavuorot|ruokalistat)",
         headers: [
           {
             key: "Cache-Control",
@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/(|kiosk|live|viikko|kuukausi|kanslia)",
+        source: "/(|kiosk|kiosk/misc|live|viikko|kuukausi|kanslia)",
         headers: [
           {
             key: "Cache-Control",

@@ -1,0 +1,261 @@
+"use client";
+
+import { useEffect, useState, type CSSProperties } from "react";
+import Link from "next/link";
+import {
+  formatWeekRangeLabel,
+  getHelsinkiParts,
+  getIsoWeekInfo,
+  getWeekStartDateKey,
+} from "@/lib/date-utils";
+import {
+  fetchWeeklyLunchMenuClient,
+  getHelsinkiMondayKeyForOffset,
+  readCachedWeeklyLunchMenu,
+} from "@/lib/lunch-service";
+import type {
+  LunchDayMenu,
+  LunchMealLine,
+  WeeklyLunchMenuPayload,
+} from "@/lib/lunch-types";
+import { DayCard } from "@/components/DayCard/DayCard";
+import { LunchMealList } from "@/components/LunchMealList/LunchMealList";
+import { MealDetailModal } from "@/components/MealDetailModal/MealDetailModal";
+import { StudentShell } from "@/components/StudentShell/StudentShell";
+import { StudentSkeleton } from "@/components/StudentSkeleton/StudentSkeleton";
+import styles from "./RuokalistatPage.module.css";
+
+const AROMI_PUBLIC_URL =
+  "https://aromimenu.cgisaas.fi/VantaaAromieMenus/FI/Default/Vantti/TikkurilaKO/Page/Restaurant";
+
+const MIN_WEEK_OFFSET = 0;
+const MAX_WEEK_OFFSET = 3;
+
+export function RuokalistatPage() {
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [todayKey] = useState(() => getHelsinkiParts(new Date()).dateKey);
+  const [menusByMonday, setMenusByMonday] = useState<
+    Record<string, WeeklyLunchMenuPayload>
+  >({});
+  const [selectedMeal, setSelectedMeal] = useState<{
+    meal: LunchMealLine;
+    day: LunchDayMenu;
+  } | null>(null);
+
+  const mondayKey = getWeekStartDateKey(todayKey, weekOffset);
+  const { week } = getIsoWeekInfo(mondayKey);
+  const rangeLabel = formatWeekRangeLabel(mondayKey, 4);
+  const menu = menusByMonday[mondayKey] ?? null;
+
+  useEffect(() => {
+    let cancelled = false;
+    const targetMondayKey = getHelsinkiMondayKeyForOffset(weekOffset);
+
+    (async () => {
+      const cached = readCachedWeeklyLunchMenu(targetMondayKey);
+      if (cached) {
+        if (!cancelled) {
+          setMenusByMonday((prev) =>
+            prev[targetMondayKey] ? prev : { ...prev, [targetMondayKey]: cached }
+          );
+        }
+        return;
+      }
+
+      const data = await fetchWeeklyLunchMenuClient(weekOffset);
+      if (!cancelled) {
+        setMenusByMonday((prev) => ({ ...prev, [data.mondayKey]: data }));
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [weekOffset]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (selectedMeal) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        setWeekOffset((prev) => Math.max(MIN_WEEK_OFFSET, prev - 1));
+      } else if (e.key === "ArrowRight") {
+        setWeekOffset((prev) => Math.min(MAX_WEEK_OFFSET, prev + 1));
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedMeal]);
+
+  const gridStyle = {
+    "--day-count": menu?.days.length ?? 5,
+  } as CSSProperties;
+
+  const restaurantSubtitle = menu
+    ? `${menu.restaurantName}${menu.dinerGroupName ? ` (${menu.dinerGroupName})` : ""}`
+    : "Tikkurilan lukio (Lukio 2.aste)";
+
+  return (
+    <StudentShell activeTab="ruokalistat">
+      <section className={styles.toolbar} aria-label="Ruokalistan viikkonavigaatio">
+        <div className={styles.weekMeta}>
+          <div className={styles.weekHeadingRow}>
+            <h1 className={`${styles.weekTitle} tabular-nums`}>
+              Viikko {menu?.weekNumber ?? week}
+            </h1>
+          </div>
+          <p className={`${styles.weekRange} tabular-nums`}>
+            {menu?.weekRangeLabel ?? rangeLabel} · {restaurantSubtitle}
+          </p>
+        </div>
+
+        <div className={styles.controls}>
+          <div
+            className={styles.navSplitGroup}
+            role="group"
+            aria-label="Viikkonavigaatio"
+          >
+            <button
+              type="button"
+              className={`${styles.navBtn} ${styles.navBtnPrev}`}
+              onClick={() =>
+                setWeekOffset((w) => Math.max(MIN_WEEK_OFFSET, w - 1))
+              }
+              disabled={weekOffset <= MIN_WEEK_OFFSET}
+              aria-label="Edellinen viikko"
+            >
+              ← Edellinen
+            </button>
+            <button
+              type="button"
+              className={styles.todayBtn}
+              onClick={() => setWeekOffset(0)}
+              disabled={weekOffset === 0}
+              aria-label="Palaa kuluvaan viikkoon"
+            >
+              Tänään
+            </button>
+            <button
+              type="button"
+              className={`${styles.navBtn} ${styles.navBtnNext}`}
+              onClick={() =>
+                setWeekOffset((w) => Math.min(MAX_WEEK_OFFSET, w + 1))
+              }
+              disabled={weekOffset >= MAX_WEEK_OFFSET}
+              aria-label="Seuraava viikko"
+            >
+              Seuraava →
+            </button>
+          </div>
+
+          <a
+            href={AROMI_PUBLIC_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.openLink}
+          >
+            Avaa Aromi ↗
+          </a>
+        </div>
+      </section>
+
+      {!menu ? (
+        <StudentSkeleton variant="calendar" />
+      ) : !menu.hasAnyMeals ? (
+        <section className={styles.emptyState} aria-live="polite">
+          <p className={styles.emptyTitle}>
+            Ei julkaistua ruokalistaa tälle viikolle.
+          </p>
+          <p className={styles.emptySub}>
+            {menu.usedFallback
+              ? "Ruokalistan haku epäonnistui väliaikaisesti. Voit tarkistaa listan suoraan Aromista."
+              : "Viikolla ei ole julkaistuja lounaspäiviä (esim. loma-aika tai tuleva viikko)."}
+          </p>
+        </section>
+      ) : (
+        <section
+          key={menu.mondayKey}
+          className={styles.grid}
+          style={gridStyle}
+          aria-label={`Viikon ${menu.weekNumber} ruokalista`}
+        >
+          {menu.days.map((day) => (
+            <DayCard
+              key={day.dateKey}
+              surface="student"
+              dayName={day.weekdayLabelFi}
+              shortDate={day.shortDateLabel}
+              isToday={day.isToday}
+              isPast={day.isPast}
+              isEmpty={day.meals.length === 0}
+              emptyText="Ei lounasta merkitty"
+            >
+              <LunchMealList
+                meals={day.meals}
+                dietLegends={menu.dietLegends}
+                surface="student"
+                onSelectMeal={(meal) => setSelectedMeal({ meal, day })}
+              />
+            </DayCard>
+          ))}
+        </section>
+      )}
+
+      <p className={styles.legend}>
+        Merkinnät: VEG = Vegaaninen · M = Maidoton · KM = Kananmunaton · G =
+        Gluteeniton · L = Laktoositon · VL = Vähälaktoosinen · S = Ei sisällä
+        sianlihaa
+      </p>
+
+      <aside className={styles.disclaimer} aria-label="Tietolähde ja vastuunrajoitus">
+        <svg
+          className={styles.disclaimerIcon}
+          viewBox="0 0 16 16"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.3" />
+          <path
+            d="M8 7.25V11.25M8 4.75V5.25"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </svg>
+        <p className={styles.disclaimerText}>
+          Ruokalistat, ruokavaliomerkinnät ja ravintoarvot perustuvat Vantti
+          Oy:n julkiseen{" "}
+          <a
+            href={AROMI_PUBLIC_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.disclaimerLink}
+          >
+            CGI Aromi
+          </a>{" "}
+          -palveluun. Muutokset ovat mahdollisia – varmista allergiatiedot
+          tarvittaessa keittiöltä. Lisätiedot:{" "}
+          <Link href="/ehdot" className={styles.disclaimerLink}>
+            Käyttöehdot ja tietolähteet
+          </Link>
+          .
+        </p>
+      </aside>
+
+      {menu ? (
+        <MealDetailModal
+          meal={selectedMeal?.meal ?? null}
+          day={selectedMeal?.day ?? null}
+          restaurantId={menu.restaurantId}
+          restaurantName={menu.restaurantName}
+          dinerGroup={menu.dinerGroup}
+          dietLegends={menu.dietLegends}
+          onClose={() => setSelectedMeal(null)}
+        />
+      ) : null}
+    </StudentShell>
+  );
+}

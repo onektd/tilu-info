@@ -135,7 +135,7 @@ export function formatTimeLabel(
   };
 }
 
-export type StudentNavTab = "calendar" | "ruokavuorot" | "staff";
+export type StudentNavTab = "calendar" | "ruokavuorot" | "ruokalistat" | "staff";
 
 const CALENDAR_ROUTES = new Set(["/", "/viikko", "/kuukausi"]);
 
@@ -166,6 +166,9 @@ export function getActiveStudentNavTab(
   }
   if (normalized === "/ruokavuorot") {
     return "ruokavuorot";
+  }
+  if (normalized === "/ruokalistat") {
+    return "ruokalistat";
   }
   if (normalized === "/henkilokunta") {
     return "staff";
