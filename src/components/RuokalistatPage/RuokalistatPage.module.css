@@ -96,15 +96,6 @@
   color: var(--ink-primary);
 }
 
-.navBtnPrev {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.navBtnNext {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-}
 
 .navBtn:focus-visible,
 .todayBtn:focus-visible {
@@ -122,7 +113,7 @@
   min-width: 0;
   white-space: nowrap;
   padding: var(--s-2) var(--s-3);
-  border-radius: 0;
+  border-radius: var(--r-sm);
   background: var(--bg-today);
   box-shadow: inset 0 0 0 1px var(--accent-border);
   color: var(--accent-ink);
@@ -138,6 +129,14 @@
   color: var(--ink-secondary);
   opacity: 0.55;
   cursor: default;
+}
+
+.navBtnPrev {
+  border-radius: var(--r-xl) var(--r-sm) var(--r-sm) var(--r-xl);
+}
+
+.navBtnNext {
+  border-radius: var(--r-sm) var(--r-xl) var(--r-xl) var(--r-sm);
 }
 
 .openLink {
@@ -306,6 +305,14 @@
   .todayBtn,
   .openLink {
     min-height: var(--s-12);
+  }
+
+  .navBtnPrev {
+    border-radius: var(--r-2xl) var(--r-sm) var(--r-sm) var(--r-2xl);
+  }
+
+  .navBtnNext {
+    border-radius: var(--r-sm) var(--r-2xl) var(--r-2xl) var(--r-sm);
   }
 }
 

@@ -131,7 +131,7 @@ export function RuokalistatPage() {
             </button>
             <button
               type="button"
-              className={styles.todayBtn}
+              className={`${styles.navBtn} ${styles.todayBtn}`}
               onClick={() => setWeekOffset(0)}
               disabled={weekOffset === 0}
               aria-label="Palaa kuluvaan viikkoon"
