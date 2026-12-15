@@ -207,9 +207,17 @@ No environment file is required for the default public sources. To override them
 
 ## Privacy and disclaimer
 
-Tilu Info does not set tracking, analytics, or marketing cookies and does not use `sessionStorage`. `localStorage` is used only for functional calendar, office, and lunch-data caching, for up to seven days.
+Tilu Info does not set tracking, analytics, or marketing cookies and does not use `sessionStorage`. Under Finnish law (*SVPL 917/2014 § 205*), `localStorage` is used solely for strictly functional caching to reduce network requests:
 
-As with any website, ordinary requests may expose technical metadata such as IP address, user-agent, requested path, and timestamp to service logs. The site's privacy notice identifies `ktd.one`, Cloudflare, and Vercel as infrastructure/logging providers; Google serves the public calendar feed and Drive attachments. School information is provided as-is and may be stale or incorrect. For official information, check Wilma.
+- `tilu:calendar:v1` — school calendar & period data (up to 7 days)
+- `tilu:kanslia:v1` — office hours & public staff contacts (up to 7 days)
+- `tilu:ruokavuorot:v1:*` — parsed lunch shifts (up to 7 days)
+- `tilu:lunch-menu:v2:*` — weekly CGI Aromi lunch menus (up to 1 hour)
+- `tilu:lunch-nutrients:v1:*` — meal ingredients & per-100g nutrients (up to 24 hours)
+
+As with any website, ordinary HTTP requests automatically expose technical metadata (IP address, `User-Agent`, requested path, and timestamp) to infrastructure providers (`ktd.one`, Cloudflare, and Vercel). External public data is fetched from Google (public calendar feed and Drive attachments; `Poppins` is self-hosted at build time via `next/font/google`), `tikkurilanlukio.vantaa.fi`, and Vantti Oy / CGI Suomi Oy (`aromimenu.cgisaas.fi` via `/api/aromi`). Global response headers in `next.config.ts` enforce `X-Robots-Tag`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `X-Frame-Options: SAMEORIGIN`.
+
+All school information is provided *as is* without warranty and may be stale or incorrect. For official schedules, check **Wilma**; for severe food allergies, verify directly with school kitchen staff. Staff contact correction or removal requests can be sent to `hello@ktd.one`.
 
 ## License
 

@@ -282,8 +282,8 @@ export function MealDetailModal({
               })}
             </ul>
             <p className={styles.sourceFootnote}>
-              Lähde: Vantti Oy / CGI Aromi (laskennallinen arvo per 100 g,
-              muutokset mahdollisia).
+              Lähde: Vantti Oy / CGI Aromi (sellaisenaan, laskennallinen arvo
+              per 100 g — varmista allergiatiedot aina keittiöltä).
             </p>
           </section>
         </div>

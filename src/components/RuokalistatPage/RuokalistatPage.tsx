@@ -236,8 +236,8 @@ export function RuokalistatPage() {
           >
             CGI Aromi
           </a>{" "}
-          -palveluun. Muutokset ovat mahdollisia – varmista allergiatiedot
-          tarvittaessa keittiöltä. Lisätiedot:{" "}
+          -palveluun ja esitetään sellaisenaan. Muutokset ovat mahdollisia –
+          varmista vakavat allergiatiedot aina suoraan keittiöltä. Lisätiedot:{" "}
           <Link href="/ehdot" className={styles.disclaimerLink}>
             Käyttöehdot ja tietolähteet
           </Link>
