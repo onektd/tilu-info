@@ -66,9 +66,6 @@ export function SiteFooter({ variant = "student" }: SiteFooterProps) {
           <Link href="/kiosk" prefetch={false} className={styles.kioskLink}>
             <MonitorIcon />
             <span>Kiosk-näkymä</span>
-            <span className={styles.kioskArrow} aria-hidden="true">
-              →
-            </span>
           </Link>
         ) : null}
       </div>
