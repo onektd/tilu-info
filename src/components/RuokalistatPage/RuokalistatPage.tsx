@@ -250,7 +250,6 @@ export function RuokalistatPage() {
           meal={selectedMeal?.meal ?? null}
           day={selectedMeal?.day ?? null}
           restaurantId={menu.restaurantId}
-          restaurantName={menu.restaurantName}
           dinerGroup={menu.dinerGroup}
           dietLegends={menu.dietLegends}
           onClose={() => setSelectedMeal(null)}

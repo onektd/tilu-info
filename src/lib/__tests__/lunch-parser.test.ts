@@ -264,10 +264,6 @@ describe("isAllowedAromiPath & buildAromiProxyUrl", () => {
 describe("formatMealNutritionForCopy", () => {
   it("formats all dishes with combined energy/sub-rows and ingredients", () => {
     const formatted = formatMealNutritionForCopy({
-      restaurantName: "Tikkurilan lukio",
-      mealName: "Lounas",
-      weekdayLabelFi: "Maanantai",
-      shortDateLabel: "14.12.",
       dishes: [
         {
           dishName: "Jauhelihakastike",
@@ -293,8 +289,6 @@ describe("formatMealNutritionForCopy", () => {
     assert.equal(
       formatted,
       [
-        "Tikkurilan lukio – Lounas (Maanantai 14.12.)",
-        "",
         "1. Jauhelihakastike",
         "Ravintosisältö (per 100 g):",
         "- Energia: 64 kcal (268 kJ)",
@@ -306,8 +300,6 @@ describe("formatMealNutritionForCopy", () => {
         "Ravintosisältö (per 100 g):",
         "- Energia, kcal: 75 kcal",
         "Ainesosat: peruna",
-        "",
-        "Lähde: Vantti Oy / CGI Aromi (laskennallinen arvo per 100 g, muutokset mahdollisia).",
       ].join("\n")
     );
   });

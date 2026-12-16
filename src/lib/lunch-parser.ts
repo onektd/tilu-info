@@ -372,21 +372,17 @@ export function parseMealNutrients(
 }
 
 export function formatMealNutritionForCopy(params: {
-  restaurantName: string;
-  mealName: string;
-  weekdayLabelFi: string;
-  shortDateLabel: string;
   dishes: DishNutrientInfo[];
 }): string {
-  const { restaurantName, mealName, weekdayLabelFi, shortDateLabel, dishes } =
-    params;
+  const { dishes } = params;
 
-  const lines: string[] = [
-    `${restaurantName} – ${mealName} (${weekdayLabelFi} ${shortDateLabel})`,
-  ];
+  const lines: string[] = [];
 
   dishes.forEach((dish, index) => {
-    lines.push("", `${index + 1}. ${dish.dishName}`);
+    if (index > 0) {
+      lines.push("");
+    }
+    lines.push(`${index + 1}. ${dish.dishName}`);
 
     if (dish.nutrients.length > 0) {
       lines.push("Ravintosisältö (per 100 g):");
@@ -432,11 +428,6 @@ export function formatMealNutritionForCopy(params: {
       lines.push(`Ainesosat: ${dish.ingredients}`);
     }
   });
-
-  lines.push(
-    "",
-    "Lähde: Vantti Oy / CGI Aromi (laskennallinen arvo per 100 g, muutokset mahdollisia)."
-  );
 
   return lines.join("\n");
 }

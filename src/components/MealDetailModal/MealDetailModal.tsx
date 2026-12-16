@@ -23,7 +23,6 @@ interface MealDetailModalProps {
   meal: LunchMealLine | null;
   day: LunchDayMenu | null;
   restaurantId: string;
-  restaurantName?: string;
   dinerGroup: AromiDinerGroup | null;
   dietLegends: Record<string, DietLabelInfo>;
   onClose: () => void;
@@ -33,7 +32,6 @@ export function MealDetailModal({
   meal,
   day,
   restaurantId,
-  restaurantName = "Tikkurilan lukio",
   dinerGroup,
   dietLegends,
   onClose,
@@ -97,10 +95,6 @@ export function MealDetailModal({
   const handleCopyNutrition = async () => {
     if (!meal || !day || !nutrientsData) return;
     const text = formatMealNutritionForCopy({
-      restaurantName,
-      mealName: meal.name,
-      weekdayLabelFi: day.weekdayLabelFi,
-      shortDateLabel: day.shortDateLabel,
       dishes: nutrientsData.dishes,
     });
     try {
