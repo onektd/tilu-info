@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import type { CalendarPayload } from "@/lib/calendar-types";
 import { getHelsinkiParts, getWeekStartDateKey } from "@/lib/date-utils";
 import { getKansliaOpenStatus, isExamWeek } from "@/lib/kanslia-parser";
@@ -18,7 +19,6 @@ import {
   KansliaStatusCard,
   StaffContactCard,
 } from "@/components/KansliaCards/KansliaCards";
-import { PrivacyNoticeModal } from "@/components/PrivacyNoticeModal/PrivacyNoticeModal";
 import { StudentShell } from "@/components/StudentShell/StudentShell";
 import styles from "./StaffDirectoryPage.module.css";
 
@@ -30,7 +30,6 @@ interface StaffDirectoryPageProps {
 export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProps) {
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
   const [cachedKanslia, setCachedKanslia] = useState<KansliaPayload | null>(null);
   const [cachedCalendar, setCachedCalendar] = useState<CalendarPayload | null>(null);
   const [nowParts, setNowParts] = useState(() =>
@@ -199,7 +198,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
             ))}
           </div>
         )}
-
+      {/*
         <div className={styles.footnoteGroup}>
           <p className={styles.disclaimerText}>
             Tiedot sisältävät vain julkisia työyhteystietoja sivulta{" "}
@@ -218,21 +217,13 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
               hello@ktd.one
             </a>{" "}
             ·{" "}
-            <button
-              type="button"
-              className={styles.privacyBtn}
-              onClick={() => setIsPrivacyOpen(true)}
-            >
+            <Link href="/ehdot" className={styles.disclaimerLink}>
               Tietosuojaseloste (FI/EN)
-            </button>
+            </Link>
           </p>
         </div>
+        */}
       </section>
-
-      <PrivacyNoticeModal
-        isOpen={isPrivacyOpen}
-        onClose={() => setIsPrivacyOpen(false)}
-      />
     </StudentShell>
   );
 }

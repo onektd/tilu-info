@@ -109,10 +109,6 @@
   .searchInput {
     min-height: var(--s-11);
   }
-
-  .privacyBtn {
-    min-height: var(--s-11);
-  }
 }
 
 .footnoteGroup {
@@ -127,8 +123,7 @@
   color: var(--ink-muted);
 }
 
-.disclaimerLink,
-.privacyBtn {
+.disclaimerLink {
   color: var(--ink-primary);
   font-family: var(--font);
   font-size: var(--t-xs);
@@ -138,17 +133,7 @@
   border-radius: var(--r-xs);
 }
 
-.privacyBtn {
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-.disclaimerLink:hover,
-.privacyBtn:hover {
+.disclaimerLink:hover {
   color: var(--accent-strong);
 }
 
