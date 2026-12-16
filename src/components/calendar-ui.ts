@@ -58,6 +58,9 @@ export function translateRoleToEn(role: string): string {
   if (lower.includes("apulaisrehtori")) return "Vice Principal";
   if (lower.includes("vararehtori")) return "Deputy Principal";
   if (lower.includes("rehtori")) return "Principal";
+  if (lower.includes("ib-koordinaattori")) return "IB Coordinator";
+  if (lower.includes("tekninen kouluisäntä")) return "Facility Manager";
+  if (lower.includes("vartija")) return "Security Guard";
   if (lower.includes("sihteeri")) return "Secretary";
   return "Staff";
 }

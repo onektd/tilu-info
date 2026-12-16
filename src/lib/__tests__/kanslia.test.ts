@@ -3,10 +3,14 @@ import test from "node:test";
 import type { CalendarEvent } from "../calendar-types";
 import type { HelsinkiParts } from "../date-utils";
 import {
+  filterStaffByRoles,
+  formatFinnishPhone,
   getConfiguredExcludedPeople,
   getKansliaOpenStatus,
   isExamWeek,
-  parseKansliaHtml,
+  normalizeStaffRole,
+  parseKansliaHoursFromHtml,
+  parseServicemapUnitJson,
 } from "../kanslia-parser";
 import {
   KANSLIA_FALLBACK_MAX_AGE_MS,
@@ -14,82 +18,231 @@ import {
 } from "../kanslia-service";
 import { KANSLIA_CLIENT_TTL_MS } from "../student-client-cache";
 
-const SAMPLE_HTML = `
+const SAMPLE_SERVICEMAP_UNIT = {
+  id: 19274,
+  street_address: {
+    fi: "Valkoisenlähteentie 53",
+    sv: "Vitbäcksvägen 53",
+    en: "Valkoisenlähteentie 53",
+  },
+  address_zip: "01370",
+  address_city: {
+    fi: "Vantaa",
+    sv: "Vanda",
+    en: "Vantaa",
+  },
+  connections: [
+    {
+      section_type: "PHONE_OR_EMAIL",
+      name: { fi: "Rehtori" },
+      email: "m.sydanmaanlakka@vantaa.fi",
+      phone: "+358 40 595 1530",
+      contact_person: "Marianna Sydänmaanlakka",
+    },
+    {
+      section_type: "PHONE_OR_EMAIL",
+      name: { fi: "Apulaisrehtori" },
+      email: "marianne.heikkila@vantaa.fi",
+      phone: "+358 43 825 4071",
+      contact_person: "Marianne Heikkilä",
+    },
+    {
+      section_type: "PHONE_OR_EMAIL",
+      name: { fi: "Apulaisrehtori" },
+      email: "saija.tynkkynen@vantaa.fi",
+      phone: "+358 40 551 8302",
+      contact_person: "Saija Tynkkynen",
+    },
+    {
+      section_type: "PHONE_OR_EMAIL",
+      name: { fi: "Vararehtori" },
+      email: "saara.koskelainen1@eduvantaa.fi",
+      phone: "+358 40 840 4439",
+      contact_person: "Saara Koskelainen",
+    },
+    {
+      section_type: "PHONE_OR_EMAIL",
+      name: { fi: "Vararehtori" },
+      email: "aino.nuortimo@eduvantaa.fi",
+      phone: "+358 50 327 7501",
+      contact_person: "Aino Nuortimo",
+    },
+    {
+      section_type: "PHONE_OR_EMAIL",
+      name: { fi: "Opettajainhuone" },
+      email: null,
+      phone: "+358 50 303 0257",
+      contact_person: null,
+    },
+    {
+      section_type: "PHONE_OR_EMAIL",
+      name: { fi: "IB-koordinaattori" },
+      email: "maarit.berg@vantaa.fi",
+      phone: "+358 40 505 3314",
+      contact_person: "Maarit Berg",
+    },
+    {
+      section_type: "PHONE_OR_EMAIL",
+      name: { fi: "Lukiosihteeri" },
+      email: "sari.roulamo@vantaa.fi ",
+      phone: "+358 50 302 9605",
+      contact_person: "Sari Roulamo",
+    },
+    {
+      section_type: "PHONE_OR_EMAIL",
+      name: { fi: "Tekninen kouluisäntä ma-pe 07-15:30" },
+      email: "sakari.pietarila@vantti.fi",
+      phone: "+358 40 715 3240",
+      contact_person: "Sakari Pietarila",
+    },
+    {
+      section_type: "PHONE_OR_EMAIL",
+      name: { fi: "Vartija" },
+      email: "niklas.muinonen@vantti.fi",
+      phone: "+358 40 838 2840",
+      contact_person: "Niklas Muinonen",
+    },
+    {
+      section_type: "PHONE_OR_EMAIL",
+      name: { fi: "Vartija" },
+      email: "markku.lindgren@vantti.fi",
+      phone: "+358 400 450 787",
+      contact_person: "Markku Lindgren",
+    },
+    {
+      section_type: "LINK",
+      name: { fi: "Anna palautetta" },
+      www: { fi: "http://vantaa.fi/palaute" },
+      email: null,
+      phone: null,
+      contact_person: null,
+    },
+    {
+      section_type: "ESERVICE_LINK",
+      name: { fi: "Wilma kirjautumissivu vantaa.inschool.fi" },
+      www: { fi: "https://vantaa.inschool.fi" },
+      email: null,
+      phone: null,
+      contact_person: null,
+    },
+  ],
+};
+
+const SAMPLE_HOURS_HTML = `
 <div class="field__item">
   <h3>Käyntiosoite</h3>
   <p>Valkoisenlähteentie 53<br>01370 Vantaa</p>
   <p><strong>Kanslian asiakaspalvelun aukioloajat</strong><br>ma - to 8.15 - 12.30<br>päättöviikon aikana&nbsp;ma - to 8.15 - 9.15 ja 12.00 - 14.00</p>
-  <h3>Postiosoite</h3>
-  <p>PL 4515<br>01030 Vantaan kaupunki</p>
-  <p>Sähköposti: tikkurilanlukio@vantaa.fi&nbsp;</p>
 </div>
-<table>
-  <tbody>
-    <tr>
-      <td>Rehtori</td>
-      <td>Marianna Sydänmaanlakka<br>m.sydanmaanlakka@vantaa.fi</td>
-      <td>040 595 1530</td>
-    </tr>
-    <tr>
-      <td>Lukiosihteeri</td>
-      <td>Sari Roulamo<br>sari.roulamo@vantaa.fi</td>
-      <td><span>050 302 9605</span></td>
-    </tr>
-    <tr>
-      <td>Koulusihteeri</td>
-      <td>Matti Meik&auml;l&auml;inen<br>matti.meikalainen@vantaa.fi</td>
-      <td><span>040 123 4567&nbsp;</span></td>
-    </tr>
-    <tr>
-      <td>Apulaisrehtori</td>
-      <td>Marianne Heikkil&auml;<br>marianne.heikkila@vantaa.fi</td>
-      <td>043 825 4071</td>
-    </tr>
-    <tr>
-      <td>Apulaisrehtori</td>
-      <td>Saija Tynkkynen<br>saija.tynkkynen@vantaa.fi</td>
-      <td>040 111 2222</td>
-    </tr>
-  </tbody>
-</table>
 `;
 
-test("parseKansliaHtml extracts all secretaries dynamically and ignores non-secretaries", () => {
-  const payload = parseKansliaHtml(
-    SAMPLE_HTML,
+test("parseServicemapUnitJson extracts structured person contacts, trims emails, and formats phones", () => {
+  const payload = parseServicemapUnitJson(
+    SAMPLE_SERVICEMAP_UNIT,
     new Date("2026-12-07T10:00:00Z"),
-    undefined,
-    {
-      includedRolePatterns: [/sihteeri/i],
-      excludedPeople: [],
-    }
+    { excludedPeople: [] },
   );
 
-  assert.equal(payload.secretaries.length, 2);
-  assert.deepEqual(payload.secretaries[0], {
+  // 10 named people (ignores Opettajainhuone, LINK, ESERVICE_LINK)
+  assert.equal(payload.staff.length, 10);
+
+  const sari = payload.staff.find((p) => p.role === "Lukiosihteeri");
+  assert.deepEqual(sari, {
     role: "Lukiosihteeri",
     name: "Sari Roulamo",
     email: "sari.roulamo@vantaa.fi",
     phone: "050 302 9605",
   });
-  assert.deepEqual(payload.secretaries[1], {
-    role: "Koulusihteeri",
-    name: "Matti Meikäläinen",
-    email: "matti.meikalainen@vantaa.fi",
-    phone: "040 123 4567",
+
+  const kouluisanta = payload.staff.find(
+    (p) => p.name === "Sakari Pietarila",
+  );
+  assert.deepEqual(kouluisanta, {
+    role: "Tekninen kouluisäntä",
+    name: "Sakari Pietarila",
+    email: "sakari.pietarila@vantti.fi",
+    phone: "040 715 3240",
   });
 
-  assert.equal(payload.generalEmail, "tikkurilanlukio@vantaa.fi");
   assert.deepEqual(payload.visitingAddress, [
     "Valkoisenlähteentie 53",
     "01370 Vantaa",
   ]);
   assert.deepEqual(payload.postalAddress, ["PL 4515", "01030 Vantaan kaupunki"]);
-  assert.equal(payload.normalHours.windows.length, 1);
-  assert.equal(payload.normalHours.windows[0].label, "08:15–12:30");
-  assert.equal(payload.examWeekHours.windows.length, 2);
-  assert.equal(payload.examWeekHours.windows[0].label, "08:15–09:15");
-  assert.equal(payload.examWeekHours.windows[1].label, "12:00–14:00");
+  assert.equal(payload.generalEmail, "tikkurilanlukio@vantaa.fi");
+});
+
+test("filterStaffByRoles performs exact role matching so Rehtori never matches Apulaisrehtori", () => {
+  const payload = parseServicemapUnitJson(
+    SAMPLE_SERVICEMAP_UNIT,
+    new Date("2026-12-07T10:00:00Z"),
+    { excludedPeople: [] },
+  );
+
+  const onlyRehtori = filterStaffByRoles(payload.staff, ["Rehtori"]);
+  assert.deepEqual(
+    onlyRehtori.map((p) => `${p.role}: ${p.name}`),
+    ["Rehtori: Marianna Sydänmaanlakka"],
+  );
+
+  const onlyApulais = filterStaffByRoles(payload.staff, ["Apulaisrehtori"]);
+  assert.deepEqual(
+    onlyApulais.map((p) => `${p.role}: ${p.name}`),
+    [
+      "Apulaisrehtori: Marianne Heikkilä",
+      "Apulaisrehtori: Saija Tynkkynen",
+    ],
+  );
+
+  const ordered = filterStaffByRoles(payload.staff, [
+    "Lukiosihteeri",
+    "Rehtori",
+  ]);
+  assert.deepEqual(
+    ordered.map((p) => p.role),
+    ["Lukiosihteeri", "Rehtori"],
+  );
+});
+
+test("normalizeStaffRole and formatFinnishPhone normalize API values cleanly", () => {
+  assert.equal(
+    normalizeStaffRole("Tekninen kouluisäntä ma-pe 07-15:30"),
+    "Tekninen kouluisäntä",
+  );
+  assert.equal(normalizeStaffRole("  Rehtori "), "Rehtori");
+  assert.equal(formatFinnishPhone("+358 400 450 787"), "0400 450 787");
+  assert.equal(formatFinnishPhone("  "), null);
+  assert.equal(formatFinnishPhone(null), null);
+});
+
+test("parseKansliaHoursFromHtml extracts normal and exam-week opening hours", () => {
+  const hours = parseKansliaHoursFromHtml(SAMPLE_HOURS_HTML);
+
+  assert.equal(hours.normalHours.windows.length, 1);
+  assert.equal(hours.normalHours.windows[0].label, "08:15–12:30");
+  assert.equal(hours.examWeekHours.windows.length, 2);
+  assert.equal(hours.examWeekHours.windows[0].label, "08:15–09:15");
+  assert.equal(hours.examWeekHours.windows[1].label, "12:00–14:00");
+});
+
+test("parseServicemapUnitJson parses OPENING_HOURS connections if present in API", () => {
+  const withHours = {
+    ...SAMPLE_SERVICEMAP_UNIT,
+    connections: [
+      ...SAMPLE_SERVICEMAP_UNIT.connections,
+      {
+        section_type: "OPENING_HOURS",
+        name: { fi: "ma - pe 9.00 - 13.00" },
+      },
+    ],
+  };
+
+  const payload = parseServicemapUnitJson(
+    withHours,
+    new Date("2026-12-07T10:00:00Z"),
+  );
+  assert.equal(payload.normalHours.windows[0].label, "09:00–13:00");
+  assert.deepEqual(payload.normalHours.weekdays, [0, 1, 2, 3, 4]);
 });
 
 test("isExamWeek detects Palkki 1-7 events within Mon-Fri", () => {
@@ -109,14 +262,17 @@ test("isExamWeek detects Palkki 1-7 events within Mon-Fri", () => {
     category: "exam",
   };
 
-  // Week starting Monday 2026-11-30 includes Tuesday 2026-12-01
   assert.equal(isExamWeek([baseEvent], "2026-11-30"), true);
-  // Next week starting 2026-12-07 does not include it
   assert.equal(isExamWeek([baseEvent], "2026-12-07"), false);
 });
 
 test("getKansliaOpenStatus evaluates normal vs exam week and Friday closed", () => {
-  const payload = parseKansliaHtml(SAMPLE_HTML);
+  const openingHours = parseKansliaHoursFromHtml(SAMPLE_HOURS_HTML);
+  const payload = parseServicemapUnitJson(
+    SAMPLE_SERVICEMAP_UNIT,
+    new Date("2026-12-07T10:00:00Z"),
+    { openingHours },
+  );
 
   const monMorning: HelsinkiParts = {
     year: 2026,
@@ -131,7 +287,6 @@ test("getKansliaOpenStatus evaluates normal vs exam week and Friday closed", () 
   assert.equal(normalMon.isOpen, true);
   assert.equal(normalMon.currentWindowLabel, "08:15–12:30");
 
-  // At 10:30 during exam week, kanslia is between 08:15-09:15 and 12:00-14:00 -> closed
   const examMonMid = getKansliaOpenStatus(payload, monMorning, true);
   assert.equal(examMonMid.isOpen, false);
   assert.equal(examMonMid.nextWindowLabel, "12:00–14:00");
@@ -159,27 +314,8 @@ test("getKansliaOpenStatus evaluates normal vs exam week and Friday closed", () 
   assert.equal(fri.nextWindowLabel, null);
 });
 
-test("parseKansliaHtml supports adding roles and excluding specific people", () => {
-  const payload = parseKansliaHtml(
-    SAMPLE_HTML,
-    new Date("2026-12-07T10:00:00Z"),
-    undefined,
-    {
-      includedRolePatterns: [/sihteeri/i, /apulaisrehtori/i],
-      excludedPeople: ["Apulaisrehtori Marianne"],
-    }
-  );
-
-  const names = payload.secretaries.map((s) => `${s.role}: ${s.name}`);
-  assert.deepEqual(names, [
-    "Lukiosihteeri: Sari Roulamo",
-    "Koulusihteeri: Matti Meikäläinen",
-    "Apulaisrehtori: Saija Tynkkynen",
-  ]);
-});
-
 test("getKansliaOpenStatus marks office closed during all-day school holidays", () => {
-  const payload = parseKansliaHtml(SAMPLE_HTML);
+  const payload = parseServicemapUnitJson(SAMPLE_SERVICEMAP_UNIT);
   const tueMorningHoliday: HelsinkiParts = {
     year: 2026,
     month: 12,
@@ -216,39 +352,41 @@ test("getKansliaOpenStatus marks office closed during all-day school holidays", 
 
 test("getConfiguredExcludedPeople parses comma-separated opt-out entries", () => {
   const excluded = getConfiguredExcludedPeople(
-    "  Sari Roulamo , , m.sydanmaanlakka@vantaa.fi  "
+    "  Sari Roulamo , , m.sydanmaanlakka@vantaa.fi  ",
   );
   assert.deepEqual(excluded, ["Sari Roulamo", "m.sydanmaanlakka@vantaa.fi"]);
 
-  const payload = parseKansliaHtml(
-    SAMPLE_HTML,
+  const payload = parseServicemapUnitJson(
+    SAMPLE_SERVICEMAP_UNIT,
     new Date("2026-12-07T10:00:00Z"),
-    undefined,
-    { excludedPeople: excluded }
+    { excludedPeople: excluded },
   );
-  assert.equal(payload.secretaries.length, 1);
-  assert.equal(payload.secretaries[0].name, "Matti Meikäläinen");
+  assert.equal(payload.staff.some((p) => p.name === "Sari Roulamo"), false);
+  assert.equal(
+    payload.staff.some((p) => p.name === "Marianna Sydänmaanlakka"),
+    false,
+  );
 });
 
 test("selectFreshFallbackKansliaPayload expires stale staff fallback after 24 hours", () => {
-  const payload = parseKansliaHtml(
-    SAMPLE_HTML,
-    new Date("2026-12-07T10:00:00Z")
+  const payload = parseServicemapUnitJson(
+    SAMPLE_SERVICEMAP_UNIT,
+    new Date("2026-12-07T10:00:00Z"),
   );
   const cachedAt = Date.parse("2026-12-07T10:00:00Z");
 
   const fresh = selectFreshFallbackKansliaPayload(
     { payload, cachedAt },
-    cachedAt + KANSLIA_FALLBACK_MAX_AGE_MS - 1000
+    cachedAt + KANSLIA_FALLBACK_MAX_AGE_MS - 1000,
   );
   assert.equal(fresh.usedFallbackCache, true);
-  assert.equal(fresh.secretaries.length, 2);
+  assert.equal(fresh.staff.length, 10);
 
   const expired = selectFreshFallbackKansliaPayload(
     { payload, cachedAt },
-    cachedAt + KANSLIA_FALLBACK_MAX_AGE_MS
+    cachedAt + KANSLIA_FALLBACK_MAX_AGE_MS,
   );
   assert.equal(expired.usedFallbackCache, true);
-  assert.deepEqual(expired.secretaries, []);
+  assert.deepEqual(expired.staff, []);
   assert.equal(KANSLIA_CLIENT_TTL_MS, 24 * 60 * 60 * 1000);
 });

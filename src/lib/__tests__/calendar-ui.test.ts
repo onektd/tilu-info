@@ -102,6 +102,9 @@ test("translateRoleToEn translates known Finnish staff roles case-insensitively"
   assert.equal(translateRoleToEn("Apulaisrehtori"), "Vice Principal");
   assert.equal(translateRoleToEn("Vararehtori"), "Deputy Principal");
   assert.equal(translateRoleToEn("Rehtori"), "Principal");
+  assert.equal(translateRoleToEn("IB-koordinaattori"), "IB Coordinator");
+  assert.equal(translateRoleToEn("Tekninen kouluisäntä"), "Facility Manager");
+  assert.equal(translateRoleToEn("Vartija"), "Security Guard");
   assert.equal(translateRoleToEn("Sihteeri"), "Secretary");
   assert.equal(translateRoleToEn("Opinto-ohjaaja"), "Staff");
   assert.equal(translateRoleToEn(""), "Staff");

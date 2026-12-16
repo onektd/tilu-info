@@ -7,20 +7,22 @@ import {
 } from "./date-utils";
 import type {
   KansliaHoursSchedule,
+  KansliaOpeningHours,
   KansliaOpenStatus,
   KansliaPayload,
-  SecretaryContact,
+  StaffContact,
+  StaffRoleFilter,
   TimeWindow,
 } from "./kanslia-types";
 
-export const DEFAULT_KANSLIA_SOURCE_URL =
+export const DEFAULT_SERVICEMAP_UNIT_URL =
+  "https://api.hel.fi/servicemap/v2/unit/19274/";
+
+export const DEFAULT_KANSLIA_HOURS_HTML_URL =
   "https://tikkurilanlukio.vantaa.fi/fi/tikkurilan-lukion-yhteystiedot";
 
-/**
- * Tehtävänimikkeet (case-insensitive), jotka poimitaan /kanslia-sivulle.
- * Lisää listaan esim. /apulaisrehtori/i tai /rehtori/i näyttääksesi muita rooleja.
- */
-export const INCLUDED_ROLE_PATTERNS: RegExp[] = [/sihteeri/i];
+export const PUBLIC_KANSLIA_DIRECTORY_URL =
+  "https://palvelukartta.vantaa.fi/fi/unit/19274";
 
 /**
  * Henkilöt tai rooli + nimi -yhdistelmät, jotka piilotetaan listalta.
@@ -61,6 +63,11 @@ const DEFAULT_EXAM_HOURS: KansliaHoursSchedule = {
   ],
 };
 
+export const DEFAULT_KANSLIA_OPENING_HOURS: KansliaOpeningHours = {
+  normalHours: DEFAULT_NORMAL_HOURS,
+  examWeekHours: DEFAULT_EXAM_HOURS,
+};
+
 const FINNISH_DAY_INDEX: Record<string, number> = {
   ma: 0,
   ti: 1,
@@ -82,38 +89,56 @@ const ENGLISH_DAY_SHORT = [
   "Sun",
 ] as const;
 
-function decodeHtmlEntities(input: string): string {
+const EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
+
+export interface ServicemapLocalizedText {
+  fi?: string | null;
+  sv?: string | null;
+  en?: string | null;
+}
+
+export interface ServicemapConnection {
+  section_type?: string | null;
+  name?: ServicemapLocalizedText | null;
+  contact_person?: string | null;
+  email?: string | null;
+  phone?: string | null;
+}
+
+export interface ServicemapUnitResponse {
+  id?: number;
+  connections?: ServicemapConnection[] | null;
+  street_address?: ServicemapLocalizedText | null;
+  address_zip?: string | null;
+  address_city?: ServicemapLocalizedText | null;
+}
+
+export interface KansliaParseOptions {
+  sourceUrl?: string;
+  excludedPeople?: string[];
+  openingHours?: KansliaOpeningHours;
+}
+
+function decodeOpeningHoursEntities(input: string): string {
   return input
     .replace(/&nbsp;|&#160;/gi, " ")
     .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
     .replace(/&auml;/g, "ä")
     .replace(/&Auml;/g, "Ä")
     .replace(/&ouml;/g, "ö")
     .replace(/&Ouml;/g, "Ö")
     .replace(/&aring;/g, "å")
     .replace(/&Aring;/g, "Å")
-    .replace(/&ndash;|&#8211;/gi, "–")
-    .replace(/&#(\d+);/g, (_, code) => {
-      const n = Number.parseInt(code, 10);
-      return Number.isFinite(n) ? String.fromCharCode(n) : "";
-    });
+    .replace(/&ndash;|&#8211;/gi, "–");
 }
 
-function stripTagsToLines(htmlFragment: string): string[] {
+function stripOpeningHoursLines(htmlFragment: string): string[] {
   const withBreaks = htmlFragment.replace(/<br\s*\/?>/gi, "\n");
   const withoutTags = withBreaks.replace(/<[^>]+>/g, " ");
-  return decodeHtmlEntities(withoutTags)
+  return decodeOpeningHoursEntities(withoutTags)
     .split(/\r?\n/)
     .map((line) => line.replace(/\s+/g, " ").trim())
     .filter(Boolean);
-}
-
-function stripTagsInline(htmlFragment: string): string {
-  return stripTagsToLines(htmlFragment).join(" ").trim();
 }
 
 function formatClock(minutes: number): string {
@@ -207,9 +232,59 @@ function parseScheduleLine(
   };
 }
 
-export interface KansliaParseOptions {
-  includedRolePatterns?: RegExp[];
-  excludedPeople?: string[];
+/**
+ * Extracts only the kanslia opening-hours paragraph from the school contact HTML.
+ * Used infrequently (on build / 30-day cache refresh) because Vantaa does not
+ * publish kanslia opening hours in Palvelukartta, Hauki, or Suomi.fi PTV APIs.
+ */
+export function parseKansliaHoursFromHtml(html: string): KansliaOpeningHours {
+  let normalHours = DEFAULT_NORMAL_HOURS;
+  let examWeekHours = DEFAULT_EXAM_HOURS;
+
+  const hoursParaMatch = html.match(
+    /<p[^>]*>[\s\S]*?Kanslian asiakaspalvelun aukioloajat[\s\S]*?<\/p>/i,
+  );
+  if (hoursParaMatch) {
+    const lines = stripOpeningHoursLines(hoursParaMatch[0]);
+    for (const line of lines) {
+      if (/aukioloajat/i.test(line)) continue;
+      if (/päättöviik/i.test(line)) {
+        examWeekHours = parseScheduleLine(line, DEFAULT_EXAM_HOURS);
+      } else if (/\d{1,2}[.:]\d{2}/.test(line)) {
+        normalHours = parseScheduleLine(line, DEFAULT_NORMAL_HOURS);
+      }
+    }
+  }
+
+  return { normalHours, examWeekHours };
+}
+
+/**
+ * Normalizes a Palvelukartta role title by collapsing whitespace and stripping
+ * trailing inline schedule notes (e.g. "Tekninen kouluisäntä ma-pe 07-15:30").
+ */
+export function normalizeStaffRole(rawTitle: string): string {
+  const collapsed = rawTitle.replace(/\s+/g, " ").trim();
+  const stripped = collapsed
+    .replace(/\s+(?:ma|ti|ke|to|pe|la|su|arkisin)\b[\s\S]*$/i, "")
+    .trim();
+  return stripped || collapsed;
+}
+
+/**
+ * Formats Finnish international phone numbers (+358 40 ...) into national
+ * display form (040 ...) while preserving readability.
+ */
+export function formatFinnishPhone(
+  rawPhone: string | null | undefined,
+): string | null {
+  if (typeof rawPhone !== "string") return null;
+  const collapsed = rawPhone.replace(/\s+/g, " ").trim();
+  if (!collapsed) return null;
+  if (/^\+358\s*/.test(collapsed)) {
+    return collapsed.replace(/^\+358\s*/, "0");
+  }
+  return collapsed;
 }
 
 function isPersonExcluded(
@@ -234,60 +309,81 @@ function isPersonExcluded(
   });
 }
 
-function extractSecretariesFromHtml(
-  html: string,
-  options: KansliaParseOptions = {},
-): SecretaryContact[] {
-  const includedRolePatterns =
-    options.includedRolePatterns ?? INCLUDED_ROLE_PATTERNS;
-  const excludedPeople =
-    options.excludedPeople ?? getConfiguredExcludedPeople();
-  const secretaries: SecretaryContact[] = [];
-  const seen = new Set<string>();
+function parseOpeningHoursConnections(
+  connections: ServicemapConnection[],
+): Partial<KansliaOpeningHours> {
+  const result: Partial<KansliaOpeningHours> = {};
 
-  const rowRegex = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
-  const cellRegex = /<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi;
-  const emailRegex = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+  for (const conn of connections) {
+    if (conn.section_type !== "OPENING_HOURS") continue;
+    const raw = conn.name?.fi?.trim();
+    if (!raw) continue;
 
-  for (const rowMatch of html.matchAll(rowRegex)) {
-    const rowHtml = rowMatch[1];
-    const cells: string[] = [];
-    for (const cellMatch of rowHtml.matchAll(cellRegex)) {
-      cells.push(cellMatch[1]);
-    }
-    if (cells.length < 2) continue;
+    const lines = raw
+      .split(/\r?\n/)
+      .map((line) => line.replace(/\s+/g, " ").trim())
+      .filter(Boolean);
 
-    const role = stripTagsInline(cells[0]);
-    if (!includedRolePatterns.some((pattern) => pattern.test(role))) continue;
-
-    const personLines = stripTagsToLines(cells[1]);
-    if (personLines.length === 0) continue;
-
-    let email: string | null = null;
-    const nameParts: string[] = [];
-    for (const line of personLines) {
-      const emailMatch = line.match(emailRegex);
-      if (emailMatch) {
-        email = emailMatch[0];
-        const remainder = line.replace(emailRegex, "").trim();
-        if (remainder) nameParts.push(remainder);
-      } else {
-        nameParts.push(line);
+    for (const line of lines) {
+      if (/päättöviik/i.test(line)) {
+        result.examWeekHours = parseScheduleLine(line, DEFAULT_EXAM_HOURS);
+      } else if (/\d{1,2}[.:]\d{2}/.test(line)) {
+        result.normalHours = parseScheduleLine(line, DEFAULT_NORMAL_HOURS);
       }
     }
+  }
 
-    const name = nameParts.join(" ").trim();
+  return result;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+export function parseServicemapUnitJson(
+  data: unknown,
+  fetchedAt: Date = new Date(),
+  options: KansliaParseOptions = {},
+): KansliaPayload {
+  const unit: ServicemapUnitResponse = isRecord(data)
+    ? (data as ServicemapUnitResponse)
+    : {};
+  const connections = Array.isArray(unit.connections) ? unit.connections : [];
+  const excludedPeople =
+    options.excludedPeople ?? getConfiguredExcludedPeople();
+
+  const staff: StaffContact[] = [];
+  const seen = new Set<string>();
+
+  for (const conn of connections) {
+    if (!isRecord(conn) || conn.section_type !== "PHONE_OR_EMAIL") continue;
+
+    const name =
+      typeof conn.contact_person === "string"
+        ? conn.contact_person.replace(/\s+/g, " ").trim()
+        : "";
     if (!name) continue;
-    if (isPersonExcluded(role, name, email, excludedPeople)) continue;
 
-    const phoneRaw = cells[2] ? stripTagsInline(cells[2]) : "";
-    const phone = phoneRaw.length > 0 ? phoneRaw : null;
+    const rawRole =
+      isRecord(conn.name) && typeof conn.name.fi === "string"
+        ? conn.name.fi
+        : "";
+    const role = normalizeStaffRole(rawRole);
+    if (!role) continue;
+
+    const rawEmail = typeof conn.email === "string" ? conn.email.trim() : "";
+    const email = EMAIL_PATTERN.test(rawEmail) ? rawEmail : null;
+    const phone = formatFinnishPhone(
+      typeof conn.phone === "string" ? conn.phone : null,
+    );
+
+    if (isPersonExcluded(role, name, email, excludedPeople)) continue;
 
     const dedupeKey = `${role.toLowerCase()}|${name.toLowerCase()}|${(email ?? "").toLowerCase()}`;
     if (seen.has(dedupeKey)) continue;
     seen.add(dedupeKey);
 
-    secretaries.push({
+    staff.push({
       role,
       name,
       email,
@@ -295,76 +391,68 @@ function extractSecretariesFromHtml(
     });
   }
 
-  return secretaries;
-}
+  const apiHours = parseOpeningHoursConnections(connections);
+  const normalHours =
+    options.openingHours?.normalHours ??
+    apiHours.normalHours ??
+    DEFAULT_NORMAL_HOURS;
+  const examWeekHours =
+    options.openingHours?.examWeekHours ??
+    apiHours.examWeekHours ??
+    DEFAULT_EXAM_HOURS;
 
-function extractSectionLinesAfterHeading(
-  html: string,
-  headingText: string,
-): string[] {
-  const regex = new RegExp(
-    `<h[23][^>]*>\\s*${headingText}\\s*<\\/h[23]>\\s*<p[^>]*>([\\s\\S]*?)<\\/p>`,
-    "i",
-  );
-  const match = html.match(regex);
-  if (!match) return [];
-  return stripTagsToLines(match[1]);
-}
+  const street =
+    isRecord(unit.street_address) && typeof unit.street_address.fi === "string"
+      ? unit.street_address.fi.trim()
+      : "";
+  const zip = typeof unit.address_zip === "string" ? unit.address_zip.trim() : "";
+  const city =
+    isRecord(unit.address_city) && typeof unit.address_city.fi === "string"
+      ? unit.address_city.fi.trim()
+      : "";
 
-export function parseKansliaHtml(
-  html: string,
-  fetchedAt: Date = new Date(),
-  sourceUrl: string = DEFAULT_KANSLIA_SOURCE_URL,
-  options: KansliaParseOptions = {},
-): KansliaPayload {
-  const secretaries = extractSecretariesFromHtml(html, options);
-
-  // Extract Kanslia opening hours paragraph
-  let normalHours = DEFAULT_NORMAL_HOURS;
-  let examWeekHours = DEFAULT_EXAM_HOURS;
-
-  const hoursParaMatch = html.match(
-    /<p[^>]*>[\s\S]*?Kanslian asiakaspalvelun aukioloajat[\s\S]*?<\/p>/i,
-  );
-  if (hoursParaMatch) {
-    const lines = stripTagsToLines(hoursParaMatch[0]);
-    for (const line of lines) {
-      if (/aukioloajat/i.test(line)) continue;
-      if (/päättöviik/i.test(line)) {
-        examWeekHours = parseScheduleLine(line, DEFAULT_EXAM_HOURS);
-      } else if (/\d{1,2}[.:]\d{2}/.test(line)) {
-        normalHours = parseScheduleLine(line, DEFAULT_NORMAL_HOURS);
-      }
-    }
-  }
-
-  const visitingAddress = extractSectionLinesAfterHeading(html, "Käyntiosoite");
-  const postalAddress = extractSectionLinesAfterHeading(html, "Postiosoite");
-
-  let generalEmail: string | null = null;
-  const emailParaMatch = html.match(
-    /Sähköposti\s*:\s*([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i,
-  );
-  if (emailParaMatch) {
-    generalEmail = emailParaMatch[1];
-  }
+  const visitingAddress = street
+    ? [street, `${zip || "01370"} ${city || "Vantaa"}`.trim()]
+    : ["Valkoisenlähteentie 53", "01370 Vantaa"];
 
   return {
-    sourceUrl,
+    sourceUrl: options.sourceUrl ?? PUBLIC_KANSLIA_DIRECTORY_URL,
     fetchedAtIso: fetchedAt.toISOString(),
-    secretaries,
+    staff,
     normalHours,
     examWeekHours,
-    generalEmail,
-    visitingAddress:
-      visitingAddress.length > 0
-        ? visitingAddress
-        : ["Valkoisenlähteentie 53", "01370 Vantaa"],
-    postalAddress:
-      postalAddress.length > 0
-        ? postalAddress
-        : ["PL 4515", "01030 Vantaan kaupunki"],
+    generalEmail: "tikkurilanlukio@vantaa.fi",
+    visitingAddress,
+    postalAddress: ["PL 4515", "01030 Vantaan kaupunki"],
   };
+}
+
+/**
+ * Filters staff contacts by exact normalized role titles (case-insensitive)
+ * and orders results by the order of `allowedRoles`.
+ * Example: ["Rehtori"] matches only "Rehtori", never "Apulaisrehtori" or "Vararehtori".
+ */
+export function filterStaffByRoles(
+  staff: readonly StaffContact[],
+  allowedRoles: readonly StaffRoleFilter[],
+): StaffContact[] {
+  if (allowedRoles.length === 0) return [];
+
+  const orderByRole = new Map<string, number>();
+  allowedRoles.forEach((role, index) => {
+    const key = role.trim().toLowerCase();
+    if (key && !orderByRole.has(key)) {
+      orderByRole.set(key, index);
+    }
+  });
+
+  return staff
+    .filter((person) => orderByRole.has(person.role.trim().toLowerCase()))
+    .sort((a, b) => {
+      const idxA = orderByRole.get(a.role.trim().toLowerCase()) ?? Number.MAX_SAFE_INTEGER;
+      const idxB = orderByRole.get(b.role.trim().toLowerCase()) ?? Number.MAX_SAFE_INTEGER;
+      return idxA - idxB;
+    });
 }
 
 /**
@@ -456,13 +544,14 @@ export function getKansliaOpenStatus(
 
 export function buildEmptyKansliaPayload(
   fetchedAt: Date = new Date(),
+  openingHours: KansliaOpeningHours = DEFAULT_KANSLIA_OPENING_HOURS,
 ): KansliaPayload {
   return {
-    sourceUrl: DEFAULT_KANSLIA_SOURCE_URL,
+    sourceUrl: PUBLIC_KANSLIA_DIRECTORY_URL,
     fetchedAtIso: fetchedAt.toISOString(),
-    secretaries: [],
-    normalHours: DEFAULT_NORMAL_HOURS,
-    examWeekHours: DEFAULT_EXAM_HOURS,
+    staff: [],
+    normalHours: openingHours.normalHours,
+    examWeekHours: openingHours.examWeekHours,
     generalEmail: "tikkurilanlukio@vantaa.fi",
     visitingAddress: ["Valkoisenlähteentie 53", "01370 Vantaa"],
     postalAddress: ["PL 4515", "01030 Vantaan kaupunki"],

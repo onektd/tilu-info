@@ -145,8 +145,11 @@ export default function EhdotPage() {
                 Google-kalenterisyöte ja Google Drive -liitteet; käytettävä
                 Geist-fontti pakataan käännösvaiheessa eikä sitä ladata
                 Googlen palvelimilta käytön aikana),{" "}
-                <strong>Vantaan kaupunki / Tikkurilan lukio</strong> (
-                <code>tikkurilanlukio.vantaa.fi</code>-yhteystietosivu) sekä{" "}
+                <strong>Vantaan kaupunki / Palvelukartta &amp; Tikkurilan lukio</strong>{" "}
+                (julkinen Toimipisterekisteri- / Palvelukartta-rajapinta{" "}
+                <code>api.hel.fi/servicemap/v2/</code> yhteystiedoille sekä{" "}
+                <code>tikkurilanlukio.vantaa.fi</code> kanslian
+                aukioloajoille) sekä{" "}
                 <strong>Vantti Oy / CGI Suomi Oy</strong> (julkinen CGI Aromi
                 -ruokalistapalvelu <code>aromimenu.cgisaas.fi</code>, kohde{" "}
                 <em>TikkurilaKO / Lukio 2. aste</em>,{" "}
@@ -165,7 +168,7 @@ export default function EhdotPage() {
                   perioditiedot (säilytysaika enintään 7 vuorokautta)
                 </li>
                 <li>
-                  <code>tilu:kanslia:v1</code> — kanslian aukioloajat ja
+                  <code>tilu:kanslia:v2</code> — kanslian aukioloajat ja
                   henkilökunnan julkiset yhteystiedot (enintään 24 tuntia)
                 </li>
                 <li>
@@ -190,9 +193,11 @@ export default function EhdotPage() {
                 <code>/henkilokunta</code> ja <code>/kiosk/kanslia</code>{" "}
                 esitettävät henkilökunnan tiedot (vain nimi, tehtävänimike,
                 työsähköposti ja työpuhelinnumero — ei valokuvia tai
-                yksityiselämän tietoja) haetaan yksinomaan Tikkurilan lukion
-                julkiselta verkkosivulta (<code>tikkurilanlukio.vantaa.fi</code>)
-                työtehtäviin liittyen. Alkuperäisen henkilöstö- ja
+                yksityiselämän tietoja) haetaan yksinomaan Vantaan kaupungin
+                julkisesta Palvelukartta-rajapinnasta (
+                <code>api.hel.fi/servicemap/v2/unit/19274/</code>) ja kanslian
+                aukioloajat koulun verkkosivulta (
+                <code>tikkurilanlukio.vantaa.fi</code>) työtehtäviin liittyen. Alkuperäisen henkilöstö- ja
                 kalenteritiedon rekisterinpitäjänä toimii Vantaan kaupunki.
                 Käsittelyn oikeusperuste on yleisen tietosuoja-asetuksen (GDPR) 6
                 artiklan 1 kohdan f alakohdan mukainen{" "}
@@ -265,7 +270,9 @@ export default function EhdotPage() {
               <p className={styles.noticeText}>
                 <strong>Staff Directory (GDPR):</strong> Only public work
                 contact fields (name, job title, work email, work phone) are
-                fetched from <code>tikkurilanlukio.vantaa.fi</code> under{" "}
+                fetched from Vantaa&apos;s public Palvelukartta API (
+                <code>api.hel.fi/servicemap/v2/unit/19274/</code>) and office
+                opening hours from <code>tikkurilanlukio.vantaa.fi</code> under{" "}
                 <strong>legitimate interest</strong> (GDPR Art. 6(1)(f)) to
                 surface public school office contacts. Data refreshes hourly on
                 the server (15 min CDN), and fallback/browser caches expire

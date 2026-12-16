@@ -2,8 +2,12 @@
 
 import type { CalendarPayload } from "@/lib/calendar-types";
 import { getWeekStartDateKey } from "@/lib/date-utils";
-import { getKansliaOpenStatus, isExamWeek } from "@/lib/kanslia-parser";
-import type { KansliaPayload } from "@/lib/kanslia-types";
+import {
+  filterStaffByRoles,
+  getKansliaOpenStatus,
+  isExamWeek,
+} from "@/lib/kanslia-parser";
+import type { KansliaPayload, StaffRoleFilter } from "@/lib/kanslia-types";
 import { useKioskState } from "@/lib/use-kiosk-clock";
 import { AutoScrollList } from "@/components/AutoScrollList/AutoScrollList";
 import { BilingualText } from "@/components/BilingualText/BilingualText";
@@ -16,12 +20,24 @@ import {
 import { KioskFrame } from "@/components/KioskFrame/KioskFrame";
 import styles from "./KansliaBoard.module.css";
 
+export const VISIBLE_KANSLIA_ROLES: readonly StaffRoleFilter[] = [
+  "Lukiosihteeri",
+  // "Rehtori",
+  // "Apulaisrehtori",
+  // "Vararehtori",
+];
+
 interface KansliaBoardProps {
   kanslia: KansliaPayload;
   calendar: CalendarPayload;
+  visibleRoles?: readonly StaffRoleFilter[];
 }
 
-export function KansliaBoard({ kanslia, calendar }: KansliaBoardProps) {
+export function KansliaBoard({
+  kanslia,
+  calendar,
+  visibleRoles = VISIBLE_KANSLIA_ROLES,
+}: KansliaBoardProps) {
   const { safeBorderPx, nowParts } = useKioskState(kanslia.fetchedAtIso);
 
   const mondayKey = getWeekStartDateKey(nowParts.dateKey, 0);
@@ -33,7 +49,8 @@ export function KansliaBoard({ kanslia, calendar }: KansliaBoardProps) {
     examWeek,
     calendar.events
   );
-  const staffDensity = getStaffDensity(kanslia.secretaries.length);
+  const visibleStaff = filterStaffByRoles(kanslia.staff, visibleRoles);
+  const staffDensity = getStaffDensity(visibleStaff.length);
 
   const normalWindowsText = kanslia.normalHours.windows
     .map((w) => w.label)
@@ -63,7 +80,7 @@ export function KansliaBoard({ kanslia, calendar }: KansliaBoardProps) {
             className={styles.secretaryScroll}
             resetKey={kanslia.fetchedAtIso}
           >
-            {kanslia.secretaries.length === 0 ? (
+            {visibleStaff.length === 0 ? (
               <div className={styles.emptyNotice}>
                 <BilingualText
                   fi="Yhteystietoja ei voitu hakea juuri nyt."
@@ -72,7 +89,7 @@ export function KansliaBoard({ kanslia, calendar }: KansliaBoardProps) {
               </div>
             ) : (
               <div className={styles.secretaryList} data-density={staffDensity}>
-                {kanslia.secretaries.map((sec) => (
+                {visibleStaff.map((sec) => (
                   <StaffContactCard
                     key={`${sec.role}-${sec.name}-${sec.email ?? ""}`}
                     person={sec}

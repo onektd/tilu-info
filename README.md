@@ -76,12 +76,13 @@ Tilu Info brings school calendar, lunch, staff, and office information into one 
 
 ## Architecture and data pipeline
 
-Calendar and school office sources are fetched and parsed on the server and cached via Next.js, backed by functional browser caches. Lunch-shift PDFs (`/api/ruokavuorot-pdf`) and Vantti CGI Aromi lunch menus and nutrients (`/api/aromi`) are fetched in the browser through allowlisted, stateless proxy endpoints, parsed client-side, and cached in `localStorage` (`student-client-cache`, `ruokavuorot-client-cache`, and the `lunch-service` week/nutrient caches).
+Calendar events are fetched and parsed on the server and cached via Next.js, backed by functional browser caches. Public staff contacts are fetched from the municipal Palvelukartta / Toimipisterekisteri REST JSON API (`api.hel.fi/servicemap/v2/unit/19274/`), while kanslia opening hours are parsed from `tikkurilanlukio.vantaa.fi` on build and refreshed at most every 30 days. Lunch-shift PDFs (`/api/ruokavuorot-pdf`) and Vantti CGI Aromi lunch menus and nutrients (`/api/aromi`) are fetched in the browser through allowlisted, stateless proxy endpoints, parsed client-side, and cached in `localStorage` (`student-client-cache`, `ruokavuorot-client-cache`, and the `lunch-service` week/nutrient caches).
 
 ```mermaid
 flowchart LR
   ICS[Public school ICS feed]
-  Vantaa[School office webpage]
+  ServiceMap[Palvelukartta REST JSON API]
+  Vantaa[School office webpage<br/>opening hours only]
   Drive[Google Drive lunch attachments]
   Aromi[Vantti CGI Aromi API]
 
@@ -114,7 +115,8 @@ flowchart LR
   ICS --> ICSService --> ICSParser
   ICSParser --> ClassroomParser
   ICSParser --> Cache
-  Vantaa --> KansliaService --> KansliaParser --> Cache
+  ServiceMap --> KansliaService --> KansliaParser --> Cache
+  Vantaa -. 30d hours cache .-> KansliaService
   Cache --> CalendarPages
   Cache --> OfficePages
   ICSParser --> FoodService
@@ -192,7 +194,8 @@ No environment file is required for the default public sources. To override them
 | Variable | Required? | Default | Purpose |
 | --- | --- | --- | --- |
 | `TILU_ICS_URL` | Optional | `https://calendar.google.com/calendar/ical/oppivantaa.fi_7f3lhu30ajgshfiss02pb6cqkk%40group.calendar.google.com/public/basic.ics` | Public school iCalendar feed |
-| `TILU_KANSLIA_URL` | Optional | `https://tikkurilanlukio.vantaa.fi/fi/tikkurilan-lukion-yhteystiedot` | Public school page for office and staff details |
+| `TILU_KANSLIA_API_URL` | Optional | `https://api.hel.fi/servicemap/v2/unit/19274/` | Official Palvelukartta JSON API for Tikkurilan lukio staff contacts |
+| `TILU_KANSLIA_HOURS_URL` | Optional | `https://tikkurilanlukio.vantaa.fi/fi/tikkurilan-lukion-yhteystiedot` | Public school page for kanslia opening hours (refreshed on build / 30d) |
 | `TILU_KANSLIA_EXCLUDED` | Optional | `""` (empty) | Comma-separated staff names, role+name strings, or emails to exclude from the directory (GDPR opt-out) |
 
 ## Scripts
@@ -211,12 +214,12 @@ No environment file is required for the default public sources. To override them
 Tilu Info does not set tracking, analytics, or marketing cookies and does not use `sessionStorage`. Under Finnish law (*SVPL 917/2014 § 205*), `localStorage` is used solely for strictly functional caching to reduce network requests:
 
 - `tilu:calendar:v1` — school calendar & period data (up to 7 days)
-- `tilu:kanslia:v1` — office hours & public staff contacts (up to 24 hours)
+- `tilu:kanslia:v2` — office hours & public staff contacts (up to 24 hours)
 - `tilu:ruokavuorot:v1:*` — parsed lunch shifts (up to 7 days)
 - `tilu:lunch-menu:v2:*` — weekly CGI Aromi lunch menus (up to 1 hour)
 - `tilu:lunch-nutrients:v1:*` — meal ingredients & per-100g nutrients (up to 24 hours)
 
-As with any website, ordinary HTTP requests automatically expose technical metadata (IP address, `User-Agent`, requested path, and timestamp) to infrastructure providers (`ktd.one`, Cloudflare, and Vercel). External public data is fetched from Google (public calendar feed and Drive attachments; `Geist` and `Geist Mono` are self-hosted at build time via `next/font/google`), `tikkurilanlukio.vantaa.fi`, and Vantti Oy / CGI Suomi Oy (`aromimenu.cgisaas.fi` via `/api/aromi`). Global response headers in `next.config.ts` enforce `X-Robots-Tag`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `X-Frame-Options: SAMEORIGIN`.
+As with any website, ordinary HTTP requests automatically expose technical metadata (IP address, `User-Agent`, requested path, and timestamp) to infrastructure providers (`ktd.one`, Cloudflare, and Vercel). External public data is fetched from Google (public calendar feed and Drive attachments; `Geist` and `Geist Mono` are self-hosted at build time via `next/font/google`), Palvelukartta / Toimipisterekisteri (`api.hel.fi/servicemap/v2/unit/19274/`), `tikkurilanlukio.vantaa.fi` (opening hours only), and Vantti Oy / CGI Suomi Oy (`aromimenu.cgisaas.fi` via `/api/aromi`). Global response headers in `next.config.ts` enforce `X-Robots-Tag`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `X-Frame-Options: SAMEORIGIN`.
 
 All school information is provided *as is* without warranty and may be stale or incorrect. For official schedules, check **Wilma**; for severe food allergies, verify directly with school kitchen staff. Staff contact correction or removal requests can be sent to `hello@ktd.one`.
 

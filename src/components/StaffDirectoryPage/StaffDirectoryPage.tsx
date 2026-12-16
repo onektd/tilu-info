@@ -1,17 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import type { CalendarPayload } from "@/lib/calendar-types";
 import { getHelsinkiParts, getWeekStartDateKey } from "@/lib/date-utils";
-import { getKansliaOpenStatus, isExamWeek } from "@/lib/kanslia-parser";
+import {
+  filterStaffByRoles,
+  getKansliaOpenStatus,
+  isExamWeek,
+} from "@/lib/kanslia-parser";
 import {
   readCalendarClientCache,
   readKansliaClientCache,
   writeCalendarClientCache,
   writeKansliaClientCache,
 } from "@/lib/student-client-cache";
-import type { KansliaPayload } from "@/lib/kanslia-types";
+import type { KansliaPayload, StaffRoleFilter } from "@/lib/kanslia-types";
 import { Badge } from "@/components/Badge/Badge";
 import { getStaffDensity } from "@/components/calendar-ui";
 import {
@@ -22,12 +25,21 @@ import {
 import { StudentShell } from "@/components/StudentShell/StudentShell";
 import styles from "./StaffDirectoryPage.module.css";
 
+export const DEFAULT_VISIBLE_STAFF_ROLES: readonly StaffRoleFilter[] = [
+  "Lukiosihteeri",
+];
+
 interface StaffDirectoryPageProps {
   kanslia: KansliaPayload;
   calendar: CalendarPayload;
+  visibleRoles?: readonly StaffRoleFilter[];
 }
 
-export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProps) {
+export function StaffDirectoryPage({
+  kanslia,
+  calendar,
+  visibleRoles = DEFAULT_VISIBLE_STAFF_ROLES,
+}: StaffDirectoryPageProps) {
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [cachedKanslia, setCachedKanslia] = useState<KansliaPayload | null>(null);
@@ -37,7 +49,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
   );
 
   useEffect(() => {
-    if (!kanslia.usedFallbackCache && kanslia.secretaries.length > 0) {
+    if (!kanslia.usedFallbackCache && kanslia.staff.length > 0) {
       writeKansliaClientCache(kanslia);
     } else {
       const cached = readKansliaClientCache();
@@ -65,7 +77,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
   }, [calendar]);
 
   const effectiveKanslia =
-    !kanslia.usedFallbackCache && kanslia.secretaries.length > 0
+    !kanslia.usedFallbackCache && kanslia.staff.length > 0
       ? kanslia
       : (cachedKanslia ?? kanslia);
   const effectiveCalendar =
@@ -99,18 +111,22 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
     .map((w) => w.label)
     .join(" & ");
 
+  const roleFilteredStaff = filterStaffByRoles(
+    effectiveKanslia.staff,
+    visibleRoles
+  );
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const filteredSecretaries = normalizedQuery
-    ? effectiveKanslia.secretaries.filter((person) => {
+  const filteredStaff = normalizedQuery
+    ? roleFilteredStaff.filter((person) => {
         const haystack = [person.name, person.role, person.email, person.phone]
           .filter(Boolean)
           .join(" ")
           .toLowerCase();
         return haystack.includes(normalizedQuery);
       })
-    : effectiveKanslia.secretaries;
+    : roleFilteredStaff;
 
-  const staffDensity = getStaffDensity(filteredSecretaries.length);
+  const staffDensity = getStaffDensity(filteredStaff.length);
 
   const handleCopyEmail = async (email: string) => {
     try {
@@ -161,7 +177,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
           <div className={styles.staffTitleRow}>
             <h2 className={styles.sectionTitle}>Henkilökunta</h2>
             <Badge variant="neutral" size="xs" radiusLevel="xs">
-              <span className="tabular-nums">{filteredSecretaries.length}</span>
+              <span className="tabular-nums">{filteredStaff.length}</span>
             </Badge>
           </div>
 
@@ -177,7 +193,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
           </div>
         </div>
 
-        {filteredSecretaries.length === 0 ? (
+        {filteredStaff.length === 0 ? (
           <p className={styles.emptyState}>
             {normalizedQuery
               ? "Hakuehdoilla ei löytynyt henkilöitä."
@@ -185,7 +201,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
           </p>
         ) : (
           <div className={styles.staffGrid}>
-            {filteredSecretaries.map((person) => (
+            {filteredStaff.map((person) => (
               <StaffContactCard
                 key={`${person.name}-${person.role}-${person.email ?? ""}`}
                 person={person}

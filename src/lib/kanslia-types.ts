@@ -1,9 +1,23 @@
-export interface SecretaryContact {
+export type KnownStaffRole =
+  | "Lukiosihteeri"
+  | "Rehtori"
+  | "Apulaisrehtori"
+  | "Vararehtori"
+  | "IB-koordinaattori"
+  | "Tekninen kouluisäntä"
+  | "Vartija";
+
+export type StaffRoleFilter = KnownStaffRole | (string & {});
+
+export interface StaffContact {
   role: string;
   name: string;
   email: string | null;
   phone: string | null;
 }
+
+/** Alias kept for shared card components */
+export type SecretaryContact = StaffContact;
 
 export interface TimeWindow {
   startMinute: number;
@@ -19,10 +33,15 @@ export interface KansliaHoursSchedule {
   windows: TimeWindow[];
 }
 
+export interface KansliaOpeningHours {
+  normalHours: KansliaHoursSchedule;
+  examWeekHours: KansliaHoursSchedule;
+}
+
 export interface KansliaPayload {
   sourceUrl: string;
   fetchedAtIso: string;
-  secretaries: SecretaryContact[];
+  staff: StaffContact[];
   normalHours: KansliaHoursSchedule;
   examWeekHours: KansliaHoursSchedule;
   generalEmail: string | null;

@@ -2,7 +2,8 @@ import type { CalendarPayload } from "./calendar-types";
 import type { KansliaPayload } from "./kanslia-types";
 
 const CALENDAR_STORAGE_KEY = "tilu:calendar:v1";
-const KANSLIA_STORAGE_KEY = "tilu:kanslia:v1";
+const LEGACY_KANSLIA_STORAGE_KEY = "tilu:kanslia:v1";
+const KANSLIA_STORAGE_KEY = "tilu:kanslia:v2";
 export const STUDENT_CLIENT_TTL_MS = 604_800 * 1000; // 7 days
 export const KANSLIA_CLIENT_TTL_MS = 86_400 * 1000; // 24 hours (staff personal data minimization)
 
@@ -62,18 +63,29 @@ export function writeCalendarClientCache(payload: CalendarPayload): void {
   writeStoredEntry(CALENDAR_STORAGE_KEY, payload);
 }
 
+function clearLegacyKansliaCache(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(LEGACY_KANSLIA_STORAGE_KEY);
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
 export function readKansliaClientCache(): KansliaPayload | null {
+  clearLegacyKansliaCache();
   const data = readStoredEntry<KansliaPayload>(
     KANSLIA_STORAGE_KEY,
     KANSLIA_CLIENT_TTL_MS,
   );
-  if (!data || !Array.isArray(data.secretaries) || data.secretaries.length === 0) {
+  if (!data || !Array.isArray(data.staff) || data.staff.length === 0) {
     return null;
   }
   return data;
 }
 
 export function writeKansliaClientCache(payload: KansliaPayload): void {
-  if (payload.usedFallbackCache || payload.secretaries.length === 0) return;
+  clearLegacyKansliaCache();
+  if (payload.usedFallbackCache || payload.staff.length === 0) return;
   writeStoredEntry(KANSLIA_STORAGE_KEY, payload);
 }
