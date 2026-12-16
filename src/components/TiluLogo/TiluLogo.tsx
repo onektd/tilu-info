@@ -1,7 +1,7 @@
 import styles from "./TiluLogo.module.css";
 
 interface TiluLogoProps {
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
 }
 
 export function TiluLogo({ size = "md" }: TiluLogoProps) {

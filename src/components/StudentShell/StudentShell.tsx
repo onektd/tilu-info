@@ -200,7 +200,7 @@ export function StudentShell({
               className={styles.brandLink}
               aria-label="Tikkurilan lukio etusivu"
             >
-              <TiluLogo size="sm" />
+              <TiluLogo size="xs" />
             </Link>
             {headerAction ? (
               <div className={styles.headerAction}>{headerAction}</div>
