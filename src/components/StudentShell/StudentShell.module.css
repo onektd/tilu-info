@@ -172,31 +172,77 @@
   animation: pageEnter 260ms var(--ease) both;
 }
 
+.bottomNav {
+  display: none;
+}
+
 @media (max-width: 639px) {
-  .nav {
+  .brandRow {
     width: 100%;
+    justify-content: flex-start;
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .container {
+    padding-bottom: calc(var(--s-16) + var(--s-6) + env(safe-area-inset-bottom));
+  }
+
+  .bottomNav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--s-0_5);
-    padding: var(--s-1);
-    border-radius: var(--r-xl);
-    overflow-x: visible;
+    padding: var(--s-1_5) var(--s-1) calc(var(--s-1_5) + env(safe-area-inset-bottom));
+    background: var(--bg-glass);
+    backdrop-filter: var(--glass-blur);
+    border-top: 1px solid var(--border-hairline);
   }
 
-  .navIndicator {
-    border-radius: var(--r-lg);
-  }
-
-  .navTab {
+  .bottomNavTab {
+    display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: var(--s-1);
-    min-height: var(--s-12);
+    min-width: 0;
+    min-height: calc(var(--s-12) + var(--s-1));
     padding: var(--s-1_5) var(--s-0_5);
     border-radius: var(--r-lg);
+    text-decoration: none;
     font-size: var(--t-2xs);
+    font-weight: var(--w-medium);
     line-height: 1.2;
+    color: var(--ink-secondary);
+    transition:
+      background-color 150ms var(--ease),
+      color 150ms var(--ease),
+      transform 180ms var(--ease-pop);
+  }
+
+  .bottomNavTab:active {
+    transform: scale(0.97);
+  }
+
+  .bottomNavTabActive {
+    background: var(--bg-today);
+    color: var(--accent-ink);
+    font-weight: var(--w-semibold);
+    box-shadow: inset 0 0 0 1px var(--accent-border);
+  }
+
+  .bottomNavLabel {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -234,7 +280,8 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .header {
+  .header,
+  .bottomNav {
     backdrop-filter: none;
     background: var(--bg-surface);
   }
@@ -250,7 +297,8 @@
     transition: none;
   }
 
-  .navTab:active:not(:disabled) {
+  .navTab:active:not(:disabled),
+  .bottomNavTab:active {
     transform: none;
   }
 }

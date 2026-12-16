@@ -390,33 +390,46 @@ test("StudentCalendarPage allows at least 14 weeks (~3+ months) of backward navi
   );
 });
 
-test("StudentShell renders 5 nav tab icons and uses a 5-column stacked grid on mobile (< 640px)", () => {
+test("StudentShell renders 5 desktop nav tabs and a clean mobile (< 640px) logo header + 5-tab bottom bar", () => {
   const shellTsx = readCss("components/StudentShell/StudentShell.tsx");
   assert.match(shellTsx, /NavTabIcon/, "Expected inline NavTabIcon in StudentShell.tsx");
-  assert.match(shellTsx, /width:\s*16/, "Expected 16px icon width in StudentShell.tsx");
+  assert.match(shellTsx, /width:\s*size/, "Expected sized SVG icons in StudentShell.tsx");
   assert.match(shellTsx, /strokeWidth:\s*1\.8/, "Expected strokeWidth 1.8 in StudentShell.tsx");
+  assert.match(shellTsx, /MOBILE_BOTTOM_ITEMS/, "Expected 5-item mobile bottom nav list in StudentShell.tsx");
+  assert.match(shellTsx, /ariaLabel:\s*"Ruokavuorot"/);
+  assert.match(shellTsx, /ariaLabel:\s*"Ruokalistat"/);
+  assert.match(shellTsx, /ariaLabel:\s*"Henkilökunta ja kanslia"/);
+  assert.doesNotMatch(shellTsx, /mobileStaffLink/, "Expected no separate mobile staff pill in top header");
 
   const shellCss = readCss("components/StudentShell/StudentShell.module.css");
   const mobileBlockMatch = shellCss.match(/@media\s*\(max-width:\s*639px\)\s*\{([\s\S]*?\n\})/);
   assert.ok(mobileBlockMatch, "Expected @media (max-width: 639px) block in StudentShell.module.css");
   assert.match(
     mobileBlockMatch[1],
+    /\.nav\s*\{[^}]*display\s*:\s*none\s*;/,
+    "Expected top .nav to be hidden on mobile"
+  );
+  assert.match(
+    mobileBlockMatch[1],
     /grid-template-columns\s*:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)\s*;/,
-    "Expected 5-column equal grid for mobile .nav"
+    "Expected 5-column equal grid for mobile .bottomNav"
   );
   assert.match(
     mobileBlockMatch[1],
     /flex-direction\s*:\s*column\s*;/,
-    "Expected stacked icon + label in mobile .navTab"
+    "Expected stacked icon + label in mobile .bottomNavTab"
   );
   assert.match(
     mobileBlockMatch[1],
     /font-size\s*:\s*var\(--t-2xs\)\s*;/,
-    "Expected --t-2xs font-size in mobile .navTab"
+    "Expected --t-2xs font-size in mobile .bottomNavTab"
   );
   assert.match(
     mobileBlockMatch[1],
-    /min-height\s*:\s*var\(--s-12\)\s*;/,
-    "Expected 48px (--s-12) touch target min-height in mobile .navTab"
+    /min-height\s*:\s*calc\(var\(--s-12\)\s*\+\s*var\(--s-1\)\)\s*;/,
+    "Expected 52px touch target min-height in mobile .bottomNavTab"
   );
+
+  const dashboardTsx = readCss("components/TodayDashboardPage/TodayDashboardPage.tsx");
+  assert.doesNotMatch(dashboardTsx, /clockPill/, "Expected no clockPill in TodayDashboardPage.tsx");
 });

@@ -35,16 +35,31 @@ const NAV_ITEMS: Array<{
   { tab: "staff", href: "/henkilokunta", label: "Henkilökunta" },
 ];
 
+const MOBILE_BOTTOM_ITEMS: Array<{
+  tab: StudentNavTab;
+  href: string;
+  label: string;
+  ariaLabel: string;
+}> = [
+  { tab: "today", href: "/", label: "Tänään", ariaLabel: "Tänään" },
+  { tab: "calendar", href: "/kalenteri", label: "Kalenteri", ariaLabel: "Kalenteri" },
+  { tab: "ruokavuorot", href: "/ruokavuorot", label: "Vuorot", ariaLabel: "Ruokavuorot" },
+  { tab: "ruokalistat", href: "/ruokalistat", label: "Lounas", ariaLabel: "Ruokalistat" },
+  { tab: "staff", href: "/henkilokunta", label: "Kanslia", ariaLabel: "Henkilökunta ja kanslia" },
+];
+
 function NavTabIcon({
   tab,
   className,
+  size = 16,
 }: {
-  tab: Exclude<StudentNavTab, null>;
+  tab: StudentNavTab;
   className?: string;
+  size?: number;
 }) {
   const shared = {
-    width: 16,
-    height: 16,
+    width: size,
+    height: size,
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
@@ -247,6 +262,31 @@ export function StudentShell({
 
         <SiteFooter variant="student" />
       </div>
+
+      <nav className={styles.bottomNav} aria-label="Päänavigaatio">
+        {MOBILE_BOTTOM_ITEMS.map((item) => {
+          const isActive = resolvedTab === item.tab;
+          return (
+            <Link
+              key={item.tab}
+              href={item.href}
+              prefetch={false}
+              aria-label={item.ariaLabel}
+              aria-current={isActive ? "page" : undefined}
+              className={`${styles.bottomNavTab} ${
+                isActive ? styles.bottomNavTabActive : ""
+              }`}
+            >
+              <NavTabIcon
+                tab={item.tab}
+                size={20}
+                className={styles.navIcon}
+              />
+              <span className={styles.bottomNavLabel}>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

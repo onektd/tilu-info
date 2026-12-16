@@ -138,9 +138,6 @@ export function TodayDashboardPage({
 
   const todayKey = nowParts.dateKey;
   const nowMinutes = nowParts.hour * 60 + nowParts.minute;
-  const clockLabel = `${String(nowParts.hour).padStart(2, "0")}:${String(
-    nowParts.minute
-  ).padStart(2, "0")}`;
 
   const targetSchoolDay = useMemo(
     () => findNextSchoolDay(todayKey, effectiveCalendar.events),
@@ -323,12 +320,6 @@ export function TodayDashboardPage({
         </div>
 
         <div className={styles.statusRight}>
-          <span
-            className={`${styles.clockPill} tabular-nums`}
-            aria-label={`Kellonaika ${clockLabel}`}
-          >
-            {clockLabel}
-          </span>
           <Link
             href="/henkilokunta"
             className={`${styles.kansliaPill} ${
