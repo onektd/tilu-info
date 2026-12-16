@@ -29,6 +29,7 @@ export interface CalendarEvent {
   endTimeLabel: string | null;
   allDay: boolean;
   location: string | null;
+  locations?: string[];
   descriptionSnippet: string | null;
   descriptionFull: string | null;
   attachments?: EventAttachment[];

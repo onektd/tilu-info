@@ -4,7 +4,9 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
+  useState,
 } from "react";
 import { createPortal } from "react-dom";
 import type { CalendarEvent, EventCategory } from "@/lib/calendar-types";
@@ -328,9 +330,13 @@ export function EventDetailModal({
                   <path d="M8 14s4.5-3.9 4.5-7.5a4.5 4.5 0 1 0-9 0C3.5 10.1 8 14 8 14Z" />
                   <circle cx="8" cy="6.5" r="1.5" />
                 </svg>
-                <span className={styles.locationText} lang="fi">
-                  {event.location}
-                </span>
+                <LocationText
+                  location={
+                    event.locations && event.locations.length > 0
+                      ? event.locations.join(", ")
+                      : event.location
+                  }
+                />
               </div>
             ) : null}
 
@@ -385,5 +391,87 @@ export function EventDetailModal({
       </div>
     </>,
     document.body
+  );
+}
+
+/**
+ * Renders comma-separated locations, fitting as many complete items as
+ * possible on one line and truncating the rest with "..." and a hover title.
+ */
+function LocationText({ location }: { location: string }) {
+  const spanRef = useRef<HTMLSpanElement>(null);
+  const locations = useMemo(
+    () =>
+      location
+        .split(",")
+        .map((part) => part.trim())
+        .filter(Boolean),
+    [location]
+  );
+  const [visibleCount, setVisibleCount] = useState(locations.length);
+
+  useLayoutEffect(() => {
+    const el = spanRef.current;
+    if (!el || locations.length <= 1) return;
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const measure = () => {
+      const availableWidth = el.clientWidth;
+      if (availableWidth <= 0) return;
+
+      const style = getComputedStyle(el);
+      ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+
+      if (ctx.measureText(locations.join(", ")).width <= availableWidth) {
+        setVisibleCount(locations.length);
+        return;
+      }
+
+      let count = 1;
+      for (let i = 1; i < locations.length; i++) {
+        const candidate = `${locations.slice(0, i).join(", ")}, ...`;
+        if (ctx.measureText(candidate).width <= availableWidth) {
+          count = i;
+        } else {
+          break;
+        }
+      }
+      setVisibleCount(count);
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [locations]);
+
+  if (locations.length <= 1) {
+    return (
+      <span className={styles.locationText} lang="fi" title={location}>
+        {location}
+      </span>
+    );
+  }
+
+  const isTruncated = visibleCount < locations.length;
+  const displayText = isTruncated
+    ? `${locations.slice(0, visibleCount).join(", ")}, ...`
+    : locations.join(", ");
+  const hiddenText = isTruncated
+    ? locations.slice(visibleCount).join(", ")
+    : undefined;
+
+  return (
+    <span
+      ref={spanRef}
+      className={styles.locationText}
+      lang="fi"
+      title={hiddenText}
+    >
+      {displayText}
+    </span>
   );
 }

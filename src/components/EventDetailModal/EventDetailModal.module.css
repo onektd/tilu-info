@@ -172,8 +172,12 @@
 }
 
 .locationText {
+  flex: 1;
   min-width: 0;
   font-weight: var(--w-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .description {

@@ -78,14 +78,13 @@ const COMPILED_CLASSROOMS: CompiledClassroom[] = CLASSROOMS.map((entry) => ({
 }));
 
 /**
- * Extracts classroom location(s) from an event description.
- * Returns `"<Name> <Number>"` for a single match, `"<Name> <Number> (+<N> muuta)"`
- * for multiple distinct classrooms (where N is the remaining count), or `null` when none match.
+ * Extracts all matching classroom labels from an event description,
+ * ordered by their first appearance in the text.
  */
-export function extractClassroomLocation(
+export function extractClassroomLocations(
   description: string | null | undefined
-): string | null {
-  if (!description) return null;
+): string[] {
+  if (!description) return [];
 
   const matches: Array<{ label: string; index: number }> = [];
 
@@ -107,12 +106,23 @@ export function extractClassroomLocation(
     }
   }
 
-  if (matches.length === 0) return null;
-
   matches.sort((a, b) => a.index - b.index);
-  const firstLabel = matches[0].label;
+  return matches.map((m) => m.label);
+}
 
-  return matches.length > 1
-    ? `${firstLabel} (+${matches.length - 1} muuta)`
+/**
+ * Extracts classroom location(s) from an event description.
+ * Returns `"<Name> <Number>"` for a single match, `"<Name> <Number> (+<N> muuta)"`
+ * for multiple distinct classrooms (where N is the remaining count), or `null` when none match.
+ */
+export function extractClassroomLocation(
+  description: string | null | undefined
+): string | null {
+  const labels = extractClassroomLocations(description);
+  if (labels.length === 0) return null;
+
+  const firstLabel = labels[0];
+  return labels.length > 1
+    ? `${firstLabel} (+${labels.length - 1} muuta)`
     : firstLabel;
 }

@@ -16,7 +16,7 @@ import {
   formatDateKey,
   getHelsinkiParts,
 } from "./date-utils";
-import { extractClassroomLocation } from "./classroom-parser";
+import { extractClassroomLocations } from "./classroom-parser";
 
 const LOOKBACK_DAYS = 110;
 const LOOKAHEAD_DAYS = 365;
@@ -254,10 +254,13 @@ function normalizeInstance(
 
   const descriptionSnippet = cleanDescriptionToSnippet(descriptionRaw);
   const descriptionFull = cleanDescriptionFull(descriptionRaw);
+  const extractedLocations = extractClassroomLocations(
+    descriptionFull ?? descriptionRaw
+  );
   const location =
-    extractClassroomLocation(descriptionFull ?? descriptionRaw) ||
-    locationRaw.trim() ||
-    null;
+    extractedLocations.length > 1
+      ? `${extractedLocations[0]} (+${extractedLocations.length - 1} muuta)`
+      : extractedLocations[0] || locationRaw.trim() || null;
   const category = categorizeEvent(title, descriptionSnippet);
 
   return {
@@ -274,6 +277,7 @@ function normalizeInstance(
     endTimeLabel,
     allDay: isFullDay,
     location,
+    ...(extractedLocations.length > 0 ? { locations: extractedLocations } : {}),
     descriptionSnippet,
     descriptionFull,
     ...(attachments.length > 0 ? { attachments } : {}),
