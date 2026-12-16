@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="public/favify-icons/assets/favicon.svg" alt="Tilu Info logo" width="64" height="64" />
+<img src="public/icon-1024x1024.png" alt="Tilu Info logo" width="64" height="64" />
 
-# Tilu Info
+# Tilu Portaali
 
 ### Student portal and Info-TV kiosk for Tikkurilan lukio
 
