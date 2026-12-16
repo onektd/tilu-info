@@ -123,6 +123,70 @@
   color: var(--cat-general-ink);
 }
 
+.weekBannerBtn[data-category="opo"] {
+  border-color: var(--cat-opo-border);
+  border-left-color: var(--cat-opo-accent);
+  background: var(--cat-opo-bg);
+}
+
+.weekBannerBtn[data-category="opo"]:hover {
+  background: var(--cat-opo-bg-hover);
+}
+
+.weekBannerBtn[data-category="opo"] .bannerDate,
+.weekBannerBtn[data-category="opo"] .bannerTitle,
+.weekBannerBtn[data-category="opo"] .bannerLocation {
+  color: var(--cat-opo-ink);
+}
+
+.weekBannerBtn[data-category="paja"] {
+  border-color: var(--cat-paja-border);
+  border-left-color: var(--cat-paja-accent);
+  background: var(--cat-paja-bg);
+}
+
+.weekBannerBtn[data-category="paja"]:hover {
+  background: var(--cat-paja-bg-hover);
+}
+
+.weekBannerBtn[data-category="paja"] .bannerDate,
+.weekBannerBtn[data-category="paja"] .bannerTitle,
+.weekBannerBtn[data-category="paja"] .bannerLocation {
+  color: var(--cat-paja-ink);
+}
+
+.weekBannerBtn[data-category="schedule"] {
+  border-color: var(--cat-schedule-border);
+  border-left-color: var(--cat-schedule-accent);
+  background: var(--cat-schedule-bg);
+}
+
+.weekBannerBtn[data-category="schedule"]:hover {
+  background: var(--cat-schedule-bg-hover);
+}
+
+.weekBannerBtn[data-category="schedule"] .bannerDate,
+.weekBannerBtn[data-category="schedule"] .bannerTitle,
+.weekBannerBtn[data-category="schedule"] .bannerLocation {
+  color: var(--cat-schedule-ink);
+}
+
+.weekBannerBtn[data-category="ib"] {
+  border-color: var(--cat-ib-border);
+  border-left-color: var(--cat-ib-accent);
+  background: var(--cat-ib-bg);
+}
+
+.weekBannerBtn[data-category="ib"]:hover {
+  background: var(--cat-ib-bg-hover);
+}
+
+.weekBannerBtn[data-category="ib"] .bannerDate,
+.weekBannerBtn[data-category="ib"] .bannerTitle,
+.weekBannerBtn[data-category="ib"] .bannerLocation {
+  color: var(--cat-ib-ink);
+}
+
 .bannerDate {
   flex-shrink: 0;
   font-size: var(--t-xs);

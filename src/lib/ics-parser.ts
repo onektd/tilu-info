@@ -86,45 +86,91 @@ export function cleanDescriptionFull(raw: string | undefined): string | null {
 const YO_EXAM_PATTERN =
   /\byo\b|ylioppilasko(?:e|ke)|ylioppilastutkin|ylioppilaskirjoituk/i;
 
+const YO_NON_EXAM_PATTERN =
+  /\b(?:yo-?juhla|yo-?päivystys|yo-?ilmoittautuminen|yo-?info|yo-?kenraali)\b/i;
+
 export function isYoExamTitle(title: string): boolean {
-  return YO_EXAM_PATTERN.test(title);
+  return YO_EXAM_PATTERN.test(title) && !YO_NON_EXAM_PATTERN.test(title);
 }
 
-export function categorizeEvent(title: string, description: string | null): EventCategory {
-  const hay = `${title} ${description ?? ""}`.toLowerCase();
+function matchCategoryText(rawText: string): EventCategory | null {
+  const cleaned = rawText.toLowerCase().replace(/vapaa\s+pääsy/g, "");
 
   if (
-    /(joululoma|syysloma|talviloma|hiihtoloma|kesäloma|lomapäivä|vapaapäivä|itsenäisyyspäivä|loppiainen|pitkäperjantai|pääsiäis|vappu|helatorstai|pyhäinpäivä|\bloma\b|\bvapaa\b)/.test(
-      hay
+    !/(gaala|juhla|konsertti|turnaus|tanssit)/.test(cleaned) &&
+    /(joululoma|syysloma|talviloma|hiihtoloma|kesäloma|lomapäivä|vapaapäivä|itsenäisyyspäivä|loppiainen|pitkäperjantai|pääsiäis|\bvappu\b|helatorstai|pyhäinpäivä|\bloma\b|\bvapaa\b)/.test(
+      cleaned
     )
   ) {
     return "holiday";
   }
 
-  if (isYoExamTitle(title)) {
+  if (
+    /(yo-?juhla|lakkiais|ylioppilasjuhla|penkkar|wanhat|wanhojen|vanhojen|potkiais)/.test(
+      cleaned
+    )
+  ) {
+    return "abi";
+  }
+
+  if (isYoExamTitle(cleaned)) {
     return "yo";
   }
 
   if (
-    /(uusinta|\bkoe\b|koeviikko|kirjoituk|preli|palkki\s*[1-8]|arvioinnit|arviointi)/.test(
-      hay
+    /(uusint|koeviikko|\bkoe\b|kokeet|kirjoituk|preli|palkki\s*[1-8]|arvioinnit|arviointi|ib\s+(?:final|november)\s+exams?|ib-?finals?|lukiodiplomi|kielitesti)/.test(
+      cleaned
     )
   ) {
     return "exam";
   }
 
-  if (/(abi|abien|abit|wanhat|penkkarit|potkiaiset|lakkiais|ylioppilasjuhla)/.test(hay)) {
-    return "abi";
+  if (/(study\s*cafe|matikkapaja|z-?paja|opiskelupaja|(?<![a-zäöå])paja\b)/.test(cleaned)) {
+    return "paja";
   }
 
   if (
-    /(juhla|turnaus|joululaulut|huoltajailta|vanhempainilta|konsertti|gaala|retki|teemapäivä|messut|vierailu)/.test(
-      hay
+    /(opopäivystys|opojen|\bopo\b|yhteishaku|hakupäivystys|kurssivalin|wilma-?valin|valintamuutok|valintojen\s+muuttaminen|periodi\s+kiinni\s+wilmassa|jatko-opinto|yo-?päivystys|yo-?ilmoittautuminen|yo-?info|korkeakoulujen|amk-?kampus|uratarina)/.test(
+      cleaned
+    )
+  ) {
+    return "opo";
+  }
+
+  if (
+    /(juhla|turnaus|joululaulut|huoltajailta|huoltajien\s+ilta|vanhempainilta|guardians?'?\s*(?:meeting|evening)|konsertti|gaala|retki|teemapäivä|messut|vierailu|bändi-?ilta|tanssit|exhibition|fieldtrip|graduation|kulttuurien\s+päivä|earth\s+week|avoimet\s+ovet|tulevaisuuspäivä)/.test(
+      cleaned
     )
   ) {
     return "event";
   }
 
+  if (/(\babi\b|abien|\babit\b|abi-?info|abialoitus|abikurss|pidentäj)/.test(cleaned)) {
+    return "abi";
+  }
+
+  if (
+    /(etäpäivä|poikkeusaikataulu|palkit\s*\d|[1-8]-palkk?in\s+tunti|ei\s+ro-?tuokiota|pidennetty\s+ro|lukuviikko|lukutunti|turvallisuusharjoitus|sisällesuojautuminen|ruokail?uvuoro|koulukuvauk|päätöspäivä|lukukausi\s+alkaa|periodi\s+\d+\s+alkaa)/.test(
+      cleaned
+    )
+  ) {
+    return "schedule";
+  }
+
+  if (/(\bib\d{2}\b|\bib\b|tok\s+essay|\bcas\b)/.test(cleaned)) {
+    return "ib";
+  }
+
+  return null;
+}
+
+export function categorizeEvent(title: string, description: string | null): EventCategory {
+  const fromTitle = matchCategoryText(title);
+  if (fromTitle) return fromTitle;
+  if (description) {
+    const fromDescription = matchCategoryText(description);
+    if (fromDescription) return fromDescription;
+  }
   return "general";
 }
 

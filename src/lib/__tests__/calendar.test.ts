@@ -147,10 +147,72 @@ test("cleanDescriptionToSnippet strips HTML and URLs cleanly", () => {
 
 test("categorizeEvent detects exams, abi events, holidays, and festivities", () => {
   assert.equal(categorizeEvent("Uusinta 1", null), "exam");
-  assert.equal(categorizeEvent("Abien yhteishakutunti", null), "abi");
+  assert.equal(categorizeEvent("Abien yhteishakutunti", null), "opo");
   assert.equal(categorizeEvent("Joululoma", null), "holiday");
   assert.equal(categorizeEvent("Joulujuhla", null), "event");
-  assert.equal(categorizeEvent("Opopäivystys kirjaston edessä", null), "general");
+  assert.equal(categorizeEvent("Opopäivystys kirjaston edessä", null), "opo");
+});
+
+test("categorizeEvent handles opo, paja, schedule, ib, and ICS edge cases", () => {
+  // Holiday false-positive guards
+  assert.equal(
+    categorizeEvent(
+      "Tilun bändi-ilta",
+      "Paikka: Kulttuuritehdas Vernissa · Vapaa pääsy"
+    ),
+    "event"
+  );
+  assert.equal(categorizeEvent("Vappugaala", null), "event");
+  assert.equal(categorizeEvent("Vappugaala ja kulttuurien päivä", null), "event");
+  assert.equal(categorizeEvent("Vappu", null), "holiday");
+
+  // YO non-exam vs exam
+  assert.equal(categorizeEvent("Yo-juhla / lakkiaiset", null), "abi");
+  assert.equal(categorizeEvent("Syksyn yo-juhlan kenraaliharjoitus", null), "abi");
+  assert.equal(categorizeEvent("YO-päivystys kirjaston edessä", null), "opo");
+  assert.equal(categorizeEvent("YO-ilmoittautuminen jatkaville Wilmassa", null), "opo");
+
+  // Abi traditions & courses
+  assert.equal(categorizeEvent("Wanhojen tanssit", null), "abi");
+  assert.equal(categorizeEvent("Vanhojen tanssien harjoitukset", null), "abi");
+  assert.equal(categorizeEvent("Penkkarigaala", null), "abi");
+  assert.equal(categorizeEvent("Penkkarit", null), "abi");
+  assert.equal(categorizeEvent("ENA-abikurssin aloitus", null), "abi");
+
+  // Exams (including IB exams & uusinnat)
+  assert.equal(categorizeEvent("IB final exams", null), "exam");
+  assert.equal(categorizeEvent("IB November exams", null), "exam");
+  assert.equal(categorizeEvent("IB-finals", null), "exam");
+  assert.equal(categorizeEvent("Uusintojen arvosanat Wilmaan", null), "exam");
+  assert.equal(categorizeEvent("S2-opiskelijoiden kielitesti Kaarna-salissa", null), "exam");
+
+  // Pajat
+  assert.equal(categorizeEvent("Study Cafe", null), "paja");
+  assert.equal(categorizeEvent("Matikkapaja", null), "paja");
+  assert.equal(categorizeEvent("Z-paja", null), "paja");
+  assert.equal(categorizeEvent("Opiskelupaja", null), "paja");
+
+  // OPO
+  assert.equal(categorizeEvent("Korkeakoulujen kevään 2. yhteishaku", null), "opo");
+  assert.equal(categorizeEvent("1. periodin Wilma-valinnat päättyvät", null), "opo");
+  assert.equal(categorizeEvent("Valintamuutokset periodiin 5", null), "opo");
+
+  // Schedule
+  assert.equal(categorizeEvent("Etäpäivä", null), "schedule");
+  assert.equal(categorizeEvent("Poikkeusaikataulu 1. oppitunnilla", null), "schedule");
+  assert.equal(categorizeEvent("Palkit 6+8", null), "schedule");
+  assert.equal(categorizeEvent("5-palkin tunti klo 9-10", null), "schedule");
+  assert.equal(categorizeEvent("Lukuviikko", null), "schedule");
+  assert.equal(categorizeEvent("Sisällesuojautuminen, harjoitus", null), "schedule");
+  assert.equal(categorizeEvent("Ruokailuvuorot 10.12.", null), "schedule");
+
+  // IB programme
+  assert.equal(categorizeEvent("IB23 TOK ESSAY Final version", null), "ib");
+  assert.equal(categorizeEvent("IB23 CHEMISTRY IA First draft", null), "ib");
+  assert.equal(categorizeEvent("IB23 CAS 60% DONE", null), "ib");
+
+  // Title-first fallback to description
+  assert.equal(categorizeEvent("Yleinen tiedote", "Study Cafe klo 14"), "paja");
 });
 
 test("categorizeEvent detects YO matriculation exams without false-positives", () => {

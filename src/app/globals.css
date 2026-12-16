@@ -147,6 +147,30 @@
   --cat-general-border: #bae6fd;
   --cat-general-ink: #075985;
 
+  --cat-opo-accent: #0d9488;
+  --cat-opo-bg: #f0fdfa;
+  --cat-opo-bg-hover: #ccfbf1;
+  --cat-opo-border: #99f6e4;
+  --cat-opo-ink: #115e59;
+
+  --cat-paja-accent: #ea580c;
+  --cat-paja-bg: #fff7ed;
+  --cat-paja-bg-hover: #ffedd5;
+  --cat-paja-border: #fed7aa;
+  --cat-paja-ink: #9a3412;
+
+  --cat-schedule-accent: #475569;
+  --cat-schedule-bg: #f8fafc;
+  --cat-schedule-bg-hover: #f1f5f9;
+  --cat-schedule-border: #cbd5e1;
+  --cat-schedule-ink: #334155;
+
+  --cat-ib-accent: #7c3aed;
+  --cat-ib-bg: #f5f3ff;
+  --cat-ib-bg-hover: #ede9fe;
+  --cat-ib-border: #ddd6fe;
+  --cat-ib-ink: #5b21b6;
+
   /* Status Colors */
   --ok: #059669;
   --warn: #d97706;

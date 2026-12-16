@@ -2,12 +2,16 @@ import type { CalendarEvent, EventCategory } from "@/lib/calendar-types";
 import { getEventDayTimeInfo, type HelsinkiParts } from "@/lib/date-utils";
 
 export const CATEGORY_LABELS: Record<EventCategory, { fi: string; en: string }> = {
-  yo: { fi: "YO-koe", en: "Matriculation Exam" },
-  exam: { fi: "Koe / Arviointi", en: "Exam" },
-  abi: { fi: "Abi", en: "Seniors" },
-  holiday: { fi: "Loma", en: "Holiday" },
-  event: { fi: "Tapahtuma", en: "Event" },
-  general: { fi: "Yleinen", en: "General" },
+  yo: { fi: "YO-koe", en: "YO-koe" },
+  exam: { fi: "Koe / Arviointi", en: "Koe / Arviointi" },
+  abi: { fi: "Abi", en: "Abi" },
+  holiday: { fi: "Loma", en: "Loma" },
+  event: { fi: "Tapahtuma", en: "Tapahtuma" },
+  opo: { fi: "OPO", en: "OPO" },
+  paja: { fi: "Pajat", en: "Pajat" },
+  schedule: { fi: "Aikataulu", en: "Aikataulu" },
+  ib: { fi: "IB", en: "IB" },
+  general: { fi: "Yleinen", en: "Yleinen" },
 };
 
 export const CATEGORY_LABELS_FI: Record<EventCategory, string> = {
@@ -16,6 +20,10 @@ export const CATEGORY_LABELS_FI: Record<EventCategory, string> = {
   abi: CATEGORY_LABELS.abi.fi,
   holiday: CATEGORY_LABELS.holiday.fi,
   event: CATEGORY_LABELS.event.fi,
+  opo: CATEGORY_LABELS.opo.fi,
+  paja: CATEGORY_LABELS.paja.fi,
+  schedule: CATEGORY_LABELS.schedule.fi,
+  ib: CATEGORY_LABELS.ib.fi,
   general: CATEGORY_LABELS.general.fi,
 };
 

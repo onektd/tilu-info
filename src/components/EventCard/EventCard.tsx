@@ -34,15 +34,7 @@ export function EventCard({
   const time = formatTimeLabel(event, dateKey);
   const fullDesc = event.descriptionFull ?? event.descriptionSnippet;
   const resolvedCategoryLabel =
-    categoryLabel ??
-    (bilingual ? (
-      <BilingualText
-        fi={CATEGORY_LABELS[event.category].fi}
-        en={CATEGORY_LABELS[event.category].en}
-      />
-    ) : (
-      CATEGORY_LABELS[event.category].fi
-    ));
+    categoryLabel ?? CATEGORY_LABELS[event.category].fi;
 
   return (
     <button

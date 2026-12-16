@@ -132,6 +132,30 @@
   color: var(--cat-general-ink);
 }
 
+.variant_category[data-category="opo"] {
+  background: var(--cat-opo-bg);
+  box-shadow: inset 0 0 0 1px var(--cat-opo-border);
+  color: var(--cat-opo-ink);
+}
+
+.variant_category[data-category="paja"] {
+  background: var(--cat-paja-bg);
+  box-shadow: inset 0 0 0 1px var(--cat-paja-border);
+  color: var(--cat-paja-ink);
+}
+
+.variant_category[data-category="schedule"] {
+  background: var(--cat-schedule-bg);
+  box-shadow: inset 0 0 0 1px var(--cat-schedule-border);
+  color: var(--cat-schedule-ink);
+}
+
+.variant_category[data-category="ib"] {
+  background: var(--cat-ib-bg);
+  box-shadow: inset 0 0 0 1px var(--cat-ib-border);
+  color: var(--cat-ib-ink);
+}
+
 .pulseDot {
   width: var(--s-1_5);
   height: var(--s-1_5);

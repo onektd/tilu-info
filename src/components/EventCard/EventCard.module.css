@@ -173,6 +173,82 @@
   color: var(--cat-general-ink);
 }
 
+.card[data-category="opo"] {
+  border-color: var(--cat-opo-border);
+  border-left: 3px solid var(--cat-opo-accent);
+  background: var(--cat-opo-bg);
+}
+
+.card[data-category="opo"]:hover {
+  background: var(--cat-opo-bg-hover);
+}
+
+.card[data-category="opo"] .eventTime,
+.card[data-category="opo"] .eventTitle,
+.card[data-category="opo"] .locationInline,
+.card[data-category="opo"] .locationRow,
+.card[data-category="opo"] .descSnippet,
+.card[data-category="opo"] .descFull {
+  color: var(--cat-opo-ink);
+}
+
+.card[data-category="paja"] {
+  border-color: var(--cat-paja-border);
+  border-left: 3px solid var(--cat-paja-accent);
+  background: var(--cat-paja-bg);
+}
+
+.card[data-category="paja"]:hover {
+  background: var(--cat-paja-bg-hover);
+}
+
+.card[data-category="paja"] .eventTime,
+.card[data-category="paja"] .eventTitle,
+.card[data-category="paja"] .locationInline,
+.card[data-category="paja"] .locationRow,
+.card[data-category="paja"] .descSnippet,
+.card[data-category="paja"] .descFull {
+  color: var(--cat-paja-ink);
+}
+
+.card[data-category="schedule"] {
+  border-color: var(--cat-schedule-border);
+  border-left: 3px solid var(--cat-schedule-accent);
+  background: var(--cat-schedule-bg);
+}
+
+.card[data-category="schedule"]:hover {
+  background: var(--cat-schedule-bg-hover);
+}
+
+.card[data-category="schedule"] .eventTime,
+.card[data-category="schedule"] .eventTitle,
+.card[data-category="schedule"] .locationInline,
+.card[data-category="schedule"] .locationRow,
+.card[data-category="schedule"] .descSnippet,
+.card[data-category="schedule"] .descFull {
+  color: var(--cat-schedule-ink);
+}
+
+.card[data-category="ib"] {
+  border-color: var(--cat-ib-border);
+  border-left: 3px solid var(--cat-ib-accent);
+  background: var(--cat-ib-bg);
+}
+
+.card[data-category="ib"]:hover {
+  background: var(--cat-ib-bg-hover);
+}
+
+.card[data-category="ib"] .eventTime,
+.card[data-category="ib"] .eventTitle,
+.card[data-category="ib"] .locationInline,
+.card[data-category="ib"] .locationRow,
+.card[data-category="ib"] .descSnippet,
+.card[data-category="ib"] .descFull {
+  color: var(--cat-ib-ink);
+}
+
 .eventTime {
   font-size: var(--t-xs);
   font-weight: var(--w-medium);

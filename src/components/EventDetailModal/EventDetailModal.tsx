@@ -283,14 +283,9 @@ export function EventDetailModal({
                 size="xs"
                 radiusLevel="xs"
               >
-                {bilingual ? (
-                  <BilingualText
-                    fi={CATEGORY_LABELS[event.category].fi}
-                    en={CATEGORY_LABELS[event.category].en}
-                  />
-                ) : (
-                  categoryLabels[event.category]
-                )}
+                {bilingual
+                  ? CATEGORY_LABELS[event.category].fi
+                  : categoryLabels[event.category]}
               </Badge>
             </div>
           </div>

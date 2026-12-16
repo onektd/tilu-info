@@ -288,6 +288,22 @@
   background: var(--cat-general-accent);
 }
 
+.eventPill[data-category="opo"] .pillDot {
+  background: var(--cat-opo-accent);
+}
+
+.eventPill[data-category="paja"] .pillDot {
+  background: var(--cat-paja-accent);
+}
+
+.eventPill[data-category="schedule"] .pillDot {
+  background: var(--cat-schedule-accent);
+}
+
+.eventPill[data-category="ib"] .pillDot {
+  background: var(--cat-ib-accent);
+}
+
 .pillTime {
   display: inline-flex;
   align-items: center;

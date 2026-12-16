@@ -1,4 +1,14 @@
-export type EventCategory = "yo" | "exam" | "abi" | "holiday" | "event" | "general";
+export type EventCategory =
+  | "yo"
+  | "exam"
+  | "abi"
+  | "holiday"
+  | "event"
+  | "opo"
+  | "paja"
+  | "schedule"
+  | "ib"
+  | "general";
 
 export interface EventAttachment {
   url: string;

@@ -44,14 +44,7 @@ export function WeekBannerStrip({
           event.startDateKey,
           event.endDateKey
         );
-        const resolvedCategoryLabel = bilingual ? (
-          <BilingualText
-            fi={CATEGORY_LABELS[event.category].fi}
-            en={CATEGORY_LABELS[event.category].en}
-          />
-        ) : (
-          CATEGORY_LABELS[event.category].fi
-        );
+        const resolvedCategoryLabel = CATEGORY_LABELS[event.category].fi;
 
         return (
           <button
