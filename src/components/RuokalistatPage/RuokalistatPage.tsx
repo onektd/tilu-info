@@ -31,6 +31,47 @@ const AROMI_PUBLIC_URL =
 const MIN_WEEK_OFFSET = 0;
 const MAX_WEEK_OFFSET = 3;
 
+function ChevronIcon({ direction }: { direction: "prev" | "next" }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {direction === "prev" ? (
+        <path d="M9.75 3.75L5.5 8l4.25 4.25" />
+      ) : (
+        <path d="M6.25 3.75L10.5 8l-4.25 4.25" />
+      )}
+    </svg>
+  );
+}
+
+function ExternalLinkIcon() {
+  return (
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M6.5 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3" />
+      <path d="M9.5 2.5h4v4M13.5 2.5L7.5 8.5" />
+    </svg>
+  );
+}
+
 export function RuokalistatPage() {
   const [weekOffset, setWeekOffset] = useState(0);
   const [todayKey] = useState(() => getHelsinkiParts(new Date()).dateKey);
@@ -127,7 +168,7 @@ export function RuokalistatPage() {
               disabled={weekOffset <= MIN_WEEK_OFFSET}
               aria-label="Edellinen viikko"
             >
-              ← Edellinen
+              <ChevronIcon direction="prev" />
             </button>
             <button
               type="button"
@@ -147,7 +188,7 @@ export function RuokalistatPage() {
               disabled={weekOffset >= MAX_WEEK_OFFSET}
               aria-label="Seuraava viikko"
             >
-              Seuraava →
+              <ChevronIcon direction="next" />
             </button>
           </div>
 
@@ -157,7 +198,8 @@ export function RuokalistatPage() {
             rel="noopener noreferrer"
             className={styles.openLink}
           >
-            Avaa Aromi ↗
+            <span>Avaa Aromi</span>
+            <ExternalLinkIcon />
           </a>
         </div>
       </section>
@@ -176,55 +218,43 @@ export function RuokalistatPage() {
           </p>
         </section>
       ) : (
-        <section
-          key={menu.mondayKey}
-          className={styles.grid}
-          style={gridStyle}
-          aria-label={`Viikon ${menu.weekNumber} ruokalista`}
-        >
-          {menu.days.map((day) => (
-            <DayCard
-              key={day.dateKey}
-              surface="student"
-              dayName={day.weekdayLabelFi}
-              shortDate={day.shortDateLabel}
-              isToday={day.isToday}
-              isPast={day.isPast}
-              isEmpty={day.meals.length === 0}
-              emptyText="Ei lounasta merkitty"
-            >
-              <LunchMealList
-                meals={day.meals}
-                dietLegends={menu.dietLegends}
+        <div className={styles.menuSheet}>
+          <section
+            className={styles.grid}
+            style={gridStyle}
+            aria-label={`Viikon ${menu.weekNumber} ruokalista`}
+          >
+            {menu.days.map((day) => (
+              <DayCard
+                key={day.dateKey}
                 surface="student"
-                onSelectMeal={(meal) => setSelectedMeal({ meal, day })}
-              />
-            </DayCard>
-          ))}
-        </section>
+                variant="column"
+                dayName={day.weekdayLabelFi}
+                shortDate={day.shortDateLabel}
+                isToday={day.isToday}
+                isPast={day.isPast}
+                isEmpty={day.meals.length === 0}
+                emptyText="Ei lounasta merkitty"
+              >
+                <LunchMealList
+                  meals={day.meals}
+                  dietLegends={menu.dietLegends}
+                  surface="student"
+                  onSelectMeal={(meal) => setSelectedMeal({ meal, day })}
+                />
+              </DayCard>
+            ))}
+          </section>
+        </div>
       )}
 
-      <p className={styles.legend}>
-        Merkinnät: VEG = Vegaaninen · M = Maidoton · KM = Kananmunaton · G =
-        Gluteeniton · L = Laktoositon · VL = Vähälaktoosinen · S = Ei sisällä
-        sianlihaa
-      </p>
+      <div className={styles.footnoteGroup}>
+        <p className={styles.legend}>
+          Merkinnät: VEG = Vegaaninen · M = Maidoton · KM = Kananmunaton · G =
+          Gluteeniton · L = Laktoositon · VL = Vähälaktoosinen · S = Ei sisällä
+          sianlihaa
+        </p>
 
-      <aside className={styles.disclaimer} aria-label="Tietolähde ja vastuunrajoitus">
-        <svg
-          className={styles.disclaimerIcon}
-          viewBox="0 0 16 16"
-          fill="none"
-          aria-hidden="true"
-        >
-          <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.3" />
-          <path
-            d="M8 7.25V11.25M8 4.75V5.25"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
-        </svg>
         <p className={styles.disclaimerText}>
           Ruokalistat, ruokavaliomerkinnät ja ravintoarvot perustuvat Vantti
           Oy:n julkiseen{" "}
@@ -237,13 +267,13 @@ export function RuokalistatPage() {
             CGI Aromi
           </a>{" "}
           -palveluun ja esitetään sellaisenaan. Muutokset ovat mahdollisia –
-          varmista vakavat allergiatiedot aina suoraan keittiöltä. Lisätiedot:{" "}
+          varmista vakavat allergiatiedot aina suoraan keittiöltä.{" "}
           <Link href="/ehdot" className={styles.disclaimerLink}>
             Käyttöehdot ja tietolähteet
           </Link>
           .
         </p>
-      </aside>
+      </div>
 
       {menu ? (
         <MealDetailModal

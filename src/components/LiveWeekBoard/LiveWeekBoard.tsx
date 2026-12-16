@@ -515,6 +515,7 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
           mondayKey={weekModel.mondayKey}
           weekEndKey={weekModel.weekEndKey}
           bilingual
+          surface="kiosk"
           onSelectEvent={(event, dateKey, anchorEl) =>
             setSelectedEvent({ event, dateKey, anchorEl })
           }
@@ -540,6 +541,7 @@ export function LiveWeekBoard({ payload }: LiveWeekBoardProps) {
               <DayCard
                 key={day.dateKey}
                 surface="kiosk"
+                variant="panel"
                 dayName={day.fiName}
                 dayNameEn={day.enName}
                 shortDate={day.shortDate}

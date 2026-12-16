@@ -3,26 +3,36 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background: var(--bg-tonal);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--r0);
+  background: var(--bg-surface);
   transition:
     flex-grow 0.72s var(--ease),
     opacity 0.55s ease,
-    border-color 0.45s var(--ease),
-    box-shadow 0.45s var(--ease),
-    background-color 0.45s var(--ease);
+    border-color 0.35s var(--ease),
+    background-color 0.25s var(--ease);
+}
+
+.variant_column {
+  border: none;
+  border-radius: 0;
+}
+
+.variant_panel {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--kiosk-panel-radius);
+  overflow: hidden;
 }
 
 .surface_student {
-  --r0: var(--r-lg);
-  --p0: var(--s-3);
-  padding: var(--p0);
-  gap: var(--s-2);
+  padding: 0;
+  gap: 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.surface_student:last-child {
+  border-bottom: none;
 }
 
 .surface_kiosk {
-  --r0: var(--kiosk-panel-radius);
   --p0: var(--s-3);
   flex: 1 1 0;
   overflow: hidden;
@@ -30,24 +40,38 @@
   will-change: flex-grow, opacity;
 }
 
+.surface_kiosk.variant_column {
+  border-right: 1px solid var(--border-hairline);
+}
+
+.surface_kiosk.variant_column:last-child {
+  border-right: none;
+}
+
 .dayWeekend {
-  background: var(--bg-tonal);
+  background: var(--bg-subtle);
 }
 
 .dayPast {
-  opacity: 0.82;
+  opacity: 0.86;
 }
 
 .dayToday {
-  background: var(--bg-today);
-  border-color: var(--accent-border);
-  box-shadow: var(--shadow-1);
+  background: var(--bg-surface);
+  opacity: 1;
+}
+
+.surface_student.dayToday {
+  box-shadow: inset 3px 0 0 0 var(--red-500);
 }
 
 .surface_kiosk.dayToday {
+  background: var(--bg-today);
+}
+
+.surface_kiosk.variant_panel.dayToday {
   flex-grow: 1.35;
   border-color: var(--accent-border);
-  box-shadow: var(--shadow-1);
 }
 
 .focus_focused {
@@ -72,38 +96,31 @@
   min-width: 0;
   flex-shrink: 0;
   border-bottom: 1px solid var(--border-hairline);
-  transition:
-    background-color 0.45s ease,
-    border-color 0.45s ease;
 }
 
 .surface_student .dayHeader {
-  --p1: var(--s-1);
-  padding: var(--s-1) var(--p1) var(--s-2);
+  padding: var(--s-2) var(--s-3);
 }
 
 .surface_kiosk .dayHeader {
-  --p1: var(--p0);
-  padding: var(--s-2) var(--p1);
+  padding: var(--s-2) var(--p0);
   background: transparent;
 }
 
-.dayToday .dayHeader {
-  border-bottom-color: var(--accent-border);
-}
-
 .surface_kiosk.dayToday .dayHeader {
+  border-bottom-color: var(--accent-border);
   background: var(--bg-today);
 }
 
 .focus_focused .dayHeader {
-  background: var(--bg-tonal);
+  background: var(--bg-subtle);
   border-bottom-color: var(--border-subtle);
 }
 
 .dayTitleGroup {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--s-1) var(--s-2);
   flex: 1 1 auto;
@@ -114,24 +131,55 @@
   margin: 0;
   min-width: 0;
   max-width: 100%;
-  font-size: var(--t-lg);
-  font-weight: var(--w-semibold);
-  letter-spacing: -0.005em;
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  letter-spacing: 0;
   line-height: 1.25;
-  color: var(--ink-primary);
+  color: var(--ink-secondary);
   hyphens: auto;
   overflow-wrap: anywhere;
 }
 
+.dayToday .dayName {
+  color: var(--ink-primary);
+  font-weight: var(--w-semibold);
+}
+
+.surface_kiosk .dayName {
+  font-size: var(--t-lg);
+  font-weight: var(--w-semibold);
+  color: var(--ink-primary);
+}
+
 .dayDate {
-  font-size: var(--t-sm);
+  font-size: var(--t-xs);
   font-weight: var(--w-medium);
   line-height: 1.25;
-  color: var(--ink-secondary);
+  color: var(--ink-muted);
   white-space: nowrap;
 }
 
-.dayToday .dayDate {
+.dayDateToday {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--r-sm);
+  background: var(--red-600);
+  color: var(--n-0);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  font-weight: var(--w-semibold);
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
+.surface_kiosk .dayDate {
+  font-size: var(--t-sm);
+  color: var(--ink-secondary);
+}
+
+.surface_kiosk.dayToday .dayDate {
   color: var(--accent-ink);
   font-weight: var(--w-semibold);
 }
@@ -139,13 +187,23 @@
 .eventsList {
   display: flex;
   flex-direction: column;
-  gap: var(--s-2);
+  gap: var(--s-1_5);
+}
+
+.surface_student .eventsList {
+  padding: var(--s-2);
+  flex: 1 1 auto;
+}
+
+.surface_student.dayEmpty .eventsList {
+  padding: var(--s-2) var(--s-3);
 }
 
 .surface_kiosk .eventsList {
   flex: 1 1 0;
   min-height: 0;
   padding: var(--p0);
+  gap: var(--s-2);
   overflow-y: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -158,25 +216,43 @@
 .emptyDay {
   display: flex;
   align-items: center;
-  justify-content: center;
-  text-align: center;
-  color: var(--ink-secondary);
-  font-size: var(--t-sm);
+  justify-content: flex-start;
+  text-align: left;
+  color: var(--ink-muted);
+  font-size: var(--t-xs);
   font-weight: var(--w-regular);
-  padding: var(--s-4);
-  background: rgb(255 255 255 / 0.72);
+  padding: var(--s-1);
+  background: transparent;
   border: none;
-  box-shadow: inset 0 0 0 1px var(--border-hairline);
-  border-radius: var(--r-md);
+  box-shadow: none;
+  border-radius: 0;
 }
 
 .surface_kiosk .emptyDay {
   flex: 1;
+  justify-content: center;
+  text-align: center;
+  font-size: var(--t-sm);
+  color: var(--ink-secondary);
 }
 
 @media (min-width: 1024px) {
   .surface_student {
     min-height: 360px;
+    border-bottom: none;
+    border-right: 1px solid var(--border-hairline);
+  }
+
+  .surface_student:last-child {
+    border-right: none;
+  }
+
+  .surface_student.dayToday {
+    box-shadow: inset 0 2px 0 0 var(--red-500);
+  }
+
+  .surface_student.dayEmpty .eventsList {
+    padding: var(--s-2);
   }
 }
 
@@ -185,6 +261,15 @@
     display: grid;
     grid-template-columns: clamp(152px, 22vw, 228px) minmax(0, 1fr);
     align-items: stretch;
+  }
+
+  .surface_kiosk.variant_column {
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .surface_kiosk.variant_column:last-child {
+    border-bottom: none;
   }
 
   .surface_kiosk .dayHeader {
@@ -208,6 +293,7 @@
 
   .surface_kiosk .dayTitleGroup {
     flex-direction: column;
+    align-items: flex-start;
     gap: var(--s-1);
     flex: 0 0 auto;
     width: 100%;
@@ -237,6 +323,15 @@
     display: flex;
     flex-direction: column;
     flex: 0 0 auto;
+  }
+
+  .surface_kiosk.variant_column {
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .surface_kiosk.variant_column:last-child {
+    border-bottom: none;
   }
 
   .surface_kiosk .dayHeader {

@@ -57,7 +57,7 @@ export function KansliaStatusCard({
       className={[
         styles.statusCard,
         status.isOpen ? styles.statusCardOpen : styles.statusCardClosed,
-        surface === "kiosk" ? styles.surface_kiosk : "",
+        surface === "kiosk" ? styles.surface_kiosk : styles.surface_student,
       ]
         .filter(Boolean)
         .join(" ")}
@@ -115,7 +115,7 @@ export function KansliaScheduleCard({
       className={[
         styles.scheduleBox,
         isActive ? styles.scheduleBoxActive : "",
-        surface === "kiosk" ? styles.surface_kiosk : "",
+        surface === "kiosk" ? styles.surface_kiosk : styles.surface_student,
       ]
         .filter(Boolean)
         .join(" ")}
@@ -129,11 +129,7 @@ export function KansliaScheduleCard({
           )}
         </span>
         {isActive && surface !== "kiosk" ? (
-          <Badge
-            variant="brand"
-            size="xs"
-            radiusLevel="pill"
-          >
+          <Badge variant="brand" size="xs" radiusLevel="xs">
             {bilingual ? (
               <BilingualText fi="Voimassa" en="Active" />
             ) : (
@@ -186,28 +182,34 @@ export function StaffContactCard({
     <article
       className={[
         styles.staffCard,
-        surface === "kiosk" ? styles.surface_kiosk : "",
+        surface === "kiosk" ? styles.surface_kiosk : styles.surface_student,
       ]
         .filter(Boolean)
         .join(" ")}
       data-density={density}
     >
       <div className={styles.staffHeaderBlock}>
-        <Badge
-          variant="brand"
-          size={surface === "kiosk" ? "sm" : "xs"}
-          radiusLevel="sm"
-          className={styles.rolePill}
-        >
-          {bilingual ? (
-            <BilingualText
-              fi={person.role}
-              en={translateRoleToEn(person.role)}
-            />
-          ) : (
-            person.role
-          )}
-        </Badge>
+        {surface === "kiosk" ? (
+          <Badge
+            variant="brand"
+            size="sm"
+            radiusLevel="xs"
+            className={styles.rolePill}
+          >
+            {bilingual ? (
+              <BilingualText
+                fi={person.role}
+                en={translateRoleToEn(person.role)}
+              />
+            ) : (
+              person.role
+            )}
+          </Badge>
+        ) : (
+          <span className={styles.roleLabel} lang="fi">
+            {person.role}
+          </span>
+        )}
         <h3 className={styles.staffName} lang="fi">
           {person.name}
         </h3>

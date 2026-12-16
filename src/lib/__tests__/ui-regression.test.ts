@@ -62,7 +62,7 @@ test("DayCard .dayName allows unhyphenated Finnish compound words to wrap inside
 
   assert.ok(
     hasAnywhere || hasConstrainedFlex,
-    "DayCard.module.css .dayName is a flex item inside .dayTitleGroup; without `overflow-wrap: anywhere` or `min-width: 0; max-width: 100%`, long Finnish compound words expand past 360px (scrollWidth=407 on / and clipped on /viikko)."
+    "DayCard.module.css .dayName must allow Finnish compound words to wrap without overflowing 360px."
   );
 });
 
@@ -81,7 +81,7 @@ test("KansliaCards .staffName wraps within .staffHeaderBlock and .staffCard at 3
 
   assert.ok(
     nameConstrained,
-    "KansliaCards.module.css .staffName inside flex column .staffHeaderBlock overflows .staffCard at 360px (scrollWidth=498 on /henkilokunta) unless constrained with `overflow-wrap: anywhere` or `min-width: 0; max-width: 100%`."
+    "KansliaCards.module.css .staffName must stay constrained inside .staffHeaderBlock at 360px."
   );
 });
 
@@ -157,16 +157,16 @@ function collectCssFiles(dir: string): string[] {
   return results;
 }
 
-test("CSS uses fixed deterministic border-radius tokens with zero squircle or viewport-scaled radii", () => {
+test("CSS uses Skiff architectural border-radius tokens with zero squircle or viewport-scaled radii", () => {
   const globalsCss = readCss("app/globals.css");
   for (const [token, value] of [
-    ["--r-2xl", "24px"],
-    ["--r-xl", "20px"],
-    ["--r-lg", "16px"],
-    ["--r-md", "12px"],
-    ["--r-sm", "10px"],
-    ["--r-xs", "6px"],
-    ["--r-min", "6px"],
+    ["--r-2xs", "2px"],
+    ["--r-xs", "4px"],
+    ["--r-sm", "6px"],
+    ["--r-md", "8px"],
+    ["--r-lg", "10px"],
+    ["--r-xl", "12px"],
+    ["--r-min", "4px"],
     ["--r-pill", "9999px"],
   ]) {
     assert.match(
@@ -175,12 +175,6 @@ test("CSS uses fixed deterministic border-radius tokens with zero squircle or vi
       `Expected ${token}: ${value}; in globals.css`
     );
   }
-
-  assert.match(
-    globalsCss,
-    /--ease-pop\s*:\s*[^;]+;/,
-    "Expected --ease-pop motion token in globals.css"
-  );
 
   for (const filePath of collectCssFiles(SRC_ROOT)) {
     const css = fs.readFileSync(filePath, "utf8");
@@ -203,87 +197,81 @@ test("CSS uses fixed deterministic border-radius tokens with zero squircle or vi
   }
 });
 
-test("Nested-box containers use symmetric padding so inner badges/cards have equal edge gaps", () => {
-  const kansliaCss = readCss("components/KansliaCards/KansliaCards.module.css");
-  for (const selector of [
-    ".statusCard",
-    ".statusCard.surface_kiosk",
-    ".contactRow",
-    ".surface_kiosk .contactRow",
-  ]) {
-    const block = extractRuleBlock(kansliaCss, selector);
-    assert.match(
-      block,
-      /padding\s*:\s*var\(--p[12]\)\s*;/,
-      `Expected symmetric single-value padding in KansliaCards ${selector}`
+test("Anti-slop motion & typography rules: no upward-float keyframes, pulse dots, shimmers, or --ease-pop", () => {
+  for (const filePath of collectCssFiles(SRC_ROOT)) {
+    const css = fs.readFileSync(filePath, "utf8");
+    const rel = path.relative(SRC_ROOT, filePath);
+
+    assert.doesNotMatch(
+      css,
+      /@keyframes\s+(?:pageEnter|weekSlideIn|stripSlideIn|badgePulse|ytlGoldShimmer|ktdFadeIn)\b/,
+      `Unexpected decorative animation keyframe in ${rel}`
+    );
+    assert.doesNotMatch(
+      css,
+      /--ease-pop/,
+      `Unexpected spring overshoot token --ease-pop in ${rel}`
+    );
+    assert.doesNotMatch(
+      css,
+      /text-transform\s*:\s*uppercase/,
+      `Unexpected uppercase transform in ${rel}`
     );
   }
-
-  const bannerCss = readCss("components/WeekBannerStrip/WeekBannerStrip.module.css");
-  assert.match(
-    extractRuleBlock(bannerCss, ".weekBannerBtn"),
-    /padding\s*:\s*var\(--p0\)\s*;/,
-    "Expected symmetric padding in WeekBannerStrip .weekBannerBtn"
-  );
-
-  const eventCardCss = readCss("components/EventCard/EventCard.module.css");
-  assert.match(
-    extractRuleBlock(eventCardCss, ".card"),
-    /padding\s*:\s*var\(--p1\)\s*;/,
-    "Expected symmetric padding in EventCard .card"
-  );
-
-  const dayCardCss = readCss("components/DayCard/DayCard.module.css");
-  assert.match(
-    extractRuleBlock(dayCardCss, ".surface_student"),
-    /padding\s*:\s*var\(--p0\)\s*;/,
-    "Expected symmetric padding in DayCard .surface_student"
-  );
-
-  const headerCss = readCss("components/DisplayHeader/DisplayHeader.module.css");
-  assert.match(
-    extractRuleBlock(headerCss, ".header"),
-    /padding\s*:\s*var\(--p0\)\s+var\(--s-5\)\s*;/,
-    "Expected balanced horizontal optical inset in DisplayHeader .header"
-  );
 });
 
-test("Buttons, segmented controls, inputs, and status badges follow component-tier rounding rules", () => {
+test("Skiff component-tier rounding rules hold across navigation, buttons, events, and modals", () => {
   const calendarCss = readCss("components/StudentCalendarPage/StudentCalendarPage.module.css");
   assert.match(
-    extractRuleBlock(calendarCss, ".navBtn,\n.todayBtn,\n.subscribeBtn"),
-    /border-radius\s*:\s*var\(--r-pill\)\s*;/
+    extractRuleBlock(calendarCss, ".navSplitGroup"),
+    /border-radius\s*:\s*var\(--r-md\)\s*;/
+  );
+  assert.match(
+    extractRuleBlock(calendarCss, ".subscribeBtn"),
+    /border-radius\s*:\s*var\(--r-md\)\s*;/
+  );
+  assert.match(
+    extractRuleBlock(calendarCss, ".calendarSheet"),
+    /border-radius\s*:\s*var\(--r-md\)\s*;/
   );
 
   const shellCss = readCss("components/StudentShell/StudentShell.module.css");
-  const navBlock = extractRuleBlock(shellCss, ".nav");
-  assert.match(navBlock, /border-radius\s*:\s*var\(--r-pill\)\s*;/);
-
-  const kansliaCss = readCss("components/KansliaCards/KansliaCards.module.css");
   assert.match(
-    extractRuleBlock(kansliaCss, ".copyBtn"),
-    /border-radius\s*:\s*var\(--r-pill\)\s*;/
+    extractRuleBlock(shellCss, ".nav"),
+    /border-radius\s*:\s*var\(--r-md\)\s*;/
   );
   assert.match(
-    extractRuleBlock(kansliaCss, ".statusBadge"),
-    /border-radius\s*:\s*var\(--r-pill\)\s*;/
+    extractRuleBlock(shellCss, ".navIndicator"),
+    /border-radius\s*:\s*var\(--r-sm\)\s*;/
+  );
+  assert.match(
+    extractRuleBlock(shellCss, ".navTab"),
+    /border-radius\s*:\s*var\(--r-sm\)\s*;/
+  );
+
+  const monthCss = readCss("components/MonthBoard/MonthBoard.module.css");
+  assert.match(
+    extractRuleBlock(monthCss, ".eventPill"),
+    /border-radius\s*:\s*var\(--r-2xs\)\s*;/
   );
 
   const popoverCss = readCss("components/EventDetailModal/EventDetailModal.module.css");
   assert.match(
     extractRuleBlock(popoverCss, ".closeBtn"),
-    /border-radius\s*:\s*var\(--r-pill\)\s*;/
+    /border-radius\s*:\s*var\(--r-sm\)\s*;/
   );
 
   const modalCss = readCss("components/ModalDialog/ModalDialog.module.css");
   assert.match(
     extractRuleBlock(modalCss, ".closeBtn"),
-    /border-radius\s*:\s*var\(--r-pill\)\s*;/
+    /border-radius\s*:\s*var\(--r-sm\)\s*;/
   );
 });
 
-test("White canvas, tonal grey surfaces, themeColor, and reduced transparency fallbacks are configured", () => {
+test("White canvas, Skiff subtle/tonal surfaces, Geist fonts, themeColor, and reduced transparency fallbacks are configured", () => {
   const layoutTsx = readCss("app/layout.tsx");
+  assert.match(layoutTsx, /Geist_Mono/);
+  assert.match(layoutTsx, /Geist/);
   assert.match(
     layoutTsx,
     /viewport\s*:\s*Viewport\s*=\s*\{[\s\S]*?themeColor\s*:\s*["']#ffffff["']/i,
@@ -297,9 +285,14 @@ test("White canvas, tonal grey surfaces, themeColor, and reduced transparency fa
     "Expected --bg-canvas to resolve to #ffffff in globals.css"
   );
   assert.equal(
+    parseHexToken(globalsCss, "--bg-subtle").toLowerCase(),
+    "#fafafa",
+    "Expected --bg-subtle to resolve to #fafafa in globals.css"
+  );
+  assert.equal(
     parseHexToken(globalsCss, "--bg-tonal").toLowerCase(),
-    "#f5f5f7",
-    "Expected --bg-tonal to resolve to #f5f5f7 in globals.css"
+    "#f5f5f5",
+    "Expected --bg-tonal to resolve to #f5f5f5 in globals.css"
   );
 
   const reducedTransparencyMatch = globalsCss.match(
@@ -321,15 +314,18 @@ test("White canvas, tonal grey surfaces, themeColor, and reduced transparency fa
   );
 });
 
-test("EventCard uses category-tinted background and border-left accent without wrapping category badge", () => {
+test("EventCard uses 4px Skiff block geometry with 3px category border-left accent and no chevron or badge clutter", () => {
   const eventCardCss = readCss("components/EventCard/EventCard.module.css");
+  const cardBlock = extractRuleBlock(eventCardCss, ".card");
+  assert.match(cardBlock, /border-radius\s*:\s*var\(--r-xs\)\s*;/);
   assert.match(
     eventCardCss,
-    /border-left\s*:\s*var\(--s-1\)\s+solid\s+var\(--cat-/,
-    "Expected EventCard.module.css to use category border-left accent"
+    /border-left\s*:\s*3px\s+solid\s+var\(--cat-/,
+    "Expected EventCard.module.css to use 3px category border-left accent"
   );
 
   const eventCardTsx = readCss("components/EventCard/EventCard.tsx");
+  assert.doesNotMatch(eventCardTsx, /styles\.chevron/);
   const topRightMatch = eventCardTsx.match(/styles\.topRight[\s\S]*?<\/span>\s*<\/span>/);
   assert.ok(topRightMatch, "Expected styles.topRight block in EventCard.tsx");
   assert.doesNotMatch(
@@ -339,21 +335,18 @@ test("EventCard uses category-tinted background and border-left accent without w
   );
 });
 
-test("DayCard keeps weekends on --bg-tonal and passes pulseDot on Tänään badge", () => {
+test("DayCard keeps weekends on --bg-subtle and uses student monochrome date badge on Today", () => {
   const dayCardCss = readCss("components/DayCard/DayCard.module.css");
   const weekendBlock = extractRuleBlock(dayCardCss, ".dayWeekend");
   assert.match(
     weekendBlock,
-    /background(?:-color)?\s*:\s*var\(--bg-tonal\)\s*;/,
-    "Expected DayCard .dayWeekend to use var(--bg-tonal)"
+    /background(?:-color)?\s*:\s*var\(--bg-subtle\)\s*;/,
+    "Expected DayCard .dayWeekend to use var(--bg-subtle)"
   );
 
   const dayCardTsx = readCss("components/DayCard/DayCard.tsx");
-  assert.match(
-    dayCardTsx,
-    /isToday[\s\S]*?<Badge[^>]*\bpulseDot\b[^>]*>[\s\S]*?Tänään/,
-    "Expected DayCard.tsx to pass pulseDot on the 'Tänään' Badge"
-  );
+  assert.match(dayCardTsx, /dayDateToday/);
+  assert.doesNotMatch(dayCardTsx, /pulseDot/);
 });
 
 test("ehdot/page.module.css has no invalid var(--s-9) token references", () => {
@@ -378,7 +371,7 @@ test("StudentCalendarPage allows at least 14 weeks (~3+ months) of backward navi
   assert.match(
     studentPageTsx,
     /disabled=\{weekOffset <= MIN_WEEK_OFFSET\}/,
-    "Expected ← Edellinen button to be disabled when weekOffset <= MIN_WEEK_OFFSET"
+    "Expected prev button to be disabled when weekOffset <= MIN_WEEK_OFFSET"
   );
   assert.match(
     studentPageTsx,

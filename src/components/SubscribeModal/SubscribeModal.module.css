@@ -1,15 +1,3 @@
-@keyframes copyPop {
-  0% {
-    transform: scale(0.96);
-  }
-  60% {
-    transform: scale(1.02);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
 .actions {
   display: flex;
   flex-direction: column;
@@ -23,47 +11,39 @@
   padding: var(--s-2) var(--s-3) var(--s-2) var(--s-2);
   border-radius: var(--r-md);
   border: none;
-  background: var(--bg-tonal);
-  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
   text-decoration: none;
   text-align: left;
   cursor: pointer;
   transition:
-    background-color 150ms var(--ease),
-    box-shadow 150ms var(--ease),
-    transform 200ms var(--ease-pop);
+    background-color 120ms var(--ease),
+    box-shadow 120ms var(--ease);
 }
 
 .optionBtn:hover {
-  background: var(--bg-today);
-  box-shadow: inset 0 0 0 1px var(--accent-border), var(--shadow-1);
-  transform: translateY(-1px);
-}
-
-.optionBtn:active:not(:disabled) {
-  transform: scale(0.97);
+  background: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 
 .optionCopied {
   background: var(--cat-holiday-bg);
   box-shadow: inset 0 0 0 1px var(--cat-holiday-border);
-  animation: copyPop 280ms var(--ease-pop);
 }
 
 .optionCopied:hover {
   background: var(--cat-holiday-bg);
   box-shadow: inset 0 0 0 1px var(--cat-holiday-border);
-  transform: none;
 }
 
 .optionIcon {
   width: var(--s-10);
   height: var(--s-10);
   border-radius: var(--r-sm);
-  background: var(--bg-surface);
+  background: var(--bg-subtle);
   border: none;
   box-shadow: inset 0 0 0 1px var(--border-hairline);
-  color: var(--accent-strong);
+  color: var(--ink-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -94,15 +74,4 @@
   font-weight: var(--w-regular);
   line-height: 1.4;
   color: var(--ink-secondary);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .optionBtn:hover,
-  .optionBtn:active:not(:disabled) {
-    transform: none;
-  }
-
-  .optionCopied {
-    animation: none;
-  }
 }

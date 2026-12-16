@@ -103,6 +103,7 @@ export function LunchBoard() {
                 <DayCard
                   key={day.dateKey}
                   surface="kiosk"
+                  variant="column"
                   dayName={day.weekdayLabelFi}
                   dayNameEn={day.weekdayLabelEn}
                   shortDate={day.shortDateLabel}

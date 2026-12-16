@@ -113,6 +113,7 @@ export function WeekBoard({ payload }: WeekBoardProps) {
           mondayKey={mondayKey}
           weekEndKey={weekEndKey}
           bilingual
+          surface="kiosk"
           onSelectEvent={(event, dateKey, anchorEl) =>
             setSelectedEvent({ event, dateKey, anchorEl })
           }
@@ -127,6 +128,7 @@ export function WeekBoard({ payload }: WeekBoardProps) {
             <DayCard
               key={day.dateKey}
               surface="kiosk"
+              variant="column"
               dayName={day.fiName}
               dayNameEn={day.enName}
               shortDate={day.shortDate}

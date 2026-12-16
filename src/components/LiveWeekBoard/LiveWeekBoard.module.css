@@ -44,8 +44,8 @@
   left: var(--s-1);
   right: var(--s-1);
   bottom: 0;
-  height: 3px;
-  border-radius: var(--r-pill);
+  height: 2px;
+  border-radius: 0;
   background: var(--border-hairline);
   overflow: hidden;
   z-index: 10;
@@ -55,7 +55,7 @@
   width: 100%;
   height: 100%;
   background: var(--accent);
-  border-radius: var(--r-pill);
+  border-radius: 0;
   transform-origin: left center;
   transform: scaleX(0);
   will-change: transform;

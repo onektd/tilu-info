@@ -317,8 +317,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   <Badge
                     variant="brandSolid"
                     size="xs"
-                    radiusLevel="pill"
-                    pulseDot
+                    radiusLevel="xs"
                   >
                     Animated Kiosk View
                   </Badge>
@@ -422,7 +421,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                         <Badge
                           variant={offset === 0 ? "brand" : "neutral"}
                           size="xs"
-                          radiusLevel="pill"
+                          radiusLevel="xs"
                         >
                           {label}
                         </Badge>
@@ -524,7 +523,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                         <Badge
                           variant={offset === 0 ? "brand" : "neutral"}
                           size="xs"
-                          radiusLevel="pill"
+                          radiusLevel="xs"
                         >
                           {label}
                         </Badge>
@@ -585,8 +584,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   <Badge
                     variant="brandSolid"
                     size="xs"
-                    radiusLevel="pill"
-                    pulseDot
+                    radiusLevel="xs"
                   >
                     Auto-Updated Info
                   </Badge>
@@ -648,8 +646,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   <Badge
                     variant="brandSolid"
                     size="xs"
-                    radiusLevel="pill"
-                    pulseDot
+                    radiusLevel="xs"
                   >
                     Auto-Updated Info
                   </Badge>
@@ -702,7 +699,7 @@ export function HomeLauncher({ payload }: HomeLauncherProps) {
                   <li key={ev.id} className={styles.todayItem}>
                     {time.isAllDay ? (
                       <span className={styles.todayTimeWrap}>
-                        <Badge variant="neutral" size="xs" radiusLevel="pill">
+                        <Badge variant="neutral" size="xs" radiusLevel="xs">
                           {time.en}
                         </Badge>
                       </span>

@@ -5,28 +5,26 @@ interface StudentSkeletonProps {
 }
 
 /**
- * Concentric loading skeleton for student routes while server data streams.
+ * Shared-border loading skeleton for student routes while server data streams.
  */
 export function StudentSkeleton({ variant }: StudentSkeletonProps) {
   if (variant === "calendar") {
     return (
-      <div aria-busy="true" aria-label="Ladataan kalenteria">
-        <section className={styles.panel}>
-          <div className={styles.toolbarRow}>
-            <div className={`${styles.block} ${styles.titleBlock}`} />
-            <div className={styles.actionsRow}>
-              <div className={`${styles.block} ${styles.buttonBlock}`} />
-              <div className={`${styles.block} ${styles.buttonBlock}`} />
-            </div>
+      <div className={styles.wrap} aria-busy="true" aria-label="Ladataan kalenteria">
+        <div className={styles.toolbarRow}>
+          <div className={`${styles.block} ${styles.titleBlock}`} />
+          <div className={styles.actionsRow}>
+            <div className={`${styles.block} ${styles.buttonBlock}`} />
+            <div className={`${styles.block} ${styles.buttonBlock}`} />
           </div>
-        </section>
+        </div>
 
-        <div className={styles.grid} style={{ marginTop: "var(--s-4)" }}>
+        <div className={styles.gridSheet}>
           {Array.from({ length: 5 }, (_, idx) => (
-            <div key={idx} className={styles.dayCard}>
-              <div className={styles.dayHeader} />
-              <div className={styles.eventRow} />
-              <div className={styles.eventRow} />
+            <div key={idx} className={styles.dayCol}>
+              <div className={`${styles.block} ${styles.dayHeader}`} />
+              <div className={`${styles.block} ${styles.eventRow}`} />
+              <div className={`${styles.block} ${styles.eventRow}`} />
             </div>
           ))}
         </div>
@@ -36,8 +34,8 @@ export function StudentSkeleton({ variant }: StudentSkeletonProps) {
 
   if (variant === "ruokavuorot") {
     return (
-      <section
-        className={styles.panel}
+      <div
+        className={styles.wrap}
         aria-busy="true"
         aria-label="Ladataan ruokavuoroja"
       >
@@ -47,19 +45,17 @@ export function StudentSkeleton({ variant }: StudentSkeletonProps) {
         </div>
         <div className={`${styles.block} ${styles.subtitleBlock}`} />
         <div className={styles.tableBody} />
-      </section>
+      </div>
     );
   }
 
   return (
-    <div aria-busy="true" aria-label="Ladataan henkilökuntaa">
-      <section className={styles.panel}>
-        <div className={`${styles.block} ${styles.titleBlock}`} />
-        <div className={styles.staffGrid}>
-          <div className={styles.staffCard} />
-          <div className={styles.staffCard} />
-        </div>
-      </section>
+    <div className={styles.wrap} aria-busy="true" aria-label="Ladataan henkilökuntaa">
+      <div className={`${styles.block} ${styles.titleBlock}`} />
+      <div className={styles.staffGrid}>
+        <div className={styles.staffCell} />
+        <div className={styles.staffCell} />
+      </div>
     </div>
   );
 }

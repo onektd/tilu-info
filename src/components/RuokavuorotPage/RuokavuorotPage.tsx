@@ -326,7 +326,21 @@ export function RuokavuorotPage({ schedule }: RuokavuorotPageProps) {
               rel="noopener noreferrer"
               className={styles.openLink}
             >
-              Avaa alkuperäinen PDF ↗
+              <span>Alkuperäinen PDF</span>
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6.5 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3" />
+                <path d="M9.5 2.5h4v4M13.5 2.5L7.5 8.5" />
+              </svg>
             </a>
           ) : null}
         </div>

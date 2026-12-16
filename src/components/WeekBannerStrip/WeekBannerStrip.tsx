@@ -10,6 +10,7 @@ export interface WeekBannerStripProps {
   mondayKey: string;
   weekEndKey: string;
   bilingual?: boolean;
+  surface?: "student" | "kiosk";
   animated?: boolean;
   onSelectEvent: (event: CalendarEvent, dateKey: string, anchorEl: HTMLElement) => void;
 }
@@ -19,16 +20,17 @@ export function WeekBannerStrip({
   mondayKey,
   weekEndKey,
   bilingual = false,
-  animated = false,
+  surface = "student",
   onSelectEvent,
 }: WeekBannerStripProps) {
   if (spanningEvents.length === 0) return null;
 
   return (
     <section
-      className={[styles.weekBanners, animated ? styles.animated : ""]
-        .filter(Boolean)
-        .join(" ")}
+      className={[
+        styles.weekBanners,
+        surface === "kiosk" ? styles.surface_kiosk : styles.surface_student,
+      ].join(" ")}
       aria-label={
         bilingual
           ? "Koko viikon tapahtumat / Week-spanning events"
@@ -60,31 +62,20 @@ export function WeekBannerStrip({
             data-event-popover-trigger="true"
             onClick={(e) => onSelectEvent(event, event.startDateKey, e.currentTarget)}
           >
-            <span className={styles.bannerMeta}>
-              <span className={styles.categoryDot} aria-hidden="true" />
-              <span className={`${styles.bannerDatePill} tabular-nums`}>
-                {coversFullWeek ? (
-                  bilingual ? (
-                    <>
-                      <BilingualText fi="Koko viikko" en="All week" />
-                      {" · "}
-                      {dateRange}
-                    </>
-                  ) : (
-                    `Koko viikko · ${dateRange}`
-                  )
+            <span className={`${styles.bannerDate} tabular-nums`}>
+              {coversFullWeek ? (
+                bilingual ? (
+                  <>
+                    <BilingualText fi="Koko viikko" en="All week" />
+                    {" · "}
+                    {dateRange}
+                  </>
                 ) : (
-                  dateRange
-                )}
-              </span>
-              <Badge
-                variant="category"
-                category={event.category}
-                size="xs"
-                radiusLevel="pill"
-              >
-                {resolvedCategoryLabel}
-              </Badge>
+                  `Koko viikko · ${dateRange}`
+                )
+              ) : (
+                dateRange
+              )}
             </span>
 
             <span className={styles.bannerTitle} lang="fi">
@@ -97,9 +88,14 @@ export function WeekBannerStrip({
               </span>
             ) : null}
 
-            <span className={styles.chevron} aria-hidden="true">
-              ›
-            </span>
+            <Badge
+              variant="category"
+              category={event.category}
+              size="xs"
+              radiusLevel="xs"
+            >
+              {resolvedCategoryLabel}
+            </Badge>
           </button>
         );
       })}

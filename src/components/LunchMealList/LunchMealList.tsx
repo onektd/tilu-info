@@ -31,22 +31,14 @@ export function LunchMealList({
         const innerContent = (
           <>
             <header className={styles.mealHeader}>
-              <span className={styles.mealTitleGroup}>
-                <span
-                  className={`${styles.mealDot} ${
-                    isVeg ? styles.mealDotVeg : styles.mealDotStandard
-                  }`}
-                  aria-hidden="true"
-                />
-                <span className={styles.mealName} lang="fi">
-                  {meal.name}
-                </span>
+              <span
+                className={`${styles.mealName} ${
+                  isVeg ? styles.mealNameVeg : ""
+                }`}
+                lang="fi"
+              >
+                {meal.name}
               </span>
-              {onSelectMeal ? (
-                <span className={styles.chevron} aria-hidden="true">
-                  ›
-                </span>
-              ) : null}
             </header>
 
             <ul className={styles.dishList}>

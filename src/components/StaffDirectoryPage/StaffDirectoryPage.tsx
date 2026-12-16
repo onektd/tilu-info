@@ -125,17 +125,17 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
 
   return (
     <StudentShell activeTab="staff">
-      <section className={styles.hoursCard} aria-label="Kanslian aukioloajat">
+      <section className={styles.hoursSection} aria-label="Kanslian aukioloajat">
         <div className={styles.hoursHeader}>
           <h1 className={styles.sectionTitle}>Kanslian aukioloajat</h1>
           {openStatus.isExamWeek ? (
-            <Badge variant="warn" size="xs" radiusLevel="pill">
+            <Badge variant="warn" size="xs" radiusLevel="xs">
               Koeviikon aukioloajat voimassa
             </Badge>
           ) : null}
         </div>
 
-        <KansliaStatusCard status={openStatus} />
+        <KansliaStatusCard status={openStatus} surface="student" />
 
         <div className={styles.hoursGrid}>
           <KansliaScheduleCard
@@ -143,46 +143,28 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
             daysLabelFi={effectiveKanslia.normalHours.daysLabelFi}
             hoursText={normalWindowsText || effectiveKanslia.normalHours.rawText}
             isActive={!openStatus.isExamWeek}
+            surface="student"
           />
           <KansliaScheduleCard
             labelFi="Koeviikko"
             daysLabelFi={effectiveKanslia.examWeekHours.daysLabelFi}
             hoursText={examWindowsText || effectiveKanslia.examWeekHours.rawText}
             isActive={openStatus.isExamWeek}
+            surface="student"
           />
         </div>
-        
-        {/*
-        effectiveKanslia.visitingAddress.length > 0 || effectiveKanslia.generalEmail ? (
-          <div className={styles.metaRow}>
-            {effectiveKanslia.visitingAddress.length > 0 ? (
-              <div className={styles.metaItem} lang="fi">
-                <span className={styles.metaLabel}>Käyntiosoite:</span>{" "}
-                <span>{effectiveKanslia.visitingAddress.join(", ")}</span>
-              </div>
-            ) : null}
-            {effectiveKanslia.generalEmail ? (
-              <div className={styles.metaItem} lang="fi">
-                <span className={styles.metaLabel}>Yleinen sähköposti:</span>{" "}
-                <a href={`mailto:${effectiveKanslia.generalEmail}`} className={styles.inlineLink}>
-                  {effectiveKanslia.generalEmail}
-                </a>
-              </div>
-            ) : null}
-          </div>
-        ) : null */}
       </section>
 
       <section className={styles.staffSection} aria-label="Henkilökunta ja yhteystiedot">
         <div className={styles.staffHeader}>
           <div className={styles.staffTitleRow}>
             <h2 className={styles.sectionTitle}>Henkilökunta</h2>
-            <Badge variant="neutral" size="xs" radiusLevel="pill">
+            <Badge variant="neutral" size="xs" radiusLevel="xs">
               <span className="tabular-nums">{filteredSecretaries.length}</span>
             </Badge>
           </div>
 
-          {/* <div className={styles.searchWrap}>
+          <div className={styles.searchWrap}>
             <input
               type="search"
               value={searchQuery}
@@ -191,7 +173,7 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
               aria-label="Hae henkilökuntaa"
               className={styles.searchInput}
             />
-          </div> */}
+          </div>
         </div>
 
         {filteredSecretaries.length === 0 ? (
@@ -207,7 +189,8 @@ export function StaffDirectoryPage({ kanslia, calendar }: StaffDirectoryPageProp
                 key={`${person.name}-${person.role}-${person.email ?? ""}`}
                 person={person}
                 density={staffDensity}
-                // showCopyEmail
+                surface="student"
+                showCopyEmail
                 copiedEmail={copiedEmail}
                 onCopyEmail={handleCopyEmail}
               />

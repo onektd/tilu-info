@@ -31,7 +31,7 @@ export function Badge({
   category,
   size = "xs",
   pulseDot = false,
-  radiusLevel = "pill",
+  radiusLevel = "xs",
   className,
   title,
   children,

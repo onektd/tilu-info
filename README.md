@@ -130,7 +130,7 @@ flowchart LR
 
 ### Design system
 
-The interface uses CSS Modules and shared components. [UI.md](./UI.md) documents the pure white (`#ffffff`) canvas and `#f5f5f7` tonal surfaces, hairline inset rings, frosted glass headers, 4px spacing scale, intentional border-radius hierarchy (avoiding pinched `4px` inner corners), Poppins typography, Tilu Red (`#eb3b32`) accent palette, and `--ease` / `--ease-pop` motion guidance.
+The interface uses CSS Modules and shared components. [UI.md](./UI.md) documents the Skiff-inspired light-theme design system (`#ffffff` canvas, `#fafafa` / `#f5f5f5` subtle tonal layers, continuous shared-border grids with `1px` hairline rules), architectural `2px`–`12px` border-radius hierarchy, frosted glass headers, 4px spacing scale, `Geist` and `Geist Mono` typography, charcoal primary CTAs with Tilu Red (`#eb3b32`) calendar highlights, and restrained `--ease` motion.
 
 ## Project structure
 
@@ -215,7 +215,7 @@ Tilu Info does not set tracking, analytics, or marketing cookies and does not us
 - `tilu:lunch-menu:v2:*` — weekly CGI Aromi lunch menus (up to 1 hour)
 - `tilu:lunch-nutrients:v1:*` — meal ingredients & per-100g nutrients (up to 24 hours)
 
-As with any website, ordinary HTTP requests automatically expose technical metadata (IP address, `User-Agent`, requested path, and timestamp) to infrastructure providers (`ktd.one`, Cloudflare, and Vercel). External public data is fetched from Google (public calendar feed and Drive attachments; `Poppins` is self-hosted at build time via `next/font/google`), `tikkurilanlukio.vantaa.fi`, and Vantti Oy / CGI Suomi Oy (`aromimenu.cgisaas.fi` via `/api/aromi`). Global response headers in `next.config.ts` enforce `X-Robots-Tag`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `X-Frame-Options: SAMEORIGIN`.
+As with any website, ordinary HTTP requests automatically expose technical metadata (IP address, `User-Agent`, requested path, and timestamp) to infrastructure providers (`ktd.one`, Cloudflare, and Vercel). External public data is fetched from Google (public calendar feed and Drive attachments; `Geist` and `Geist Mono` are self-hosted at build time via `next/font/google`), `tikkurilanlukio.vantaa.fi`, and Vantti Oy / CGI Suomi Oy (`aromimenu.cgisaas.fi` via `/api/aromi`). Global response headers in `next.config.ts` enforce `X-Robots-Tag`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `X-Frame-Options: SAMEORIGIN`.
 
 All school information is provided *as is* without warranty and may be stale or incorrect. For official schedules, check **Wilma**; for severe food allergies, verify directly with school kitchen staff. Staff contact correction or removal requests can be sent to `hello@ktd.one`.
 

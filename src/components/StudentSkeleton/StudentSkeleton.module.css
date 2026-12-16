@@ -8,17 +8,10 @@
   }
 }
 
-.panel {
-  --r0: var(--r-xl);
-  --p0: var(--s-4);
-  background: var(--bg-tonal);
-  border: none;
-  border-radius: var(--r0);
-  box-shadow: inset 0 0 0 1px var(--border-hairline);
-  padding: var(--p0);
+.wrap {
   display: flex;
   flex-direction: column;
-  gap: var(--s-3);
+  gap: var(--s-4);
 }
 
 .toolbarRow {
@@ -30,8 +23,8 @@
 }
 
 .block {
-  background: var(--n-100);
-  border-radius: var(--r-md);
+  background: var(--bg-tonal);
+  border-radius: var(--r-xs);
   animation: skeletonPulse 1.6s var(--ease) infinite;
 }
 
@@ -52,64 +45,57 @@
 
 .buttonBlock {
   width: var(--s-16);
-  height: var(--s-10);
-  border-radius: var(--r-pill);
+  height: var(--s-8);
+  border-radius: var(--r-md);
 }
 
-.grid {
+.gridSheet {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-3);
+  gap: 1px;
+  background: var(--border-hairline);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  overflow: hidden;
 }
 
-.dayCard {
-  --r0: var(--r-lg);
-  --p0: var(--s-3);
-  background: var(--bg-tonal);
-  border: none;
-  border-radius: var(--r0);
-  box-shadow: inset 0 0 0 1px var(--border-hairline);
-  padding: var(--p0);
+.dayCol {
+  background: var(--bg-surface);
+  padding: var(--s-3);
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
 }
 
 .dayHeader {
-  height: var(--s-10);
-  background: var(--bg-surface);
-  border-radius: var(--r-md);
-  box-shadow: inset 0 0 0 1px var(--border-hairline);
-  animation: skeletonPulse 1.6s var(--ease) infinite;
+  height: var(--s-6);
 }
 
 .eventRow {
   height: var(--s-16);
-  background: var(--bg-surface);
-  border-radius: var(--r-md);
-  box-shadow: inset 0 0 0 1px var(--border-hairline);
-  animation: skeletonPulse 1.6s var(--ease) infinite;
 }
 
 .tableBody {
   height: clamp(280px, 42vh, 420px);
-  background: var(--bg-surface);
-  border-radius: var(--r-lg);
-  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  background: var(--bg-tonal);
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
   animation: skeletonPulse 1.6s var(--ease) infinite;
 }
 
 .staffGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-3);
+  gap: 1px;
+  background: var(--border-hairline);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  overflow: hidden;
 }
 
-.staffCard {
+.staffCell {
   height: calc(var(--s-16) * 2);
   background: var(--bg-surface);
-  border-radius: var(--r-lg);
-  box-shadow: inset 0 0 0 1px var(--border-hairline);
   animation: skeletonPulse 1.6s var(--ease) infinite;
 }
 
@@ -120,17 +106,19 @@
 }
 
 @media (min-width: 1024px) {
-  .grid {
+  .gridSheet {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .dayCol {
+    min-height: 360px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .block,
-  .dayHeader,
-  .eventRow,
   .tableBody,
-  .staffCard {
+  .staffCell {
     animation: none;
     opacity: 0.75;
   }

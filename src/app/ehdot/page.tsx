@@ -35,7 +35,20 @@ export default function EhdotPage() {
           </div>
 
           <Link href="/" className={styles.backLink}>
-            ← Takaisin kalenteriin
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9.75 3.75L5.5 8l4.25 4.25" />
+            </svg>
+            <span>Takaisin kalenteriin</span>
           </Link>
         </header>
 
@@ -130,7 +143,7 @@ export default function EhdotPage() {
                 Palvelin ja välitysrajapinnat hakevat julkisia tietoja
                 seuraavista lähteistä: <strong>Google</strong> (julkinen
                 Google-kalenterisyöte ja Google Drive -liitteet; käytettävä
-                Poppins-fontti pakataan käännösvaiheessa eikä sitä ladata
+                Geist-fontti pakataan käännösvaiheessa eikä sitä ladata
                 Googlen palvelimilta käytön aikana),{" "}
                 <strong>Vantaan kaupunki / Tikkurilan lukio</strong> (
                 <code>tikkurilanlukio.vantaa.fi</code>-yhteystietosivu) sekä{" "}

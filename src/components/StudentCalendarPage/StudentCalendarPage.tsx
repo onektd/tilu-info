@@ -36,6 +36,47 @@ interface StudentCalendarPageProps {
 
 const MIN_WEEK_OFFSET = -14;
 
+function ChevronIcon({ direction }: { direction: "prev" | "next" }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {direction === "prev" ? (
+        <path d="M9.75 3.75L5.5 8l4.25 4.25" />
+      ) : (
+        <path d="M6.25 3.75L10.5 8l-4.25 4.25" />
+      )}
+    </svg>
+  );
+}
+
+function CalendarPlusIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="2" y="3" width="12" height="11" rx="2" />
+      <path d="M5.5 1.5v3M10.5 1.5v3M2 6.5h12" />
+    </svg>
+  );
+}
+
 export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProps) {
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedEvent, setSelectedEvent] = useState<{
@@ -140,7 +181,7 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
           <div className={styles.weekHeadingRow}>
             <h1 className={`${styles.weekTitle} tabular-nums`}>Viikko {week}</h1>
             {periodLabel ? (
-              <Badge variant="brand" size="xs" radiusLevel="pill">
+              <Badge variant="neutral" size="xs" radiusLevel="xs">
                 {periodLabel}
               </Badge>
             ) : null}
@@ -163,7 +204,7 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
               disabled={weekOffset <= MIN_WEEK_OFFSET}
               aria-label="Edellinen viikko"
             >
-              ← Edellinen
+              <ChevronIcon direction="prev" />
             </button>
             <button
               type="button"
@@ -180,7 +221,7 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
               onClick={() => setWeekOffset((w) => w + 1)}
               aria-label="Seuraava viikko"
             >
-              Seuraava →
+              <ChevronIcon direction="next" />
             </button>
           </div>
 
@@ -189,54 +230,55 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
             className={styles.subscribeBtn}
             onClick={() => setIsSubscribeOpen(true)}
           >
-            + Tilaa kalenteri
+            <CalendarPlusIcon />
+            <span>Tilaa kalenteri</span>
           </button>
         </div>
       </section>
 
-      <WeekBannerStrip
-        key={`banners-${mondayKey}`}
-        spanningEvents={spanningEvents}
-        mondayKey={mondayKey}
-        weekEndKey={weekEndKey}
-        animated
-        onSelectEvent={(event, dateKey, anchorEl) =>
-          setSelectedEvent({ event, dateKey, anchorEl })
-        }
-      />
+      <div className={styles.calendarSheet}>
+        <WeekBannerStrip
+          spanningEvents={spanningEvents}
+          mondayKey={mondayKey}
+          weekEndKey={weekEndKey}
+          surface="student"
+          onSelectEvent={(event, dateKey, anchorEl) =>
+            setSelectedEvent({ event, dateKey, anchorEl })
+          }
+        />
 
-      <section
-        key={mondayKey}
-        className={styles.grid}
-        style={gridStyle}
-        aria-label="Viikon tapahtumat"
-      >
-        {days.map((day) => (
-          <DayCard
-            key={day.dateKey}
-            surface="student"
-            dayName={day.name}
-            shortDate={day.shortDate}
-            isToday={day.isToday}
-            isPast={day.isPast}
-            isWeekend={day.isWeekend}
-            isEmpty={day.events.length === 0}
-          >
-            {day.events.map((event) => (
-              <EventCard
-                key={`${day.dateKey}::${event.id}`}
-                event={event}
-                dateKey={day.dateKey}
-                descriptionMode="none"
-                showChevron
-                onSelect={(ev, dk, anchorEl) =>
-                  setSelectedEvent({ event: ev, dateKey: dk, anchorEl })
-                }
-              />
-            ))}
-          </DayCard>
-        ))}
-      </section>
+        <section
+          className={styles.grid}
+          style={gridStyle}
+          aria-label="Viikon tapahtumat"
+        >
+          {days.map((day) => (
+            <DayCard
+              key={day.dateKey}
+              surface="student"
+              variant="column"
+              dayName={day.name}
+              shortDate={day.shortDate}
+              isToday={day.isToday}
+              isPast={day.isPast}
+              isWeekend={day.isWeekend}
+              isEmpty={day.events.length === 0}
+            >
+              {day.events.map((event) => (
+                <EventCard
+                  key={`${day.dateKey}::${event.id}`}
+                  event={event}
+                  dateKey={day.dateKey}
+                  descriptionMode="none"
+                  onSelect={(ev, dk, anchorEl) =>
+                    setSelectedEvent({ event: ev, dateKey: dk, anchorEl })
+                  }
+                />
+              ))}
+            </DayCard>
+          ))}
+        </section>
+      </div>
 
       <EventDetailModal
         event={selectedEvent?.event ?? null}

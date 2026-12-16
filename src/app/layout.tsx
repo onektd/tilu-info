@@ -1,15 +1,19 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { KioskFadeInOverlay } from "@/components/KioskFadeInOverlay/KioskFadeInOverlay";
 import "./globals.css";
 
-const poppins = Poppins({
+const geist = Geist({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal"],
   display: "swap",
-  variable: "--font-poppins",
+  variable: "--font-geist",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  variable: "--font-geist-mono",
 });
 
 export const metadata: Metadata = {
@@ -96,7 +100,7 @@ export default function RootLayout({
   return (
     <html
       lang="fi"
-      className={poppins.variable}
+      className={`${geist.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>

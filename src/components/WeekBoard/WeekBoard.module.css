@@ -11,7 +11,11 @@
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(var(--day-count, 5), minmax(0, 1fr));
-  gap: var(--kiosk-gap);
+  gap: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--kiosk-panel-radius);
+  background: var(--bg-surface);
+  overflow: hidden;
 }
 
 /* Portrait Kiosk layout (9:16, 1080x1920) */
@@ -19,7 +23,7 @@
   .grid {
     grid-template-columns: 1fr;
     grid-template-rows: repeat(var(--day-count, 5), minmax(0, 1fr));
-    gap: var(--kiosk-gap);
+    gap: 0;
   }
 }
 

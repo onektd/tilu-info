@@ -9,28 +9,22 @@
   border-radius: var(--r-md);
   background: var(--bg-surface);
   border: none;
-  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
   color: var(--ink-primary);
   text-decoration: none;
   flex-shrink: 0;
-  transition:
-    box-shadow 180ms var(--ease),
-    transform 180ms var(--ease-pop);
+  transition: box-shadow 120ms var(--ease);
 }
 
 .qrCard:hover {
-  box-shadow: inset 0 0 0 1px var(--border-strong), var(--shadow-1);
-}
-
-.qrCard:active:not(:disabled) {
-  transform: scale(0.97);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 
 .qrInner {
   width: 100%;
   height: 100%;
   background: var(--n-0);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-xs);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -47,7 +41,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-xs);
   background: var(--bg-tonal);
 }
 
@@ -62,15 +56,5 @@
   .qrCard {
     width: clamp(64px, 16vw, 74px);
     height: clamp(64px, 16vw, 74px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .qrCard {
-    transition: box-shadow 180ms var(--ease);
-  }
-
-  .qrCard:active:not(:disabled) {
-    transform: none;
   }
 }

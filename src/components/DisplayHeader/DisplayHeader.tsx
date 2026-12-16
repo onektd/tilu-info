@@ -50,7 +50,7 @@ export function DisplayHeader({
               <Badge
                 variant="inverse"
                 size="xs"
-                radiusLevel="pill"
+                radiusLevel="xs"
                 className={styles.headerBadge}
               >
                 {periodLabel}
@@ -60,7 +60,7 @@ export function DisplayHeader({
               <Badge
                 variant="brand"
                 size="xs"
-                radiusLevel="pill"
+                radiusLevel="xs"
                 className={styles.headerBadge}
               >
                 {badgeText}
@@ -85,7 +85,7 @@ export function DisplayHeader({
               <Badge
                 variant="neutral"
                 size="xs"
-                radiusLevel="pill"
+                radiusLevel="xs"
                 title="Näytetään välimuistiversio / Showing cached version"
               >
                 <BilingualText fi="Välimuisti" en="Cache" />

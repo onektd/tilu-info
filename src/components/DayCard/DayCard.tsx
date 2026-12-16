@@ -13,6 +13,7 @@ export interface DayCardAutoScrollOptions {
 
 export interface DayCardProps {
   surface?: "student" | "kiosk";
+  variant?: "column" | "panel";
   dayName: string;
   dayNameEn?: string;
   shortDate: string;
@@ -30,6 +31,7 @@ export interface DayCardProps {
 
 export function DayCard({
   surface = "student",
+  variant = "column",
   dayName,
   dayNameEn,
   shortDate,
@@ -44,15 +46,16 @@ export function DayCard({
   className,
   children,
 }: DayCardProps) {
-  const pill = isToday ? (
-    <Badge variant="brandSolid" size="xs" radiusLevel="pill" pulseDot>
-      {bilingual ? <BilingualText fi="Tänään" en="Today" /> : "Tänään"}
-    </Badge>
-  ) : focusState === "focused" ? (
-    <Badge variant="inverse" size="xs" radiusLevel="pill">
-      {bilingual ? <BilingualText fi="Nosto" en="Spotlight" /> : "Nosto"}
-    </Badge>
-  ) : null;
+  const pill =
+    surface === "kiosk" && isToday ? (
+      <Badge variant="brandSolid" size="xs" radiusLevel="xs">
+        {bilingual ? <BilingualText fi="Tänään" en="Today" /> : "Tänään"}
+      </Badge>
+    ) : focusState === "focused" ? (
+      <Badge variant="inverse" size="xs" radiusLevel="xs">
+        {bilingual ? <BilingualText fi="Nosto" en="Spotlight" /> : "Nosto"}
+      </Badge>
+    ) : null;
 
   const content = isEmpty ? (
     <div className={styles.emptyDay}>
@@ -75,9 +78,11 @@ export function DayCard({
       className={[
         styles.dayCard,
         surface === "kiosk" ? styles.surface_kiosk : styles.surface_student,
+        variant === "panel" ? styles.variant_panel : styles.variant_column,
         isToday ? styles.dayToday : "",
         isPast ? styles.dayPast : "",
         isWeekend ? styles.dayWeekend : "",
+        isEmpty ? styles.dayEmpty : "",
         focusState === "focused" ? styles.focus_focused : "",
         focusState === "compressed" ? styles.focus_compressed : "",
         className,
@@ -94,7 +99,17 @@ export function DayCard({
               dayName
             )}
           </h3>
-          <span className={`${styles.dayDate} tabular-nums`}>{shortDate}</span>
+          <span
+            className={[
+              styles.dayDate,
+              "tabular-nums",
+              isToday && surface === "student" ? styles.dayDateToday : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            {shortDate}
+          </span>
         </div>
         {pill}
       </header>
