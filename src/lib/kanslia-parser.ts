@@ -441,6 +441,22 @@ export function getKansliaOpenStatus(
   };
 }
 
+/**
+ * Formats a concise single-line Finnish summary of the current Kanslia open/closed status.
+ */
+export function formatKansliaStatusSummary(status: KansliaOpenStatus): string {
+  if (status.isOpen && status.currentWindowLabel) {
+    return `Avoinna klo ${status.currentWindowLabel}`;
+  }
+  if (status.holidayTitle) {
+    return "Suljettu · Loma-aika";
+  }
+  if (status.nextWindowLabel) {
+    return `Suljettu · Seuraava ${status.nextWindowLabel}`;
+  }
+  return "Suljettu";
+}
+
 export function buildEmptyKansliaPayload(
   fetchedAt: Date = new Date(),
 ): KansliaPayload {

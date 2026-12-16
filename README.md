@@ -59,7 +59,8 @@ Tilu Info brings school calendar, lunch, staff, and office information into one 
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Student calendar and `.ics` subscription options |
+| `/` | Live "Tänään" dashboard (today's events, lunch, live lunch shifts, and office status) |
+| `/kalenteri` | Student calendar and `.ics` subscription options |
 | `/ruokavuorot` | Lunch-shift schedule and search |
 | `/ruokalistat` | Weekly school lunch menu from CGI Aromi |
 | `/henkilokunta` | Staff directory and office information |

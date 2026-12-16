@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
-import { StudentCalendarPage } from "@/components/StudentCalendarPage/StudentCalendarPage";
-import { getCalendarPayload, TILU_ICS_URL } from "@/lib/ics-service";
+import { TodayDashboardPage } from "@/components/TodayDashboardPage/TodayDashboardPage";
+import { getCalendarPayload } from "@/lib/ics-service";
+import { getKansliaPayload } from "@/lib/kanslia-service";
 
 export const metadata: Metadata = {
-  title: "Kalenteri — Tikkurilan lukio",
+  title: "Tänään — Tikkurilan lukio",
   description:
-    "Tikkurilan lukion opiskelijakalenteri: viikon tapahtumat, jaksot ja tilauslinkki.",
+    "Tikkurilan lukion päivän kooste: tapahtumat, päivän lounas, live-ruokavuorot ja kanslian aukiolo.",
 };
 
 export default async function HomePage() {
-  const payload = await getCalendarPayload();
-  return <StudentCalendarPage payload={payload} icsUrl={TILU_ICS_URL} />;
+  const [calendar, kanslia] = await Promise.all([
+    getCalendarPayload(),
+    getKansliaPayload(),
+  ]);
+
+  return <TodayDashboardPage calendar={calendar} kanslia={kanslia} />;
 }

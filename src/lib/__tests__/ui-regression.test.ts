@@ -106,15 +106,17 @@ test("StaffDirectoryPage .searchInput placeholder meets WCAG AA (>= 4.5:1) contr
   );
 });
 
-test("StudentShell marks Kalenteri active for / on initial render and excludes kiosk routes", () => {
+test("StudentShell marks Tänään active for / and Kalenteri for /kalenteri, excluding kiosk routes", () => {
   for (const route of ["/", "/index.html", "", null, undefined]) {
     assert.equal(
       getActiveStudentNavTab(route),
-      "calendar",
-      `Expected route ${String(route)} to activate calendar tab`
+      "today",
+      `Expected route ${String(route)} to activate today tab`
     );
   }
 
+  assert.equal(getActiveStudentNavTab("/kalenteri"), "calendar");
+  assert.equal(getActiveStudentNavTab("/kalenteri/"), "calendar");
   assert.equal(normalizeStudentPathname("/ruokavuorot/"), "/ruokavuorot");
   assert.equal(getActiveStudentNavTab("/ruokavuorot"), "ruokavuorot");
   assert.equal(getActiveStudentNavTab("/ruokavuorot/"), "ruokavuorot");
@@ -128,7 +130,8 @@ test("StudentShell marks Kalenteri active for / on initial render and excludes k
 
   const shellTsx = readCss("components/StudentShell/StudentShell.tsx");
   assert.match(shellTsx, /getActiveStudentNavTab/);
-  assert.match(shellTsx, /tab:\s*"calendar",\s*href:\s*"\/",\s*label:\s*"Kalenteri"/);
+  assert.match(shellTsx, /tab:\s*"today",\s*href:\s*"\/",\s*label:\s*"Tänään"/);
+  assert.match(shellTsx, /tab:\s*"calendar",\s*href:\s*"\/kalenteri",\s*label:\s*"Kalenteri"/);
   assert.match(shellTsx, /isActive\s*\?\s*styles\.navTabActive\s*:\s*""/);
   assert.match(shellTsx, /aria-current=\{isActive\s*\?\s*"page"\s*:\s*undefined\}/);
 
@@ -387,7 +390,7 @@ test("StudentCalendarPage allows at least 14 weeks (~3+ months) of backward navi
   );
 });
 
-test("StudentShell renders 4 nav tab icons and uses a 4-column stacked grid on mobile (< 640px)", () => {
+test("StudentShell renders 5 nav tab icons and uses a 5-column stacked grid on mobile (< 640px)", () => {
   const shellTsx = readCss("components/StudentShell/StudentShell.tsx");
   assert.match(shellTsx, /NavTabIcon/, "Expected inline NavTabIcon in StudentShell.tsx");
   assert.match(shellTsx, /width:\s*16/, "Expected 16px icon width in StudentShell.tsx");
@@ -398,8 +401,8 @@ test("StudentShell renders 4 nav tab icons and uses a 4-column stacked grid on m
   assert.ok(mobileBlockMatch, "Expected @media (max-width: 639px) block in StudentShell.module.css");
   assert.match(
     mobileBlockMatch[1],
-    /grid-template-columns\s*:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)\s*;/,
-    "Expected 4-column equal grid for mobile .nav"
+    /grid-template-columns\s*:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)\s*;/,
+    "Expected 5-column equal grid for mobile .nav"
   );
   assert.match(
     mobileBlockMatch[1],

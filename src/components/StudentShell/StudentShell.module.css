@@ -158,6 +158,9 @@
 
 .navLabel {
   min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .main {
@@ -171,7 +174,7 @@
   .nav {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--s-0_5);
     padding: var(--s-1);
     border-radius: var(--r-xl);
@@ -188,7 +191,7 @@
     justify-content: center;
     gap: var(--s-1);
     min-height: var(--s-12);
-    padding: var(--s-1_5) var(--s-1);
+    padding: var(--s-1_5) var(--s-0_5);
     border-radius: var(--r-lg);
     font-size: var(--t-2xs);
     line-height: 1.2;

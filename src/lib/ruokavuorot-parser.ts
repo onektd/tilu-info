@@ -1,3 +1,5 @@
+import { getWeekdayIndexMondayFirst } from "./date-utils";
+
 export type WeekdayKey =
   | "maanantai"
   | "tiistai"
@@ -302,4 +304,140 @@ export async function parseRuokavuorotPdfBuffer(
   } catch {
     return null;
   }
+}
+
+const WEEKDAY_KEYS_BY_INDEX: readonly WeekdayKey[] = [
+  "maanantai",
+  "tiistai",
+  "keskiviikko",
+  "torstai",
+  "perjantai",
+];
+
+/**
+ * Maps a YYYY-MM-DD dateKey to its Finnish WeekdayKey, or null on weekends.
+ */
+export function getWeekdayKeyForDateKey(dateKey: string): WeekdayKey | null {
+  const idx = getWeekdayIndexMondayFirst(dateKey);
+  return WEEKDAY_KEYS_BY_INDEX[idx] ?? null;
+}
+
+/**
+ * Parses a lunch shift time string (e.g. "10:45–11:15" or "10.45 - 11.15")
+ * into minutes since midnight.
+ */
+export function parseRuokailuTimeRange(
+  ruokailuTime: string | null
+): { startMinute: number; endMinute: number } | null {
+  if (!ruokailuTime) return null;
+  const match = ruokailuTime.match(
+    /(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})/
+  );
+  if (!match) return null;
+
+  const sh = Number.parseInt(match[1], 10);
+  const sm = Number.parseInt(match[2], 10);
+  const eh = Number.parseInt(match[3], 10);
+  const em = Number.parseInt(match[4], 10);
+  if (
+    sh < 0 ||
+    sh > 23 ||
+    eh < 0 ||
+    eh > 23 ||
+    sm < 0 ||
+    sm > 59 ||
+    em < 0 ||
+    em > 59
+  ) {
+    return null;
+  }
+
+  const startMinute = sh * 60 + sm;
+  const endMinute = eh * 60 + em;
+  if (endMinute <= startMinute) return null;
+  return { startMinute, endMinute };
+}
+
+export type RuokavuoroPhase = "before" | "active" | "between" | "ended";
+
+export interface LiveRuokavuoroShift {
+  row: RuokavuoroRow;
+  courses: string[];
+  timeRange: { startMinute: number; endMinute: number } | null;
+}
+
+export interface LiveRuokavuoroStatus {
+  weekdayKey: WeekdayKey;
+  palkki: string | null;
+  phase: RuokavuoroPhase;
+  currentShift: LiveRuokavuoroShift | null;
+  nextShift: LiveRuokavuoroShift | null;
+  minutesUntilNext: number | null;
+  shifts: LiveRuokavuoroShift[];
+}
+
+/**
+ * Computes the live lunch shift status for a given weekday and time of day (in minutes).
+ */
+export function getLiveRuokavuoroStatus(
+  table: ParsedRuokavuorotTable,
+  weekdayKey: WeekdayKey,
+  nowMinutes: number
+): LiveRuokavuoroStatus {
+  const col = table.columns.find((c) => c.key === weekdayKey);
+  const shifts: LiveRuokavuoroShift[] = table.rows
+    .map((row) => ({
+      row,
+      courses: row.cells[weekdayKey] ?? [],
+      timeRange: parseRuokailuTimeRange(row.ruokailuTime),
+    }))
+    .filter((shift) => shift.courses.length > 0 || shift.timeRange !== null);
+
+  let currentShift: LiveRuokavuoroShift | null = null;
+  let nextShift: LiveRuokavuoroShift | null = null;
+  let firstStart: number | null = null;
+  let lastEnd: number | null = null;
+
+  for (const shift of shifts) {
+    if (!shift.timeRange) continue;
+    const { startMinute, endMinute } = shift.timeRange;
+    if (firstStart === null || startMinute < firstStart) {
+      firstStart = startMinute;
+    }
+    if (lastEnd === null || endMinute > lastEnd) {
+      lastEnd = endMinute;
+    }
+
+    if (nowMinutes >= startMinute && nowMinutes < endMinute) {
+      currentShift = shift;
+    } else if (nowMinutes < startMinute && !nextShift) {
+      nextShift = shift;
+    }
+  }
+
+  let phase: RuokavuoroPhase = "before";
+  if (currentShift) {
+    phase = "active";
+  } else if (lastEnd !== null && nowMinutes >= lastEnd) {
+    phase = "ended";
+  } else if (firstStart !== null && nowMinutes < firstStart) {
+    phase = "before";
+  } else if (nextShift) {
+    phase = "between";
+  }
+
+  const minutesUntilNext =
+    nextShift?.timeRange !== null && nextShift?.timeRange !== undefined
+      ? Math.max(0, nextShift.timeRange.startMinute - nowMinutes)
+      : null;
+
+  return {
+    weekdayKey,
+    palkki: col?.palkki ?? null,
+    phase,
+    currentShift,
+    nextShift,
+    minutesUntilNext,
+    shifts,
+  };
 }

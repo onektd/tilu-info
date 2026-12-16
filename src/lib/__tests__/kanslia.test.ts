@@ -3,6 +3,7 @@ import test from "node:test";
 import type { CalendarEvent } from "../calendar-types";
 import type { HelsinkiParts } from "../date-utils";
 import {
+  formatKansliaStatusSummary,
   getKansliaOpenStatus,
   isExamWeek,
   parseKansliaHtml,
@@ -206,4 +207,32 @@ test("getKansliaOpenStatus marks office closed during all-day school holidays", 
   assert.equal(status.currentWindowLabel, null);
   assert.equal(status.nextWindowLabel, null);
   assert.equal(status.holidayTitle, "Joululoma");
+  assert.equal(formatKansliaStatusSummary(status), "Suljettu · Loma-aika");
+});
+
+test("formatKansliaStatusSummary formats open, next-window, and closed states", () => {
+  const payload = parseKansliaHtml(SAMPLE_HTML);
+  const monOpen = getKansliaOpenStatus(
+    payload,
+    { year: 2026, month: 12, day: 14, hour: 9, minute: 0, second: 0, dateKey: "2026-12-14" },
+    false
+  );
+  assert.equal(formatKansliaStatusSummary(monOpen), "Avoinna klo 08:15–12:30");
+
+  const monEarly = getKansliaOpenStatus(
+    payload,
+    { year: 2026, month: 12, day: 14, hour: 7, minute: 30, second: 0, dateKey: "2026-12-14" },
+    false
+  );
+  assert.equal(
+    formatKansliaStatusSummary(monEarly),
+    "Suljettu · Seuraava 08:15–12:30"
+  );
+
+  const satClosed = getKansliaOpenStatus(
+    payload,
+    { year: 2026, month: 12, day: 19, hour: 10, minute: 0, second: 0, dateKey: "2026-12-19" },
+    false
+  );
+  assert.equal(formatKansliaStatusSummary(satClosed), "Suljettu");
 });

@@ -135,9 +135,15 @@ export function formatTimeLabel(
   };
 }
 
-export type StudentNavTab = "calendar" | "ruokavuorot" | "ruokalistat" | "staff";
+export type StudentNavTab =
+  | "today"
+  | "calendar"
+  | "ruokavuorot"
+  | "ruokalistat"
+  | "staff";
 
-const CALENDAR_ROUTES = new Set(["/"]);
+const TODAY_ROUTES = new Set(["/"]);
+const CALENDAR_ROUTES = new Set(["/kalenteri"]);
 
 /**
  * Normalizes a pathname by stripping `/index.html` and trailing slashes,
@@ -161,6 +167,9 @@ export function getActiveStudentNavTab(
   pathname: string | null | undefined
 ): StudentNavTab | null {
   const normalized = normalizeStudentPathname(pathname);
+  if (TODAY_ROUTES.has(normalized)) {
+    return "today";
+  }
   if (CALENDAR_ROUTES.has(normalized)) {
     return "calendar";
   }
