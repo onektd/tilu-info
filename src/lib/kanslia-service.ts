@@ -12,19 +12,36 @@ export const TILU_KANSLIA_URL =
 const FETCH_TIMEOUT_MS = 8000;
 const INITIAL_BACKOFF_MS = 30_000;
 const MAX_BACKOFF_MS = 15 * 60 * 1000;
+export const KANSLIA_FALLBACK_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
 
-let fallbackKansliaPayload: KansliaPayload | null = null;
+export interface KansliaFallbackCacheEntry {
+  payload: KansliaPayload;
+  cachedAt: number;
+}
+
+let fallbackKansliaCache: KansliaFallbackCacheEntry | null = null;
 let inFlightKansliaPromise: Promise<KansliaPayload> | null = null;
 let kansliaBackoff: { until: number; delayMs: number } | null = null;
 
-function buildFallbackKansliaPayload(): KansliaPayload {
-  if (fallbackKansliaPayload) {
+export function selectFreshFallbackKansliaPayload(
+  entry: KansliaFallbackCacheEntry | null,
+  nowMs: number = Date.now(),
+): KansliaPayload {
+  if (entry && nowMs - entry.cachedAt < KANSLIA_FALLBACK_MAX_AGE_MS) {
     return {
-      ...fallbackKansliaPayload,
+      ...entry.payload,
       usedFallbackCache: true,
     };
   }
-  return buildEmptyKansliaPayload(new Date());
+  return buildEmptyKansliaPayload(new Date(nowMs));
+}
+
+function buildFallbackKansliaPayload(): KansliaPayload {
+  const resolved = selectFreshFallbackKansliaPayload(fallbackKansliaCache);
+  if (resolved.secretaries.length === 0) {
+    fallbackKansliaCache = null;
+  }
+  return resolved;
 }
 
 function recordKansliaBackoff() {
@@ -60,14 +77,17 @@ async function fetchKansliaPayloadUncached(): Promise<KansliaPayload> {
 
     if (payload.secretaries.length > 0) {
       kansliaBackoff = null;
-      fallbackKansliaPayload = payload;
+      fallbackKansliaCache = {
+        payload,
+        cachedAt: Date.now(),
+      };
       return payload;
     }
 
     return buildFallbackKansliaPayload();
   } catch (error) {
     recordKansliaBackoff();
-    if (!fallbackKansliaPayload) {
+    if (!fallbackKansliaCache) {
       console.error("Failed to fetch or parse Tilu kanslia page:", error);
     }
     return buildFallbackKansliaPayload();
@@ -80,7 +100,7 @@ export async function getKansliaPayload(): Promise<KansliaPayload> {
   cacheLife({
     stale: 900,
     revalidate: 3600,
-    expire: 604800,
+    expire: 86400,
   });
 
   if (inFlightKansliaPromise) {

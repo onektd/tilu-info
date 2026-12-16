@@ -232,6 +232,7 @@ text-box: trim-both cap alphabetic;
 | `calendar-ui` | `calendar-ui.ts` | Shared UI helpers (`CATEGORY_LABELS`, `formatOffsetBadgeLabel`, `translateRoleToEn`, `getStaffDensity`, `getEventStatuses`, `formatTimeLabel`, `getActiveStudentNavTab`, `normalizeStudentPathname`) |
 | `Badge` | `Badge/Badge.tsx` | Cap-trimmed tag (`--r-xs` `4px` default, `--r-sm` `6px`, `--r-pill` circle); `brandSolid` uses `--red-600` + `--n-0`; hairline border |
 | `SiteFooter` | `SiteFooter/SiteFooter.tsx` | Editorial footer (`student` & `launcher` variants) with `border-top: 1px solid var(--border-hairline)`, `KtdLogo`, Finnish disclaimer, `/ehdot` link, `hello@ktd.one`, and `/kiosk` link |
+| `PrivacyNoticeModal` | `PrivacyNoticeModal/PrivacyNoticeModal.tsx` | Bilingual FI/EN modal (`ModalDialog` + `--bg-tonal` segmented language switcher) opened from `/henkilokunta` explaining GDPR Art. 6(1)(f) staff directory basis, 24h max retention, and `hello@ktd.one` opt-out |
 | `ModalDialog` | `ModalDialog/ModalDialog.tsx` | Portal modal (`Escape`, `Tab`/`Shift+Tab` trap, `aria-modal="true"`) over flat `--bg-scrim`; `--r-xl` (`12px`) `--bg-surface`, `--shadow-3`, `140ms` crisp reveal, edge-to-edge header divider, `32px` (`44px` coarse) `--r-sm` `.closeBtn` |
 | `WeekBannerStrip` | `WeekBannerStrip/WeekBannerStrip.tsx` | Compact all-day strip band (`--bg-subtle` + bottom hairline on student sheet; `--r-md` shell on kiosk) holding `--r-xs` (`4px`) category-tinted all-day bars with semantic `--cat-*-ink` |
 | `EventCard` | `EventCard/EventCard.tsx` | Category-tinted `<button>` block (`--r-xs` `4px` student / `--r-sm` `6px` kiosk, `3px` left accent bar, semantic `--cat-*-ink`, `--font-mono` timed labels, flat `--cat-*-bg-hover` hover, no chevron or shimmer) |
@@ -250,7 +251,7 @@ text-box: trim-both cap alphabetic;
 | `KioskFrame` | `KioskFrame/KioskFrame.tsx` | Pure white `#ffffff` canvas (`--bg-canvas`), applies `.kiosk` fluid-type scope, `--kiosk-safe-border`, `--kiosk-pad-*`, `--kiosk-gap` |
 | `EventDetailModal`, `SubscribeModal` | `EventDetailModal/*`, `SubscribeModal/*` | `--r-xl` (`12px`) desktop anchored popover / centered mobile dialog over `--bg-scrim`, edge-to-edge header divider, `--r-sm` (`6px`) close button; `EventDetailModal` places category badge inline in header with unboxed location row; `SubscribeModal` renders a 2-row `--r-md` shared-border calendar link list + joined monospace ICS URL copy bar |
 | `StudentSkeleton` | `StudentSkeleton/StudentSkeleton.tsx` | Flush toolbar skeleton + `--r-md` shared-border 5-column / table / directory skeleton matching final layout |
-| `TiluLogo`, `KtdLogo`, `AutoScrollList`, `BilingualText`, `KioskFadeInOverlay` | `TiluLogo/*`, `KtdLogo/*`, `AutoScrollList/*`, `BilingualText/*`, `KioskFadeInOverlay/*` | Brand wordmarks, auto-scroll, bilingual helper, `?fadein` curtain |
+| `TiluLogo`, `KtdLogo`, `AutoScrollList`, `BilingualText`, `KioskFadeInOverlay` | `TiluLogo/*`, `KtdLogo/*`, `AutoScrollList/*`, `BilingualText/*`, `KioskFadeInOverlay/*` | Brand wordmarks (`/tilu-unofficial.svg` for `TiluLogo`, inline SVG for `KtdLogo`), auto-scroll, bilingual helper, `?fadein` curtain |
 
 ---
 

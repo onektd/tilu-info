@@ -9,10 +9,10 @@ export function TiluLogo({ size = "md" }: TiluLogoProps) {
     <div className={`${styles.logoWrap} ${styles[size]}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/tilu-logo.png"
-        alt="Tikkurilan lukio"
-        width={1024}
-        height={436}
+        src="/tilu-unofficial.svg"
+        alt="Tilu Info"
+        width={573}
+        height={287}
         className={styles.logoImg}
       />
     </div>

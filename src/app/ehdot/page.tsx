@@ -166,7 +166,7 @@ export default function EhdotPage() {
                 </li>
                 <li>
                   <code>tilu:kanslia:v1</code> — kanslian aukioloajat ja
-                  henkilökunnan julkiset yhteystiedot (enintään 7 vuorokautta)
+                  henkilökunnan julkiset yhteystiedot (enintään 24 tuntia)
                 </li>
                 <li>
                   <code>tilu:ruokavuorot:v1:*</code> — jäsennetyt
@@ -186,15 +186,25 @@ export default function EhdotPage() {
                 selaimesi asetuksista poistamalla sivustokohtaiset tiedot.
               </p>
               <p className={styles.noticeText}>
-                <strong>Julkiset henkilöstötiedot:</strong> Osioissa{" "}
+                <strong>Julkiset henkilöstötiedot ja GDPR:</strong> Osioissa{" "}
                 <code>/henkilokunta</code> ja <code>/kiosk/kanslia</code>{" "}
-                esitettävät henkilökunnan tiedot (nimi, tehtävänimike,
-                työsähköposti ja työpuhelinnumero) haetaan yksinomaan Tikkurilan
-                lukion julkiselta verkkosivulta työtehtäviin liittyen.
-                Alkuperäisen henkilöstö- ja kalenteritiedon rekisterinpitäjänä
-                toimii Vantaan kaupunki. Jos havaitset tiedoissa virheen tai
-                haluat poistaa tai oikaista omia yhteystietojasi Tilu Infosta,
-                ota yhteyttä osoitteeseen{" "}
+                esitettävät henkilökunnan tiedot (vain nimi, tehtävänimike,
+                työsähköposti ja työpuhelinnumero — ei valokuvia tai
+                yksityiselämän tietoja) haetaan yksinomaan Tikkurilan lukion
+                julkiselta verkkosivulta (<code>tikkurilanlukio.vantaa.fi</code>)
+                työtehtäviin liittyen. Alkuperäisen henkilöstö- ja
+                kalenteritiedon rekisterinpitäjänä toimii Vantaan kaupunki.
+                Käsittelyn oikeusperuste on yleisen tietosuoja-asetuksen (GDPR) 6
+                artiklan 1 kohdan f alakohdan mukainen{" "}
+                <strong>oikeutettu etu</strong> tarjota opiskelijoille ja
+                henkilökunnalle helppokäyttöinen kooste valmiiksi julkisista
+                asiointiyhteystiedoista. Palvelin päivittää tiedot tunnin välein
+                (CDN-välimuisti 15 minuuttia), ja vara- sekä selainvälimuistit
+                vanhenevat viimeistään 24 tunnissa; hakukoneindeksointi on
+                estetty (<code>robots.txt</code> ja <code>noindex</code>). Jos
+                havaitset tiedoissa virheen tai haluat vastustaa tietojesi
+                näyttämistä (GDPR 21 art.) ja poistaa ne Tilu Infosta, ota
+                yhteyttä osoitteeseen{" "}
                 <a href="mailto:hello@ktd.one" className={styles.inlineLink}>
                   hello@ktd.one
                 </a>
@@ -230,6 +240,38 @@ export default function EhdotPage() {
                 <strong>Suomen lakia</strong>. Mahdolliset kysymykset,
                 virheilmoitukset sekä tietojen oikaisu- ja poistopyynnöt voi
                 lähettää sähköpostitse osoitteeseen{" "}
+                <a href="mailto:hello@ktd.one" className={styles.inlineLink}>
+                  hello@ktd.one
+                </a>
+                .
+              </p>
+            </section>
+
+            <section className={styles.noticeCard}>
+              <h2 className={styles.noticeHeading}>
+                6. Summary in English
+                <span className={styles.noticeHeadingEn}>
+                  Unofficial status &amp; GDPR
+                </span>
+              </h2>
+              <p className={styles.noticeText}>
+                Tilu Info is an independent, non-commercial utility project by
+                ktd.one and is <strong>not</strong> an official service of
+                Tikkurilan lukio, the City of Vantaa, Vantti Oy, or Wilma.
+                Official schedules are always published in{" "}
+                <strong>Wilma</strong>, and severe food allergies must always be
+                verified directly with kitchen staff.
+              </p>
+              <p className={styles.noticeText}>
+                <strong>Staff Directory (GDPR):</strong> Only public work
+                contact fields (name, job title, work email, work phone) are
+                fetched from <code>tikkurilanlukio.vantaa.fi</code> under{" "}
+                <strong>legitimate interest</strong> (GDPR Art. 6(1)(f)) to
+                surface public school office contacts. Data refreshes hourly on
+                the server (15 min CDN), and fallback/browser caches expire
+                within 24 hours. Search indexing is blocked via{" "}
+                <code>noindex</code> and <code>robots.txt</code>. Staff members
+                may request correction or removal (GDPR Art. 21) at any time via{" "}
                 <a href="mailto:hello@ktd.one" className={styles.inlineLink}>
                   hello@ktd.one
                 </a>

@@ -193,6 +193,7 @@ No environment file is required for the default public sources. To override them
 | --- | --- | --- | --- |
 | `TILU_ICS_URL` | Optional | `https://calendar.google.com/calendar/ical/oppivantaa.fi_7f3lhu30ajgshfiss02pb6cqkk%40group.calendar.google.com/public/basic.ics` | Public school iCalendar feed |
 | `TILU_KANSLIA_URL` | Optional | `https://tikkurilanlukio.vantaa.fi/fi/tikkurilan-lukion-yhteystiedot` | Public school page for office and staff details |
+| `TILU_KANSLIA_EXCLUDED` | Optional | `""` (empty) | Comma-separated staff names, role+name strings, or emails to exclude from the directory (GDPR opt-out) |
 
 ## Scripts
 
@@ -210,7 +211,7 @@ No environment file is required for the default public sources. To override them
 Tilu Info does not set tracking, analytics, or marketing cookies and does not use `sessionStorage`. Under Finnish law (*SVPL 917/2014 § 205*), `localStorage` is used solely for strictly functional caching to reduce network requests:
 
 - `tilu:calendar:v1` — school calendar & period data (up to 7 days)
-- `tilu:kanslia:v1` — office hours & public staff contacts (up to 7 days)
+- `tilu:kanslia:v1` — office hours & public staff contacts (up to 24 hours)
 - `tilu:ruokavuorot:v1:*` — parsed lunch shifts (up to 7 days)
 - `tilu:lunch-menu:v2:*` — weekly CGI Aromi lunch menus (up to 1 hour)
 - `tilu:lunch-nutrients:v1:*` — meal ingredients & per-100g nutrients (up to 24 hours)

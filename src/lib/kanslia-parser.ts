@@ -25,8 +25,20 @@ export const INCLUDED_ROLE_PATTERNS: RegExp[] = [/sihteeri/i];
 /**
  * Henkilöt tai rooli + nimi -yhdistelmät, jotka piilotetaan listalta.
  * Esimerkki: "Apulaisrehtori Marianne" tai "Marianne Heikkilä".
+ * Voidaan täydentää myös ympäristömuuttujalla TILU_KANSLIA_EXCLUDED (pilkulla eroteltu).
  */
 export const EXCLUDED_PEOPLE: string[] = [];
+
+export function getConfiguredExcludedPeople(
+  envValue: string | undefined = process.env.TILU_KANSLIA_EXCLUDED,
+): string[] {
+  const fromEnv = (envValue ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  if (fromEnv.length === 0) return EXCLUDED_PEOPLE;
+  return [...EXCLUDED_PEOPLE, ...fromEnv];
+}
 
 const DEFAULT_NORMAL_HOURS: KansliaHoursSchedule = {
   rawText: "ma - to 8.15 - 12.30",
@@ -228,7 +240,8 @@ function extractSecretariesFromHtml(
 ): SecretaryContact[] {
   const includedRolePatterns =
     options.includedRolePatterns ?? INCLUDED_ROLE_PATTERNS;
-  const excludedPeople = options.excludedPeople ?? EXCLUDED_PEOPLE;
+  const excludedPeople =
+    options.excludedPeople ?? getConfiguredExcludedPeople();
   const secretaries: SecretaryContact[] = [];
   const seen = new Set<string>();
 

@@ -32,6 +32,16 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/tilu-unofficial.svg",
+        headers: [
+          {
+            key: "Cache-Control",
+            value:
+              "public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
         source: "/tilu-logo.png",
         headers: [
           {
@@ -75,7 +85,7 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "Cache-Control",
-            value: "public, s-maxage=1800, stale-while-revalidate=86400",
+            value: "public, s-maxage=900, stale-while-revalidate=3600",
           },
         ],
       },

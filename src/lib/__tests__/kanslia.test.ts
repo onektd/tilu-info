@@ -3,10 +3,16 @@ import test from "node:test";
 import type { CalendarEvent } from "../calendar-types";
 import type { HelsinkiParts } from "../date-utils";
 import {
+  getConfiguredExcludedPeople,
   getKansliaOpenStatus,
   isExamWeek,
   parseKansliaHtml,
 } from "../kanslia-parser";
+import {
+  KANSLIA_FALLBACK_MAX_AGE_MS,
+  selectFreshFallbackKansliaPayload,
+} from "../kanslia-service";
+import { KANSLIA_CLIENT_TTL_MS } from "../student-client-cache";
 
 const SAMPLE_HTML = `
 <div class="field__item">
@@ -206,4 +212,43 @@ test("getKansliaOpenStatus marks office closed during all-day school holidays", 
   assert.equal(status.currentWindowLabel, null);
   assert.equal(status.nextWindowLabel, null);
   assert.equal(status.holidayTitle, "Joululoma");
+});
+
+test("getConfiguredExcludedPeople parses comma-separated opt-out entries", () => {
+  const excluded = getConfiguredExcludedPeople(
+    "  Sari Roulamo , , m.sydanmaanlakka@vantaa.fi  "
+  );
+  assert.deepEqual(excluded, ["Sari Roulamo", "m.sydanmaanlakka@vantaa.fi"]);
+
+  const payload = parseKansliaHtml(
+    SAMPLE_HTML,
+    new Date("2026-12-07T10:00:00Z"),
+    undefined,
+    { excludedPeople: excluded }
+  );
+  assert.equal(payload.secretaries.length, 1);
+  assert.equal(payload.secretaries[0].name, "Matti Meikäläinen");
+});
+
+test("selectFreshFallbackKansliaPayload expires stale staff fallback after 24 hours", () => {
+  const payload = parseKansliaHtml(
+    SAMPLE_HTML,
+    new Date("2026-12-07T10:00:00Z")
+  );
+  const cachedAt = Date.parse("2026-12-07T10:00:00Z");
+
+  const fresh = selectFreshFallbackKansliaPayload(
+    { payload, cachedAt },
+    cachedAt + KANSLIA_FALLBACK_MAX_AGE_MS - 1000
+  );
+  assert.equal(fresh.usedFallbackCache, true);
+  assert.equal(fresh.secretaries.length, 2);
+
+  const expired = selectFreshFallbackKansliaPayload(
+    { payload, cachedAt },
+    cachedAt + KANSLIA_FALLBACK_MAX_AGE_MS
+  );
+  assert.equal(expired.usedFallbackCache, true);
+  assert.deepEqual(expired.secretaries, []);
+  assert.equal(KANSLIA_CLIENT_TTL_MS, 24 * 60 * 60 * 1000);
 });

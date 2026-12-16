@@ -10,18 +10,23 @@ export const TILU_ICS_URL =
 const FETCH_TIMEOUT_MS = 8000;
 const INITIAL_BACKOFF_MS = 30_000;
 const MAX_BACKOFF_MS = 15 * 60 * 1000;
+const ICS_FALLBACK_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
-let fallbackPayload: CalendarPayload | null = null;
+let fallbackCache: { payload: CalendarPayload; cachedAt: number } | null = null;
 let inFlightIcsPromise: Promise<CalendarPayload> | null = null;
 let icsBackoff: { until: number; delayMs: number } | null = null;
 
 function buildFallbackCalendarPayload(): CalendarPayload {
-  if (fallbackPayload) {
+  if (
+    fallbackCache &&
+    Date.now() - fallbackCache.cachedAt < ICS_FALLBACK_MAX_AGE_MS
+  ) {
     return {
-      ...fallbackPayload,
+      ...fallbackCache.payload,
       usedFallbackCache: true,
     };
   }
+  fallbackCache = null;
 
   const today = getHelsinkiParts(new Date());
   return {
@@ -67,11 +72,11 @@ async function fetchCalendarPayloadUncached(): Promise<CalendarPayload> {
     const icsText = await response.text();
     const payload = parseIcsTextToPayload(icsText, new Date());
     icsBackoff = null;
-    fallbackPayload = payload;
+    fallbackCache = { payload, cachedAt: Date.now() };
     return payload;
   } catch (error) {
     recordIcsBackoff();
-    if (!fallbackPayload) {
+    if (!fallbackCache) {
       console.error("Failed to fetch or parse Tilu ICS feed:", error);
     }
     return buildFallbackCalendarPayload();

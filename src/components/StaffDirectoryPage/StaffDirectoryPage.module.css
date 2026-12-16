@@ -109,6 +109,47 @@
   .searchInput {
     min-height: var(--s-11);
   }
+
+  .privacyBtn {
+    min-height: var(--s-11);
+  }
+}
+
+.footnoteGroup {
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--border-hairline);
+}
+
+.disclaimerText {
+  margin: 0;
+  font-size: var(--t-xs);
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.disclaimerLink,
+.privacyBtn {
+  color: var(--ink-primary);
+  font-family: var(--font);
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+.privacyBtn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.disclaimerLink:hover,
+.privacyBtn:hover {
+  color: var(--accent-strong);
 }
 
 @media (min-width: 768px) {

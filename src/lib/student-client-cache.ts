@@ -4,13 +4,17 @@ import type { KansliaPayload } from "./kanslia-types";
 const CALENDAR_STORAGE_KEY = "tilu:calendar:v1";
 const KANSLIA_STORAGE_KEY = "tilu:kanslia:v1";
 export const STUDENT_CLIENT_TTL_MS = 604_800 * 1000; // 7 days
+export const KANSLIA_CLIENT_TTL_MS = 86_400 * 1000; // 24 hours (staff personal data minimization)
 
 interface StoredEntry<T> {
   cachedAt: number;
   data: T;
 }
 
-function readStoredEntry<T>(key: string): T | null {
+function readStoredEntry<T>(
+  key: string,
+  ttlMs: number = STUDENT_CLIENT_TTL_MS,
+): T | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(key);
@@ -20,7 +24,7 @@ function readStoredEntry<T>(key: string): T | null {
       !parsed ||
       typeof parsed.cachedAt !== "number" ||
       !parsed.data ||
-      Date.now() - parsed.cachedAt >= STUDENT_CLIENT_TTL_MS
+      Date.now() - parsed.cachedAt >= ttlMs
     ) {
       window.localStorage.removeItem(key);
       return null;
@@ -45,7 +49,10 @@ function writeStoredEntry<T>(key: string, data: T): void {
 }
 
 export function readCalendarClientCache(): CalendarPayload | null {
-  const data = readStoredEntry<CalendarPayload>(CALENDAR_STORAGE_KEY);
+  const data = readStoredEntry<CalendarPayload>(
+    CALENDAR_STORAGE_KEY,
+    STUDENT_CLIENT_TTL_MS,
+  );
   if (!data || !Array.isArray(data.events)) return null;
   return data;
 }
@@ -56,7 +63,10 @@ export function writeCalendarClientCache(payload: CalendarPayload): void {
 }
 
 export function readKansliaClientCache(): KansliaPayload | null {
-  const data = readStoredEntry<KansliaPayload>(KANSLIA_STORAGE_KEY);
+  const data = readStoredEntry<KansliaPayload>(
+    KANSLIA_STORAGE_KEY,
+    KANSLIA_CLIENT_TTL_MS,
+  );
   if (!data || !Array.isArray(data.secretaries) || data.secretaries.length === 0) {
     return null;
   }
