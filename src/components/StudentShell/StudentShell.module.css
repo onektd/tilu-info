@@ -17,10 +17,10 @@
 .headerInner {
   max-width: 1360px;
   margin: 0 auto;
-  padding: var(--s-2) var(--s-3);
+  padding: var(--s-3) var(--s-3);
   display: flex;
   flex-direction: column;
-  gap: var(--s-2);
+  gap: var(--s-3);
 }
 
 .container {

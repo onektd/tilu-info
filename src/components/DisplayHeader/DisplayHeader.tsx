@@ -41,7 +41,7 @@ export function DisplayHeader({
   return (
     <header className={styles.header}>
       <div className={styles.leftGroup}>
-        <TiluLogo size="md" />
+        <TiluLogo size="sm" />
         <span className={styles.divider} aria-hidden="true" />
         <div className={styles.titleBlock}>
           <div className={styles.titleRow}>
