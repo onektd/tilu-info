@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { getIsoWeekInfo, getWeekStartDateKey, formatWeekRangeLabel } from "@/lib/date-utils";
+import {
+  formatDateRangeLabel,
+  formatWeekRangeLabel,
+  getIsoWeekInfo,
+  getWeekStartDateKey,
+} from "@/lib/date-utils";
 import {
   fetchWeeklyLunchMenuClient,
   readCachedWeeklyLunchMenu,
@@ -40,10 +45,26 @@ export function LunchBoard() {
 
   const mondayKey = menu?.mondayKey ?? getWeekStartDateKey(nowParts.dateKey, 0);
   const weekNumber = menu?.weekNumber ?? getIsoWeekInfo(mondayKey).week;
+
+  const liveDays = menu
+    ? menu.days.map((day) => ({
+        ...day,
+        isToday: day.dateKey === nowParts.dateKey,
+        isPast: day.dateKey < nowParts.dateKey,
+      }))
+    : [];
+  const upcomingOrToday = liveDays.filter((day) => !day.isPast);
+  const visibleDays = upcomingOrToday.length > 0 ? upcomingOrToday : liveDays;
+
   const weekRangeLabel =
-    menu?.weekRangeLabel ?? formatWeekRangeLabel(mondayKey, 4);
+    visibleDays.length > 0 && visibleDays.length < liveDays.length
+      ? formatDateRangeLabel(
+          visibleDays[0].dateKey,
+          visibleDays[visibleDays.length - 1].dateKey
+        )
+      : (menu?.weekRangeLabel ?? formatWeekRangeLabel(mondayKey, 4));
   const gridStyle = {
-    "--day-count": menu?.days.length ?? 5,
+    "--day-count": visibleDays.length > 0 ? visibleDays.length : 5,
   } as CSSProperties;
 
   return (
@@ -96,37 +117,34 @@ export function LunchBoard() {
             style={gridStyle}
             aria-label={`Viikon ${weekNumber} ruokalista / Week ${weekNumber} lunch menu`}
           >
-            {menu.days.map((day) => {
-              const isToday = day.dateKey === nowParts.dateKey;
-              const isPast = day.dateKey < nowParts.dateKey;
-              return (
-                <DayCard
-                  key={day.dateKey}
-                  surface="kiosk"
-                  variant="column"
-                  dayName={day.weekdayLabelFi}
-                  dayNameEn={day.weekdayLabelEn}
-                  shortDate={day.shortDateLabel}
-                  isToday={isToday}
-                  isPast={isPast}
-                  bilingual
-                  autoScroll={{ resetKey: day.dateKey }}
-                  isEmpty={day.meals.length === 0}
-                  emptyText={
-                    <BilingualText
-                      fi="Ei lounasta merkitty"
-                      en="No lunch scheduled"
-                    />
-                  }
-                >
-                  <LunchMealList
-                    meals={day.meals}
-                    dietLegends={menu.dietLegends}
-                    surface="kiosk"
+            {visibleDays.map((day) => (
+              <DayCard
+                key={day.dateKey}
+                surface="kiosk"
+                variant="column"
+                dayName={day.weekdayLabelFi}
+                dayNameEn={day.weekdayLabelEn}
+                shortDate={day.shortDateLabel}
+                isToday={day.isToday}
+                isPast={day.isPast}
+                bilingual
+                autoScroll={{ resetKey: day.dateKey }}
+                isEmpty={day.meals.length === 0}
+                emptyText={
+                  <BilingualText
+                    fi="Ei lounasta merkitty"
+                    en="No lunch scheduled"
                   />
-                </DayCard>
-              );
-            })}
+                }
+              >
+                <LunchMealList
+                  meals={day.meals}
+                  dietLegends={menu.dietLegends}
+                  surface="kiosk"
+                  singleDay={visibleDays.length === 1}
+                />
+              </DayCard>
+            ))}
           </section>
         )}
       </div>

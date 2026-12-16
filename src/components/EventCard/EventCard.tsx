@@ -65,7 +65,9 @@ export function EventCard({
               {bilingual ? <BilingualText fi={time.fi} en={time.en} /> : time.fi}
             </span>
           ) : (
-            <span className={`${styles.eventTime} tabular-nums`}>{time.fi}</span>
+            <span className={`${styles.eventTime} ${styles.eventTimeTimed} tabular-nums`}>
+              {time.fi}
+            </span>
           )}
         </span>
 

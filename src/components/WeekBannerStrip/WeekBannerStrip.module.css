@@ -63,6 +63,12 @@
   background: var(--cat-exam-bg-hover);
 }
 
+.weekBannerBtn[data-category="exam"] .bannerDate,
+.weekBannerBtn[data-category="exam"] .bannerTitle,
+.weekBannerBtn[data-category="exam"] .bannerLocation {
+  color: var(--cat-exam-ink);
+}
+
 .weekBannerBtn[data-category="abi"] {
   border-color: var(--cat-abi-border);
   border-left-color: var(--cat-abi-accent);
@@ -71,6 +77,12 @@
 
 .weekBannerBtn[data-category="abi"]:hover {
   background: var(--cat-abi-bg-hover);
+}
+
+.weekBannerBtn[data-category="abi"] .bannerDate,
+.weekBannerBtn[data-category="abi"] .bannerTitle,
+.weekBannerBtn[data-category="abi"] .bannerLocation {
+  color: var(--cat-abi-ink);
 }
 
 .weekBannerBtn[data-category="holiday"] {
@@ -83,6 +95,12 @@
   background: var(--cat-holiday-bg-hover);
 }
 
+.weekBannerBtn[data-category="holiday"] .bannerDate,
+.weekBannerBtn[data-category="holiday"] .bannerTitle,
+.weekBannerBtn[data-category="holiday"] .bannerLocation {
+  color: var(--cat-holiday-ink);
+}
+
 .weekBannerBtn[data-category="event"] {
   border-color: var(--cat-event-border);
   border-left-color: var(--cat-event-accent);
@@ -93,12 +111,25 @@
   background: var(--cat-event-bg-hover);
 }
 
+.weekBannerBtn[data-category="event"] .bannerDate,
+.weekBannerBtn[data-category="event"] .bannerTitle,
+.weekBannerBtn[data-category="event"] .bannerLocation {
+  color: var(--cat-event-ink);
+}
+
+.weekBannerBtn[data-category="general"] .bannerDate,
+.weekBannerBtn[data-category="general"] .bannerTitle,
+.weekBannerBtn[data-category="general"] .bannerLocation {
+  color: var(--cat-general-ink);
+}
+
 .bannerDate {
   flex-shrink: 0;
   font-size: var(--t-xs);
   font-weight: var(--w-medium);
   line-height: 1.3;
-  color: var(--ink-secondary);
+  color: var(--cat-general-ink);
+  opacity: 0.85;
   white-space: nowrap;
 }
 
@@ -108,7 +139,7 @@
   font-size: var(--t-sm);
   font-weight: var(--w-semibold);
   line-height: 1.35;
-  color: var(--ink-primary);
+  color: var(--cat-general-ink);
   hyphens: auto;
   overflow-wrap: break-word;
 }
@@ -118,7 +149,8 @@
   min-width: 0;
   font-size: var(--t-xs);
   font-weight: var(--w-medium);
-  color: var(--ink-secondary);
+  color: var(--cat-general-ink);
+  opacity: 0.85;
   hyphens: auto;
   overflow-wrap: break-word;
 }

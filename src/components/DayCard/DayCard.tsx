@@ -66,7 +66,7 @@ export function DayCard({
             en="No scheduled events"
           />
         ) : (
-          "Ei merkittyjä tapahtumia"
+          "Ei tapahtumia"
         ))}
     </div>
   ) : (
@@ -108,7 +108,15 @@ export function DayCard({
               .filter(Boolean)
               .join(" ")}
           >
-            {shortDate}
+            {isToday && surface === "student" ? (
+              <>
+                <span className={styles.todayPrefix}>Tänään</span>
+                <span className={styles.todayPrefix} aria-hidden="true">
+                  ·
+                </span>
+              </>
+            ) : null}
+            <span>{shortDate}</span>
           </span>
         </div>
         {pill}

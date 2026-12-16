@@ -113,8 +113,8 @@
   z-index: 1;
 }
 
-.openLink {
-  margin-left: auto;
+.openLink,
+.pastToggleBtn {
   min-height: calc(var(--s-8) + var(--s-1));
   padding: 0 var(--s-3);
   border-radius: var(--r-md);
@@ -131,13 +131,24 @@
   gap: var(--s-1_5);
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
   transition:
     background-color 120ms var(--ease),
     border-color 120ms var(--ease);
 }
 
-.openLink:hover {
+.openLink {
+  margin-left: 0;
+}
+
+.openLink:hover,
+.pastToggleBtn:hover {
   background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.pastToggleBtn[aria-pressed="true"] {
+  background: var(--bg-tonal);
   border-color: var(--border-strong);
 }
 
@@ -234,6 +245,7 @@
 @media (pointer: coarse) {
   .navBtn,
   .todayBtn,
+  .pastToggleBtn,
   .openLink {
     min-height: var(--s-11);
   }

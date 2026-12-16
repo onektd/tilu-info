@@ -34,7 +34,7 @@ Tilu Info brings school calendar, lunch, staff, and office information into one 
   <li>Event details in anchored desktop popovers, with a mobile bottom-sheet layout.</li>
   <li><code>.ics</code> calendar subscription modal for Apple Calendar, Outlook, and Google Calendar.</li>
   <li>Searchable lunch shifts (<code>/ruokavuorot</code>) from calendar-linked PDFs, with direct image display where available.</li>
-  <li>Weekly school lunch menu (<code>/ruokalistat</code>) fetched from CGI Aromi.</li>
+  <li>Weekly school lunch menu (<code>/ruokalistat</code>) fetched from CGI Aromi, automatically focusing on today and upcoming weekdays.</li>
   <li>School office and published staff contacts (<code>/henkilokunta</code>).</li>
 </ul>
 

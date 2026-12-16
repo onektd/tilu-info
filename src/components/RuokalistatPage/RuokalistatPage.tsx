@@ -3,9 +3,11 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import {
+  formatDateRangeLabel,
   formatWeekRangeLabel,
   getHelsinkiParts,
   getIsoWeekInfo,
+  getWeekdayIndexMondayFirst,
   getWeekStartDateKey,
 } from "@/lib/date-utils";
 import {
@@ -73,8 +75,14 @@ function ExternalLinkIcon() {
 }
 
 export function RuokalistatPage() {
-  const [weekOffset, setWeekOffset] = useState(0);
-  const [todayKey] = useState(() => getHelsinkiParts(new Date()).dateKey);
+  const [todayKey, setTodayKey] = useState(
+    () => getHelsinkiParts(new Date()).dateKey
+  );
+  const defaultWeekOffset = getWeekdayIndexMondayFirst(todayKey) >= 5 ? 1 : 0;
+  const [weekOffset, setWeekOffset] = useState(() =>
+    getWeekdayIndexMondayFirst(getHelsinkiParts(new Date()).dateKey) >= 5 ? 1 : 0
+  );
+  const [showPastDays, setShowPastDays] = useState(false);
   const [menusByMonday, setMenusByMonday] = useState<
     Record<string, WeeklyLunchMenuPayload>
   >({});
@@ -82,6 +90,12 @@ export function RuokalistatPage() {
     meal: LunchMealLine;
     day: LunchDayMenu;
   } | null>(null);
+
+  useEffect(() => {
+    const sync = () => setTodayKey(getHelsinkiParts(new Date()).dateKey);
+    const intervalId = window.setInterval(sync, 60_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   const mondayKey = getWeekStartDateKey(todayKey, weekOffset);
   const { week } = getIsoWeekInfo(mondayKey);
@@ -131,9 +145,31 @@ export function RuokalistatPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedMeal]);
 
+  const liveDays = menu
+    ? menu.days.map((day) => ({
+        ...day,
+        isToday: day.dateKey === todayKey,
+        isPast: day.dateKey < todayKey,
+      }))
+    : [];
+  const upcomingOrTodayDays = liveDays.filter((day) => !day.isPast);
+  const pastCount = liveDays.length - upcomingOrTodayDays.length;
+  const canTogglePast =
+    weekOffset === 0 && pastCount > 0 && upcomingOrTodayDays.length > 0;
+  const visibleDays =
+    canTogglePast && !showPastDays ? upcomingOrTodayDays : liveDays;
+
   const gridStyle = {
-    "--day-count": menu?.days.length ?? 5,
+    "--day-count": visibleDays.length > 0 ? visibleDays.length : 5,
   } as CSSProperties;
+
+  const displayedRangeLabel =
+    visibleDays.length > 0 && visibleDays.length < liveDays.length
+      ? formatDateRangeLabel(
+          visibleDays[0].dateKey,
+          visibleDays[visibleDays.length - 1].dateKey
+        )
+      : (menu?.weekRangeLabel ?? rangeLabel);
 
   const restaurantSubtitle = menu
     ? `${menu.restaurantName}${menu.dinerGroupName ? ` (${menu.dinerGroupName})` : ""}`
@@ -149,7 +185,7 @@ export function RuokalistatPage() {
             </h1>
           </div>
           <p className={`${styles.weekRange} tabular-nums`}>
-            {menu?.weekRangeLabel ?? rangeLabel} · {restaurantSubtitle}
+            {displayedRangeLabel} · {restaurantSubtitle}
           </p>
         </div>
 
@@ -173,9 +209,12 @@ export function RuokalistatPage() {
             <button
               type="button"
               className={`${styles.navBtn} ${styles.todayBtn}`}
-              onClick={() => setWeekOffset(0)}
-              disabled={weekOffset === 0}
-              aria-label="Palaa kuluvaan viikkoon"
+              onClick={() => {
+                setWeekOffset(defaultWeekOffset);
+                setShowPastDays(false);
+              }}
+              disabled={weekOffset === defaultWeekOffset && !showPastDays}
+              aria-label="Palaa kuluvaan päivään"
             >
               Tänään
             </button>
@@ -191,6 +230,17 @@ export function RuokalistatPage() {
               <ChevronIcon direction="next" />
             </button>
           </div>
+
+          {canTogglePast ? (
+            <button
+              type="button"
+              className={styles.pastToggleBtn}
+              onClick={() => setShowPastDays((prev) => !prev)}
+              aria-pressed={showPastDays}
+            >
+              {showPastDays ? "Piilota menneet" : "Koko viikko"}
+            </button>
+          ) : null}
 
           <a
             href={AROMI_PUBLIC_URL}
@@ -224,7 +274,7 @@ export function RuokalistatPage() {
             style={gridStyle}
             aria-label={`Viikon ${menu.weekNumber} ruokalista`}
           >
-            {menu.days.map((day) => (
+            {visibleDays.map((day) => (
               <DayCard
                 key={day.dateKey}
                 surface="student"
@@ -240,6 +290,7 @@ export function RuokalistatPage() {
                   meals={day.meals}
                   dietLegends={menu.dietLegends}
                   surface="student"
+                  singleDay={visibleDays.length === 1}
                   onSelectMeal={(meal) => setSelectedMeal({ meal, day })}
                 />
               </DayCard>

@@ -410,3 +410,85 @@ test("StudentShell renders 4 nav tab icons and uses a 4-column stacked grid on m
     "Expected 48px (--s-12) touch target min-height in mobile .navTab"
   );
 });
+
+test("LunchMealList frames standard and veg meals with 3px accent bars and hairline-separated dishes", () => {
+  const mealCss = readCss("components/LunchMealList/LunchMealList.module.css");
+  const standardBlock = extractRuleBlock(mealCss, ".mealCardStandard");
+  const vegBlock = extractRuleBlock(mealCss, ".mealCardVeg");
+  const dishSepBlock = extractRuleBlock(mealCss, ".dishItem + .dishItem");
+
+  assert.match(standardBlock, /border-left\s*:\s*3px\s+solid/);
+  assert.match(vegBlock, /border-left\s*:\s*3px\s+solid/);
+  assert.match(vegBlock, /background\s*:\s*var\(--meal-veg-bg\)\s*;/);
+  assert.match(dishSepBlock, /border-top\s*:\s*1px\s+solid\s+var\(--border-hairline\)\s*;/);
+
+  const mealTsx = readCss("components/LunchMealList/LunchMealList.tsx");
+  assert.match(mealTsx, /styles\.tagDot/);
+  assert.doesNotMatch(mealCss, /\.tag:not\(\.tagVeg\)[^{]*::after/);
+});
+
+test("RuokalistatPage and LunchBoard filter past days on current week so Today renders first", () => {
+  const ruokalistatTsx = readCss("components/RuokalistatPage/RuokalistatPage.tsx");
+  assert.match(ruokalistatTsx, /liveDays\.filter\(\(day\)\s*=>\s*!day\.isPast\)/);
+  assert.match(ruokalistatTsx, /showPastDays/);
+  assert.match(ruokalistatTsx, /singleDay=\{visibleDays\.length === 1\}/);
+
+  const lunchBoardTsx = readCss("components/LunchBoard/LunchBoard.tsx");
+  assert.match(lunchBoardTsx, /liveDays\.filter\(\(day\)\s*=>\s*!day\.isPast\)/);
+  assert.match(lunchBoardTsx, /singleDay=\{visibleDays\.length === 1\}/);
+});
+
+test("DayCard mobile view collapses empty days, drops inner header rule, and shows spaced Tänään prefix", () => {
+  const dayCardTsx = readCss("components/DayCard/DayCard.tsx");
+  assert.match(dayCardTsx, /styles\.todayPrefix/);
+  assert.match(dayCardTsx, />Tänään<\/span>/);
+  assert.match(dayCardTsx, />\s*·\s*<\/span>/);
+
+  const dayCardCss = readCss("components/DayCard/DayCard.module.css");
+  const todayBadgeBlock = extractRuleBlock(dayCardCss, ".dayDateToday");
+  assert.match(todayBadgeBlock, /gap\s*:\s*var\(--s-1\)\s*;/);
+
+  const mobileBlock = dayCardCss.match(/@media\s*\(max-width:\s*1023px\)\s*\{([\s\S]*?\n\})/);
+  assert.ok(mobileBlock, "Expected @media (max-width: 1023px) block in DayCard.module.css");
+  assert.match(mobileBlock[1], /\.surface_student\.dayEmpty/);
+  assert.match(mobileBlock[1], /\.surface_student\.dayPast/);
+  assert.match(mobileBlock[1], /\.surface_student\.dayToday/);
+
+  const studentHeaderBlock = extractRuleBlock(dayCardCss, ".surface_student .dayHeader");
+  assert.match(studentHeaderBlock, /border-bottom\s*:\s*none\s*;/);
+});
+
+test("EventDetailModal centers over scrim on mobile and drops empty infoBlock wrapper", () => {
+  const eventModalTsx = readCss("components/EventDetailModal/EventDetailModal.tsx");
+  assert.match(eventModalTsx, /styles\.mobileScrim/);
+  assert.doesNotMatch(eventModalTsx, /styles\.infoBlock/);
+
+  const eventModalCss = readCss("components/EventDetailModal/EventDetailModal.module.css");
+  const mobileBlock = eventModalCss.match(/@media\s*\(max-width:\s*639px\)\s*\{([\s\S]*?\n\})/);
+  assert.ok(mobileBlock, "Expected @media (max-width: 639px) block in EventDetailModal.module.css");
+  assert.match(mobileBlock[1], /top\s*:\s*50%\s*;/);
+  assert.match(mobileBlock[1], /\.mobileScrim/);
+});
+
+test("SubscribeModal renders as an anchored Skiff popover card with shared-border links and ICS copy group", () => {
+  const subscribeTsx = readCss("components/SubscribeModal/SubscribeModal.tsx");
+  assert.match(subscribeTsx, /anchorEl/);
+  assert.match(subscribeTsx, /styles\.linkList/);
+  assert.match(subscribeTsx, /styles\.copyGroup/);
+  assert.doesNotMatch(subscribeTsx, /ModalDialog/);
+
+  const subscribeCss = readCss("components/SubscribeModal/SubscribeModal.module.css");
+  assert.match(extractRuleBlock(subscribeCss, ".linkList"), /border-radius\s*:\s*var\(--r-md\)\s*;/);
+  assert.match(extractRuleBlock(subscribeCss, ".copyGroup"), /border-radius\s*:\s*var\(--r-md\)\s*;/);
+});
+
+test("EventCard applies semantic category ink tokens for Skiff pigment contrast", () => {
+  const eventCss = readCss("components/EventCard/EventCard.module.css");
+  for (const cat of ["exam", "abi", "holiday", "event", "general"]) {
+    assert.match(
+      eventCss,
+      new RegExp(`var\\(--cat-${cat}-ink\\)`),
+      `Expected EventCard.module.css to use var(--cat-${cat}-ink)`
+    );
+  }
+});

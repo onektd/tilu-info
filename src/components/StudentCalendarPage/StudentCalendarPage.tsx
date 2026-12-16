@@ -85,6 +85,7 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
     anchorEl: HTMLElement | null;
   } | null>(null);
   const [isSubscribeOpen, setIsSubscribeOpen] = useState(false);
+  const [subscribeAnchorEl, setSubscribeAnchorEl] = useState<HTMLElement | null>(null);
   const [cachedFallback, setCachedFallback] = useState<CalendarPayload | null>(null);
   const [todayKey, setTodayKey] = useState(
     () => getHelsinkiParts(new Date(payload.generatedAtIso)).dateKey
@@ -228,7 +229,13 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
           <button
             type="button"
             className={styles.subscribeBtn}
-            onClick={() => setIsSubscribeOpen(true)}
+            data-subscribe-popover-trigger="true"
+            aria-expanded={isSubscribeOpen}
+            onClick={(e) => {
+              setSelectedEvent(null);
+              setSubscribeAnchorEl(e.currentTarget);
+              setIsSubscribeOpen((prev) => !prev);
+            }}
           >
             <CalendarPlusIcon />
             <span>Tilaa kalenteri</span>
@@ -242,9 +249,10 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
           mondayKey={mondayKey}
           weekEndKey={weekEndKey}
           surface="student"
-          onSelectEvent={(event, dateKey, anchorEl) =>
-            setSelectedEvent({ event, dateKey, anchorEl })
-          }
+          onSelectEvent={(event, dateKey, anchorEl) => {
+            setIsSubscribeOpen(false);
+            setSelectedEvent({ event, dateKey, anchorEl });
+          }}
         />
 
         <section
@@ -270,9 +278,10 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
                   event={event}
                   dateKey={day.dateKey}
                   descriptionMode="none"
-                  onSelect={(ev, dk, anchorEl) =>
-                    setSelectedEvent({ event: ev, dateKey: dk, anchorEl })
-                  }
+                  onSelect={(ev, dk, anchorEl) => {
+                    setIsSubscribeOpen(false);
+                    setSelectedEvent({ event: ev, dateKey: dk, anchorEl });
+                  }}
                 />
               ))}
             </DayCard>
@@ -291,6 +300,7 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
       <SubscribeModal
         icsUrl={icsUrl}
         isOpen={isSubscribeOpen}
+        anchorEl={subscribeAnchorEl}
         onClose={() => setIsSubscribeOpen(false)}
       />
     </StudentShell>

@@ -80,6 +80,15 @@
   background: var(--cat-exam-bg-hover);
 }
 
+.card[data-category="exam"] .eventTime,
+.card[data-category="exam"] .eventTitle,
+.card[data-category="exam"] .locationInline,
+.card[data-category="exam"] .locationRow,
+.card[data-category="exam"] .descSnippet,
+.card[data-category="exam"] .descFull {
+  color: var(--cat-exam-ink);
+}
+
 .card[data-category="abi"] {
   border-color: var(--cat-abi-border);
   border-left: 3px solid var(--cat-abi-accent);
@@ -88,6 +97,15 @@
 
 .card[data-category="abi"]:hover {
   background: var(--cat-abi-bg-hover);
+}
+
+.card[data-category="abi"] .eventTime,
+.card[data-category="abi"] .eventTitle,
+.card[data-category="abi"] .locationInline,
+.card[data-category="abi"] .locationRow,
+.card[data-category="abi"] .descSnippet,
+.card[data-category="abi"] .descFull {
+  color: var(--cat-abi-ink);
 }
 
 .card[data-category="holiday"] {
@@ -100,6 +118,15 @@
   background: var(--cat-holiday-bg-hover);
 }
 
+.card[data-category="holiday"] .eventTime,
+.card[data-category="holiday"] .eventTitle,
+.card[data-category="holiday"] .locationInline,
+.card[data-category="holiday"] .locationRow,
+.card[data-category="holiday"] .descSnippet,
+.card[data-category="holiday"] .descFull {
+  color: var(--cat-holiday-ink);
+}
+
 .card[data-category="event"] {
   border-color: var(--cat-event-border);
   border-left: 3px solid var(--cat-event-accent);
@@ -108,6 +135,15 @@
 
 .card[data-category="event"]:hover {
   background: var(--cat-event-bg-hover);
+}
+
+.card[data-category="event"] .eventTime,
+.card[data-category="event"] .eventTitle,
+.card[data-category="event"] .locationInline,
+.card[data-category="event"] .locationRow,
+.card[data-category="event"] .descSnippet,
+.card[data-category="event"] .descFull {
+  color: var(--cat-event-ink);
 }
 
 .card[data-category="general"] {
@@ -120,11 +156,25 @@
   background: var(--cat-general-bg-hover);
 }
 
+.card[data-category="general"] .eventTime,
+.card[data-category="general"] .eventTitle,
+.card[data-category="general"] .locationInline,
+.card[data-category="general"] .locationRow,
+.card[data-category="general"] .descSnippet,
+.card[data-category="general"] .descFull {
+  color: var(--cat-general-ink);
+}
+
 .eventTime {
   font-size: var(--t-xs);
   font-weight: var(--w-medium);
   line-height: 1.3;
-  color: var(--ink-secondary);
+  color: var(--cat-general-ink);
+  opacity: 0.85;
+}
+
+.eventTimeTimed {
+  font-family: var(--font-mono);
 }
 
 .topRight {
@@ -141,7 +191,8 @@
   font-size: var(--t-xs);
   font-weight: var(--w-medium);
   line-height: 1.3;
-  color: var(--ink-secondary);
+  color: var(--cat-general-ink);
+  opacity: 0.85;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -154,7 +205,7 @@
   font-size: var(--t-sm);
   font-weight: var(--w-semibold);
   line-height: 1.35;
-  color: var(--ink-primary);
+  color: var(--cat-general-ink);
   hyphens: auto;
   overflow-wrap: break-word;
 }
@@ -168,7 +219,8 @@
   font-size: var(--t-xs);
   font-weight: var(--w-regular);
   line-height: 1.35;
-  color: var(--ink-secondary);
+  color: var(--cat-general-ink);
+  opacity: 0.85;
   hyphens: auto;
   overflow-wrap: break-word;
 }
@@ -181,7 +233,8 @@
   font-size: var(--t-sm);
   font-weight: var(--w-regular);
   line-height: 1.45;
-  color: var(--ink-secondary);
+  color: var(--cat-general-ink);
+  opacity: 0.85;
   hyphens: auto;
   overflow-wrap: break-word;
 }
@@ -226,7 +279,8 @@
   font-size: var(--t-sm);
   font-weight: var(--w-regular);
   line-height: 1.45;
-  color: var(--ink-secondary);
+  color: var(--cat-general-ink);
+  opacity: 0.85;
   white-space: pre-line;
   hyphens: auto;
   overflow-wrap: break-word;
