@@ -68,30 +68,20 @@ export function LunchMealList({
                     >
                       {dish.dietaryTags.map((tag, tagIdx) => {
                         const info = getDietaryLabel(tag, dietLegends);
-                        const isVegTag = info.code === "VEG";
                         const tooltipText = info.label;
-                        const prevIsVeg =
-                          tagIdx > 0 &&
-                          getDietaryLabel(
-                            dish.dietaryTags[tagIdx - 1],
-                            dietLegends
-                          ).code === "VEG";
-                        const showDot = tagIdx > 0 && !isVegTag && !prevIsVeg;
 
                         return (
                           <Fragment key={tag}>
-                            {showDot ? (
+                            {tagIdx > 0 ? (
                               <span
-                                className={styles.tagDot}
+                                className={styles.tagSep}
                                 aria-hidden="true"
                               >
-                                ·
+                                {", "}
                               </span>
                             ) : null}
                             <span
-                              className={`${styles.tag} ${
-                                isVegTag ? styles.tagVeg : ""
-                              }`}
+                              className={styles.tag}
                               title={tooltipText}
                               aria-label={`${tag} — ${tooltipText}`}
                               data-tooltip={tooltipText}

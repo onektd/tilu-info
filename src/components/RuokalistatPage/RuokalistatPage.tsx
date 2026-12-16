@@ -190,6 +190,18 @@ export function RuokalistatPage() {
         </div>
 
         <div className={styles.controls}>
+
+          {canTogglePast ? (
+            <button
+              type="button"
+              className={styles.pastToggleBtn}
+              onClick={() => setShowPastDays((prev) => !prev)}
+              aria-pressed={showPastDays}
+            >
+              {showPastDays ? "Piilota menneet" : "Koko viikko"}
+            </button>
+          ) : null}
+
           <div
             className={styles.navSplitGroup}
             role="group"
@@ -230,17 +242,6 @@ export function RuokalistatPage() {
               <ChevronIcon direction="next" />
             </button>
           </div>
-
-          {canTogglePast ? (
-            <button
-              type="button"
-              className={styles.pastToggleBtn}
-              onClick={() => setShowPastDays((prev) => !prev)}
-              aria-pressed={showPastDays}
-            >
-              {showPastDays ? "Piilota menneet" : "Koko viikko"}
-            </button>
-          ) : null}
 
           <a
             href={AROMI_PUBLIC_URL}
