@@ -365,7 +365,7 @@ export function TodayDashboardPage({
       <div className={styles.dashboardGrid}>
         {/* 1. Events Card */}
         <section
-          className={`${styles.panel} ${styles.eventsColumn}`}
+          className={styles.panel}
           aria-labelledby="dashboard-events-title"
         >
           <header className={styles.panelHeader}>
