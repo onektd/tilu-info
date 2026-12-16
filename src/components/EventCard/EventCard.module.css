@@ -42,6 +42,10 @@
   max-width: 100%;
 }
 
+.cardKiosk .topRow {
+  flex-wrap: nowrap;
+}
+
 .topLeft {
   display: inline-flex;
   align-items: center;
@@ -49,6 +53,10 @@
   gap: var(--s-2);
   min-width: 0;
   max-width: 100%;
+}
+
+.cardKiosk .topLeft {
+  flex-shrink: 0;
 }
 
 .card[data-category="yo"] {
@@ -185,6 +193,11 @@
   min-width: 0;
   max-width: 100%;
   margin-left: auto;
+}
+
+.cardKiosk .topRight {
+  flex-wrap: nowrap;
+  flex-shrink: 1;
 }
 
 .locationInline {
