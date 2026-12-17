@@ -639,3 +639,33 @@ export function getPeriodLabelForRange(
   }
   return labels.length > 0 ? labels.join(" · ") : null;
 }
+
+/**
+ * Returns the whole-month offset between `todayKey`'s month and `targetDateKey`'s month.
+ */
+export function getMonthOffsetForDateKey(
+  todayKey: string,
+  targetDateKey: string
+): number {
+  const today = parseDateKey(todayKey);
+  const target = parseDateKey(targetDateKey);
+  return (target.year - today.year) * 12 + (target.month - today.month);
+}
+
+/**
+ * Returns the whole-week offset between `todayKey`'s Monday and `targetDateKey`'s Monday.
+ */
+export function getWeekOffsetForDateKey(
+  todayKey: string,
+  targetDateKey: string
+): number {
+  const baseMonday = parseDateKey(getWeekStartDateKey(todayKey, 0));
+  const targetMonday = parseDateKey(getWeekStartDateKey(targetDateKey, 0));
+  const baseMs = Date.UTC(baseMonday.year, baseMonday.month - 1, baseMonday.day);
+  const targetMs = Date.UTC(
+    targetMonday.year,
+    targetMonday.month - 1,
+    targetMonday.day
+  );
+  return Math.round((targetMs - baseMs) / (7 * 86_400_000));
+}

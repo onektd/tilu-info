@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { CalendarEvent, CalendarPayload } from "@/lib/calendar-types";
 import {
   addDaysToDateKey,
+  formatDateKey,
   formatFinnishShortDate,
   formatWeekRangeLabel,
   getHelsinkiParts,
   getIsoWeekInfo,
+  getMonthNameNominative,
+  getMonthOffsetForDateKey,
   getPeriodLabelForRange,
+  getTargetYearMonth,
   getVisibleWeekDayIndices,
   getWeekdayFullName,
+  getWeekOffsetForDateKey,
   getWeekStartDateKey,
   getWeekendDayFlags,
   partitionWeekEvents,
@@ -24,10 +29,13 @@ import { CATEGORY_LABELS_FI } from "@/components/calendar-ui";
 import { DayCard } from "@/components/DayCard/DayCard";
 import { EventCard } from "@/components/EventCard/EventCard";
 import { EventDetailModal } from "@/components/EventDetailModal/EventDetailModal";
+import { StudentMonthGrid } from "@/components/StudentMonthGrid/StudentMonthGrid";
 import { StudentShell } from "@/components/StudentShell/StudentShell";
 import { SubscribeModal } from "@/components/SubscribeModal/SubscribeModal";
 import { WeekBannerStrip } from "@/components/WeekBannerStrip/WeekBannerStrip";
 import styles from "./StudentCalendarPage.module.css";
+
+type CalendarViewMode = "week" | "month";
 
 interface StudentCalendarPageProps {
   payload: CalendarPayload;
@@ -35,6 +43,11 @@ interface StudentCalendarPageProps {
 }
 
 const MIN_WEEK_OFFSET = -14;
+const MIN_MONTH_OFFSET = -4;
+
+function capitalizeFirst(value: string): string {
+  return value.length > 0 ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+}
 
 function ChevronIcon({ direction }: { direction: "prev" | "next" }) {
   return (
@@ -78,7 +91,9 @@ function CalendarPlusIcon() {
 }
 
 export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProps) {
+  const [viewMode, setViewMode] = useState<CalendarViewMode>("week");
   const [weekOffset, setWeekOffset] = useState(0);
+  const [monthOffset, setMonthOffset] = useState(0);
   const [selectedEvent, setSelectedEvent] = useState<{
     event: CalendarEvent;
     dateKey: string;
@@ -90,6 +105,9 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
   const [todayKey, setTodayKey] = useState(
     () => getHelsinkiParts(new Date(payload.generatedAtIso)).dateKey
   );
+  const viewSwitchRef = useRef<HTMLDivElement | null>(null);
+  const viewIndicatorRef = useRef<HTMLSpanElement | null>(null);
+  const prevViewModeRef = useRef<CalendarViewMode>(viewMode);
 
   useEffect(() => {
     if (!payload.usedFallbackCache && payload.events.length > 0) {
@@ -135,7 +153,77 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
   const partitionDayCount = maxDayIndex + 1;
   const weekEndKey = addDaysToDateKey(mondayKey, maxDayIndex);
   const rangeLabel = formatWeekRangeLabel(mondayKey, maxDayIndex);
-  const periodLabel = getPeriodLabelForRange(effectivePayload.periods, mondayKey, weekEndKey);
+
+  const targetMonth = getTargetYearMonth(todayKey, monthOffset);
+  const monthFirstKey = formatDateKey(targetMonth.year, targetMonth.month, 1);
+  const daysInTargetMonth = new Date(
+    Date.UTC(targetMonth.year, targetMonth.month, 0)
+  ).getUTCDate();
+  const monthLastKey = formatDateKey(
+    targetMonth.year,
+    targetMonth.month,
+    daysInTargetMonth
+  );
+  const monthTitle = `${capitalizeFirst(getMonthNameNominative(targetMonth.month))} ${targetMonth.year}`;
+
+  const periodLabel =
+    viewMode === "week"
+      ? getPeriodLabelForRange(effectivePayload.periods, mondayKey, weekEndKey)
+      : getPeriodLabelForRange(
+          effectivePayload.periods,
+          monthFirstKey,
+          monthLastKey
+        );
+
+  const switchViewMode = (nextMode: CalendarViewMode) => {
+    if (nextMode === viewMode) return;
+    if (nextMode === "month") {
+      const nextMonth =
+        weekOffset === 0 ? 0 : getMonthOffsetForDateKey(todayKey, mondayKey);
+      setMonthOffset(Math.max(MIN_MONTH_OFFSET, nextMonth));
+    } else {
+      const nextWeek =
+        monthOffset === 0 ? 0 : getWeekOffsetForDateKey(todayKey, monthFirstKey);
+      setWeekOffset(Math.max(MIN_WEEK_OFFSET, nextWeek));
+    }
+    setViewMode(nextMode);
+  };
+
+  useLayoutEffect(() => {
+    const switchEl = viewSwitchRef.current;
+    const indicatorEl = viewIndicatorRef.current;
+    if (!switchEl || !indicatorEl) return;
+
+    const updateIndicator = (animate: boolean) => {
+      const activeEl = switchEl.querySelector<HTMLElement>(
+        '[aria-selected="true"]'
+      );
+      if (!activeEl) return;
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (!animate || prefersReducedMotion) {
+        indicatorEl.style.transition = "none";
+      }
+      indicatorEl.style.transform = `translate3d(${activeEl.offsetLeft}px, 0, 0)`;
+      indicatorEl.style.width = `${activeEl.offsetWidth}px`;
+      switchEl.dataset.indicatorReady = "true";
+      if (!animate || prefersReducedMotion) {
+        void indicatorEl.offsetWidth;
+        indicatorEl.style.transition = "";
+      }
+    };
+
+    const didChangeMode = prevViewModeRef.current !== viewMode;
+    prevViewModeRef.current = viewMode;
+    updateIndicator(didChangeMode);
+
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => updateIndicator(false));
+    observer.observe(switchEl);
+    return () => observer.disconnect();
+  }, [viewMode]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -145,14 +233,22 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
         return;
       }
       if (e.key === "ArrowLeft") {
-        setWeekOffset((prev) => Math.max(MIN_WEEK_OFFSET, prev - 1));
+        if (viewMode === "week") {
+          setWeekOffset((prev) => Math.max(MIN_WEEK_OFFSET, prev - 1));
+        } else {
+          setMonthOffset((prev) => Math.max(MIN_MONTH_OFFSET, prev - 1));
+        }
       } else if (e.key === "ArrowRight") {
-        setWeekOffset((prev) => prev + 1);
+        if (viewMode === "week") {
+          setWeekOffset((prev) => prev + 1);
+        } else {
+          setMonthOffset((prev) => prev + 1);
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isSubscribeOpen, selectedEvent]);
+  }, [isSubscribeOpen, selectedEvent, viewMode]);
 
   const { spanningEvents, getDayEvents } = partitionWeekEvents(
     effectivePayload.events,
@@ -174,53 +270,121 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
   });
 
   const gridStyle = { "--day-count": days.length } as CSSProperties;
+  const isAtPrevLimit =
+    viewMode === "week"
+      ? weekOffset <= MIN_WEEK_OFFSET
+      : monthOffset <= MIN_MONTH_OFFSET;
+  const isAtToday = viewMode === "week" ? weekOffset === 0 : monthOffset === 0;
 
   return (
     <StudentShell activeTab="calendar">
-      <section className={styles.toolbar} aria-label="Viikkonavigaatio">
+      <section
+        className={styles.toolbar}
+        aria-label={viewMode === "week" ? "Viikkonavigaatio" : "Kuukausinavigaatio"}
+      >
         <div className={styles.weekMeta}>
           <div className={styles.weekHeadingRow}>
-            <h1 className={`${styles.weekTitle} tabular-nums`}>Viikko {week}</h1>
+            <h1 className={`${styles.weekTitle} tabular-nums`}>
+              {viewMode === "week" ? `Viikko ${week}` : monthTitle}
+            </h1>
             {periodLabel ? (
               <Badge variant="neutral" size="xs" radiusLevel="xs">
                 {periodLabel}
               </Badge>
             ) : null}
           </div>
-          <p className={`${styles.weekRange} tabular-nums`}>{rangeLabel}</p>
+          {viewMode === "week" ? (
+            <p className={`${styles.weekRange} tabular-nums`}>{rangeLabel}</p>
+          ) : null}
         </div>
 
         <div className={styles.controls}>
           <div
+            ref={viewSwitchRef}
+            className={styles.viewSwitch}
+            role="tablist"
+            aria-label="Kalenterinäkymä"
+          >
+            <span
+              ref={viewIndicatorRef}
+              className={styles.viewIndicator}
+              aria-hidden="true"
+            />
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === "week"}
+              className={`${styles.viewTab} ${
+                viewMode === "week" ? styles.viewTabActive : ""
+              }`}
+              onClick={() => switchViewMode("week")}
+            >
+              Viikko
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === "month"}
+              className={`${styles.viewTab} ${
+                viewMode === "month" ? styles.viewTabActive : ""
+              }`}
+              onClick={() => switchViewMode("month")}
+            >
+              Kuukausi
+            </button>
+          </div>
+
+          <div
             className={styles.navSplitGroup}
             role="group"
-            aria-label="Viikkonavigaatio"
+            aria-label={
+              viewMode === "week" ? "Viikkonavigaatio" : "Kuukausinavigaatio"
+            }
           >
             <button
               type="button"
               className={`${styles.navBtn} ${styles.navBtnPrev}`}
-              onClick={() =>
-                setWeekOffset((w) => Math.max(MIN_WEEK_OFFSET, w - 1))
+              onClick={() => {
+                if (viewMode === "week") {
+                  setWeekOffset((w) => Math.max(MIN_WEEK_OFFSET, w - 1));
+                } else {
+                  setMonthOffset((m) => Math.max(MIN_MONTH_OFFSET, m - 1));
+                }
+              }}
+              disabled={isAtPrevLimit}
+              aria-label={
+                viewMode === "week" ? "Edellinen viikko" : "Edellinen kuukausi"
               }
-              disabled={weekOffset <= MIN_WEEK_OFFSET}
-              aria-label="Edellinen viikko"
             >
               <ChevronIcon direction="prev" />
             </button>
             <button
               type="button"
               className={`${styles.navBtn} ${styles.todayBtn}`}
-              onClick={() => setWeekOffset(0)}
-              disabled={weekOffset === 0}
-              aria-label="Nykyinen viikko"
+              onClick={() => {
+                setWeekOffset(0);
+                setMonthOffset(0);
+              }}
+              disabled={isAtToday}
+              aria-label={
+                viewMode === "week" ? "Nykyinen viikko" : "Nykyinen kuukausi"
+              }
             >
               Tänään
             </button>
             <button
               type="button"
               className={`${styles.navBtn} ${styles.navBtnNext}`}
-              onClick={() => setWeekOffset((w) => w + 1)}
-              aria-label="Seuraava viikko"
+              onClick={() => {
+                if (viewMode === "week") {
+                  setWeekOffset((w) => w + 1);
+                } else {
+                  setMonthOffset((m) => m + 1);
+                }
+              }}
+              aria-label={
+                viewMode === "week" ? "Seuraava viikko" : "Seuraava kuukausi"
+              }
             >
               <ChevronIcon direction="next" />
             </button>
@@ -244,49 +408,75 @@ export function StudentCalendarPage({ payload, icsUrl }: StudentCalendarPageProp
       </section>
 
       <div className={styles.calendarSheet}>
-        <WeekBannerStrip
-          spanningEvents={spanningEvents}
-          mondayKey={mondayKey}
-          weekEndKey={weekEndKey}
-          surface="student"
-          onSelectEvent={(event, dateKey, anchorEl) => {
-            setIsSubscribeOpen(false);
-            setSelectedEvent({ event, dateKey, anchorEl });
-          }}
-        />
+        <div key={viewMode} className={styles.viewFade}>
+          {viewMode === "week" ? (
+            <>
+              <WeekBannerStrip
+                spanningEvents={spanningEvents}
+                mondayKey={mondayKey}
+                weekEndKey={weekEndKey}
+                surface="student"
+                onSelectEvent={(event, dateKey, anchorEl) => {
+                  setIsSubscribeOpen(false);
+                  setSelectedEvent({ event, dateKey, anchorEl });
+                }}
+              />
 
-        <section
-          className={styles.grid}
-          style={gridStyle}
-          aria-label="Viikon tapahtumat"
-        >
-          {days.map((day) => (
-            <DayCard
-              key={day.dateKey}
-              surface="student"
-              variant="column"
-              dayName={day.name}
-              shortDate={day.shortDate}
-              isToday={day.isToday}
-              isPast={day.isPast}
-              isWeekend={day.isWeekend}
-              isEmpty={day.events.length === 0}
-            >
-              {day.events.map((event) => (
-                <EventCard
-                  key={`${day.dateKey}::${event.id}`}
-                  event={event}
-                  dateKey={day.dateKey}
-                  descriptionMode="none"
-                  onSelect={(ev, dk, anchorEl) => {
-                    setIsSubscribeOpen(false);
-                    setSelectedEvent({ event: ev, dateKey: dk, anchorEl });
-                  }}
-                />
-              ))}
-            </DayCard>
-          ))}
-        </section>
+              <section
+                className={styles.grid}
+                style={gridStyle}
+                aria-label="Viikon tapahtumat"
+              >
+                {days.map((day) => (
+                  <DayCard
+                    key={day.dateKey}
+                    surface="student"
+                    variant="column"
+                    dayName={day.name}
+                    shortDate={day.shortDate}
+                    isToday={day.isToday}
+                    isPast={day.isPast}
+                    isWeekend={day.isWeekend}
+                    isEmpty={day.events.length === 0}
+                  >
+                    {day.events.map((event) => (
+                      <EventCard
+                        key={`${day.dateKey}::${event.id}`}
+                        event={event}
+                        dateKey={day.dateKey}
+                        descriptionMode="none"
+                        onSelect={(ev, dk, anchorEl) => {
+                          setIsSubscribeOpen(false);
+                          setSelectedEvent({ event: ev, dateKey: dk, anchorEl });
+                        }}
+                      />
+                    ))}
+                  </DayCard>
+                ))}
+              </section>
+            </>
+          ) : (
+            <StudentMonthGrid
+              year={targetMonth.year}
+              month={targetMonth.month}
+              events={effectivePayload.events}
+              todayKey={todayKey}
+              onSelectEvent={(ev, dk, anchorEl) => {
+                setIsSubscribeOpen(false);
+                setSelectedEvent({ event: ev, dateKey: dk, anchorEl });
+              }}
+              onSelectWeek={(dateKey) => {
+                setWeekOffset(
+                  Math.max(
+                    MIN_WEEK_OFFSET,
+                    getWeekOffsetForDateKey(todayKey, dateKey)
+                  )
+                );
+                setViewMode("week");
+              }}
+            />
+          )}
+        </div>
       </div>
 
       <EventDetailModal

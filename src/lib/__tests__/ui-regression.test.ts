@@ -370,12 +370,17 @@ test("StudentCalendarPage allows at least 14 weeks (~3+ months) of backward navi
   );
   assert.match(
     studentPageTsx,
-    /disabled=\{weekOffset <= MIN_WEEK_OFFSET\}/,
+    /weekOffset <= MIN_WEEK_OFFSET/,
     "Expected prev button to be disabled when weekOffset <= MIN_WEEK_OFFSET"
   );
   assert.match(
     studentPageTsx,
-    /disabled=\{weekOffset === 0\}/,
+    /monthOffset <= MIN_MONTH_OFFSET/,
+    "Expected prev button to be disabled when monthOffset <= MIN_MONTH_OFFSET"
+  );
+  assert.match(
+    studentPageTsx,
+    /weekOffset === 0/,
     "Expected Tänään button to remain enabled whenever weekOffset !== 0"
   );
 });

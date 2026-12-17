@@ -11,7 +11,9 @@ import {
   getEnglishWeekdayShortName,
   getEventsForDateKey,
   getIsoWeekInfo,
+  getMonthOffsetForDateKey,
   getTargetYearMonth,
+  getWeekOffsetForDateKey,
   getWeekStartDateKey,
   parseBorderQueryParam,
   parseCycleQueryParam,
@@ -775,4 +777,14 @@ test("parseIcsTextToPayload retains single and recurring events at least 3 month
     ),
     "Expected subsequent recurring instances in the past window to be retained"
   );
+});
+
+test("getMonthOffsetForDateKey and getWeekOffsetForDateKey sync across month/year boundaries", () => {
+  assert.equal(getMonthOffsetForDateKey("2026-12-17", "2026-12-01"), 0);
+  assert.equal(getMonthOffsetForDateKey("2026-12-17", "2027-01-10"), 1);
+  assert.equal(getMonthOffsetForDateKey("2026-12-17", "2026-10-05"), -2);
+
+  assert.equal(getWeekOffsetForDateKey("2026-12-17", "2026-12-14"), 0);
+  assert.equal(getWeekOffsetForDateKey("2026-12-17", "2027-01-01"), 2);
+  assert.equal(getWeekOffsetForDateKey("2026-12-17", "2026-12-07"), -1);
 });
