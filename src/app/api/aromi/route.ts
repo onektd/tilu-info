@@ -1,6 +1,8 @@
 import { connection, type NextRequest } from "next/server";
 import { isAllowedAromiPath } from "@/lib/lunch-parser";
 
+export const preferredRegion = "fra1";
+
 const AROMI_API_BASE =
   "https://aromimenu.cgisaas.fi/VantaaAromieMenus/FI/Default/Vantti/TikkurilaKO/api";
 const AROMI_REFERER =
@@ -35,10 +37,11 @@ async function handleProxy(req: NextRequest): Promise<Response> {
     : `${AROMI_API_BASE}/${normalizedPath}`;
 
   const headers: Record<string, string> = {
-    Accept: "application/json",
-    "Accept-Language": "fi-FI,fi;q=0.9",
+    Accept: "application/json, text/plain, */*",
+    "Accept-Language": "fi-FI,fi;q=0.9,en;q=0.8",
     Referer: AROMI_REFERER,
-    "User-Agent": "TiluInfo-Kiosk/1.0",
+    "User-Agent":
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
   };
 
   let body: string | undefined;
@@ -63,14 +66,20 @@ async function handleProxy(req: NextRequest): Promise<Response> {
           upstreamRes.headers.get("content-type") ??
           "application/json; charset=utf-8",
         "X-Content-Type-Options": "nosniff",
-        "Cache-Control": upstreamRes.ok
-          ? "public, s-maxage=3600, stale-while-revalidate=86400"
-          : "no-store",
+        "Cache-Control":
+          upstreamRes.status === 200
+            ? "public, s-maxage=1814400, stale-while-revalidate=1814400"
+            : "no-store",
       },
     });
   } catch (err) {
-    const reason = err instanceof Error ? err.message : String(err);
-    console.warn("[api/aromi] upstream error:", reason);
+    const e = err instanceof Error ? err : undefined;
+    console.error(
+      "[api/aromi] upstream error:",
+      e?.name,
+      e?.message ?? err,
+      e?.cause,
+    );
     return new Response(JSON.stringify({ error: "Upstream Aromi error" }), {
       status: 502,
       headers: {
