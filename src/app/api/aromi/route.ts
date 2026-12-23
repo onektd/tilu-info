@@ -1,8 +1,6 @@
 import { connection, type NextRequest } from "next/server";
 import { isAllowedAromiPath } from "@/lib/lunch-parser";
 
-export const preferredRegion = "fra1";
-
 const AROMI_API_BASE =
   "https://aromimenu.cgisaas.fi/VantaaAromieMenus/FI/Default/Vantti/TikkurilaKO/api";
 const AROMI_REFERER =
